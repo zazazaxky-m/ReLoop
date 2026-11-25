@@ -7,6 +7,7 @@ import { requirePageUser } from "@/lib/rbac";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
+import { auditActionLabel, auditEntityLabel } from "@/lib/audit-labels";
 import { buildPaginationMeta, parsePageSearchParams } from "@/lib/page-pagination";
 
 export const metadata: Metadata = { title: "Audit Log" };
@@ -81,7 +82,7 @@ export default async function SuperadminAuditPage({
             href={`/dashboard/superadmin/audit?entity=${e}`}
             className={buttonVariants({ variant: entity === e ? "primary" : "outline", size: "sm" })}
           >
-            {e}
+            {auditEntityLabel(e)}
           </Link>
         ))}
       </div>
@@ -100,9 +101,10 @@ export default async function SuperadminAuditPage({
                   <li key={l.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
                     <div className="min-w-0">
                       <p className="flex items-center gap-2 font-medium text-foreground">
-                        <Badge tone="brand">{l.action}</Badge>
-                        <span className="text-muted">{l.entityType}</span>
+                        <Badge tone="brand">{auditActionLabel(l.action)}</Badge>
+                        <span className="text-muted">{auditEntityLabel(l.entityType)}</span>
                       </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-muted-soft">{l.action}</p>
                       <p className="mt-1 truncate text-xs text-muted">
                         {actor ? `${actor.name} (${actor.role})` : "Sistem"}
                         {l.entityId ? ` · ${l.entityId}` : ""}

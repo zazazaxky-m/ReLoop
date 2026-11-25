@@ -102,6 +102,13 @@ const REGISTRY: Record<string, StatusMeta> = {
   PARTIAL: { label: "Sebagian", tone: "warning", Icon: AlertTriangle },
   POOR: { label: "Rusak", tone: "danger", Icon: XCircle },
   NOT_RETURNED: { label: "Tidak Dikembalikan", tone: "neutral", Icon: XCircle },
+
+  // Payout accounts, users and trips (same labels as the mobile app)
+  VERIFIED: { label: "Terverifikasi", tone: "success", Icon: CheckCircle },
+  UNVERIFIED: { label: "Belum Diverifikasi", tone: "neutral", Icon: Dot },
+  DISABLED: { label: "Nonaktif", tone: "neutral", Icon: XCircle },
+  INACTIVE: { label: "Nonaktif", tone: "neutral", Icon: XCircle },
+  PLANNED: { label: "Direncanakan", tone: "info", Icon: Clock },
 };
 
 export const STATUS_KEYS: readonly string[] = Object.keys(REGISTRY);

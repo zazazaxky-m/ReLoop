@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -85,7 +87,8 @@ class _PromoCarouselState extends State<PromoCarousel> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bannerHeight = screenWidth / 2.4;
+    // 2.4:1 on phones, capped so it does not take over a tablet screen.
+    final bannerHeight = math.min(screenWidth / 2.4, 180.0);
 
     return SizedBox(
       height: bannerHeight,

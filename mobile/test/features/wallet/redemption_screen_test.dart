@@ -518,4 +518,43 @@ void main() {
     final local = formatDateTime(DateTime.parse('2026-07-10T06:00:00Z').toLocal());
     expect(find.textContaining(local), findsOneWidget);
   });
+
+  testWidgets('amount shows thousands separators and is sent as a plain number', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1800));
+    when(() => mockApi.get('/api/wallet')).thenAnswer(
+      (_) async => Response(requestOptions: RequestOptions(path: '/api/wallet'), data: walletData()),
+    );
+    when(() => mockApi.post('/api/redemptions', data: any(named: 'data'))).thenAnswer(
+      (_) async => Response(requestOptions: RequestOptions(path: '/api/redemptions'), data: {'ok': true}),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    // Prefilled with the whole balance, formatted.
+    expect(find.text('50.000'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '15000');
+    await tester.pump();
+    expect(find.text('15.000'), findsOneWidget);
+
+    await tester.tap(find.text('Cairkan Sekarang'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ya, Cairkan'));
+    await tester.pumpAndSettle();
+
+    verify(() => mockApi.post('/api/redemptions', data: {'amount': 15000, 'payoutAccountId': 'acc1'})).called(1);
+  });
+
+  testWidgets('destination dropdown arrow is readable on the green card', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1800));
+    when(() => mockApi.get('/api/wallet')).thenAnswer(
+      (_) async => Response(requestOptions: RequestOptions(path: '/api/wallet'), data: walletData()),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    final dropdown = tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>));
+    expect(dropdown.iconEnabledColor, Colors.white);
+  });
 }

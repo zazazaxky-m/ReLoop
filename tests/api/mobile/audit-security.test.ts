@@ -40,8 +40,8 @@ describe('/api/mobile/audit-security GET', () => {
     vi.mocked(rbac.requireApiUser).mockResolvedValue({ id: 's1', role: 'SUPERADMIN' } as any);
     
     vi.mocked(prisma.auditLog.findMany).mockResolvedValue([
-      { id: 'al1', actorId: 'u1' },
-      { id: 'al2', actorId: null },
+      { id: 'al1', actorId: 'u1', action: 'CAMPAIGN_CREATE', entityType: 'Campaign' },
+      { id: 'al2', actorId: null, action: 'USER_LOGIN', entityType: 'User' },
     ] as any);
     
     vi.mocked(getSecurityEvents).mockResolvedValue([{ id: 'se1' }] as any);
@@ -58,6 +58,9 @@ describe('/api/mobile/audit-security GET', () => {
     expect(data.auditLogs).toHaveLength(2);
     expect(data.auditLogs[0].actor.name).toBe('Alice (decrypted)');
     expect(data.auditLogs[1].actor).toBeNull();
+    // Labels from lib/audit-labels.ts, shared with the web audit page.
+    expect(data.auditLogs[0]).toMatchObject({ actionLabel: 'Campaign dibuat', entityLabel: 'Campaign' });
+    expect(data.auditLogs[1]).toMatchObject({ actionLabel: 'Login', entityLabel: 'Pengguna' });
     
     expect(data.securityEvents).toHaveLength(1);
     expect(data.securitySummary.alerts24h).toBe(5);
@@ -85,7 +88,7 @@ describe('/api/mobile/audit-security GET', () => {
   it('defaults take and skips actor lookup when no actorIds', async () => {
     vi.mocked(rbac.requireApiUser).mockResolvedValue({ id: 's1', role: 'SUPERADMIN' } as any);
     vi.mocked(prisma.auditLog.findMany).mockResolvedValue([
-      { id: 'al1', actorId: null },
+      { id: 'al1', actorId: null, action: 'USER_LOGIN', entityType: 'User' },
     ] as any);
     vi.mocked(getSecurityEvents).mockResolvedValue([] as any);
     vi.mocked(getSecuritySummary).mockResolvedValue({} as any);
@@ -100,7 +103,7 @@ describe('/api/mobile/audit-security GET', () => {
   it('maps missing actorId lookup to null actor', async () => {
     vi.mocked(rbac.requireApiUser).mockResolvedValue({ id: 's1', role: 'SUPERADMIN' } as any);
     vi.mocked(prisma.auditLog.findMany).mockResolvedValue([
-      { id: 'al1', actorId: 'missing-user' },
+      { id: 'al1', actorId: 'missing-user', action: 'USER_LOGIN', entityType: 'User' },
     ] as any);
     vi.mocked(prisma.user.findMany).mockResolvedValue([]);
     vi.mocked(getSecurityEvents).mockResolvedValue([] as any);
@@ -114,8 +117,8 @@ describe('/api/mobile/audit-security GET', () => {
   it('serializes the BigInt chain position (A05) as a string instead of failing', async () => {
     vi.mocked(rbac.requireApiUser).mockResolvedValue({ id: 's1', role: 'SUPERADMIN' } as any);
     vi.mocked(prisma.auditLog.findMany).mockResolvedValue([
-      { id: 'al1', actorId: null, chainVersion: 2, chainSequence: 9007199254740993n },
-      { id: 'al2', actorId: null, chainVersion: 1, chainSequence: null },
+      { id: 'al1', actorId: null, action: 'USER_LOGIN', entityType: 'User', chainVersion: 2, chainSequence: 9007199254740993n },
+      { id: 'al2', actorId: null, action: 'USER_LOGIN', entityType: 'User', chainVersion: 1, chainSequence: null },
     ] as any);
     vi.mocked(getSecurityEvents).mockResolvedValue([] as any);
     vi.mocked(getSecuritySummary).mockResolvedValue({} as any);

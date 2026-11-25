@@ -11,7 +11,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../shared/widgets/metric_card.dart';
-import '../../shared/widgets/promo_carousel.dart';
 import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -83,7 +82,6 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
       children: [
-        const PromoCarousel(),
         const SizedBox(height: 16),
         _SuperadminSummaryCard(
           organizationCount:

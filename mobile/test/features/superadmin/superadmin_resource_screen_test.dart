@@ -632,4 +632,38 @@ void main() {
       verifyNever(() => mockApi.patch(any(), data: any(named: 'data')));
     });
   });
+
+  for (final (action, endpoint, rootKey, icon) in [
+    (SuperadminResourceAction.redemption, '/api/redemptions', 'redemptions', Icons.account_balance_wallet_outlined),
+    (SuperadminResourceAction.partnership, '/api/partnerships', 'partnerships', Icons.handshake_outlined),
+  ]) {
+    testWidgets('$action rows get their own icon', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+      when(() => mockApi.get(endpoint)).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: endpoint),
+          data: {
+            rootKey: [
+              {'id': 'x1', 'status': 'ACTIVE', 'amount': 1000},
+            ],
+          },
+        ),
+      );
+
+      await tester.pumpWidget(
+        buildApp(
+          title: 'T',
+          endpoint: endpoint,
+          rootKey: rootKey,
+          primaryFields: const ['amount'],
+          action: action,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.byIcon(icon), findsOneWidget);
+      expect(find.byIcon(Icons.layers_outlined), findsNothing);
+    });
+  }
 }

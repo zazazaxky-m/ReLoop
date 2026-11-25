@@ -332,7 +332,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
-                  label: Text(f.isEmpty ? 'Semua' : f),
+                  label: Text(f.isEmpty ? 'Semua' : _auditEntityLabels[f] ?? f),
                   selected: isSelected,
                   onSelected: (_) => setState(() => _auditFilter = f),
                   selectedColor: context.reloopBrandSoft,
@@ -564,7 +564,9 @@ class _LogCard extends StatelessWidget {
     final machine = data['machine'] as Map<String, dynamic>?;
     final action = (data['eventType'] ?? data['action'] ?? 'Aktivitas')
         .toString();
-    final entityType = data['entityType']?.toString();
+    // Labels come from the API (lib/audit-labels.ts, shared with the web).
+    final actionLabel = data['actionLabel']?.toString() ?? action;
+    final entityType = data['entityLabel']?.toString() ?? data['entityType']?.toString();
     final entityId = data['entityId']?.toString();
     final actor = data['actor'] as Map<String, dynamic>?;
     final actorName = actor?['name']?.toString();
@@ -601,14 +603,30 @@ class _LogCard extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            action,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 13.5,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                actionLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              if (actionLabel != action)
+                                Text(
+                                  action,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 10.5,
+                                    color: context.reloopMutedSoft,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                         if (timestamp != null)
@@ -1603,3 +1621,16 @@ class _MetaPill extends StatelessWidget {
     );
   }
 }
+
+/// Names for the audit entity filters, matching lib/audit-labels.ts on the
+/// server (log rows carry their own entityLabel).
+const _auditEntityLabels = {
+  'Machine': 'Mesin',
+  'DepositSession': 'Sesi setor',
+  'OrganizationCollectorPartner': 'Kemitraan',
+  'PickupRequest': 'Pickup',
+  'Redemption': 'Pencairan',
+  'Campaign': 'Campaign',
+  'WasteType': 'Jenis sampah',
+  'Trip': 'Trip',
+};

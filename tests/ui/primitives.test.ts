@@ -67,6 +67,19 @@ describe("StatusBadge", () => {
   it("labels ONLINE in Indonesian", () => {
     expect(render(createElement(StatusBadge, { status: "ONLINE" }))).toContain("Online");
   });
+
+  // Same labels as the mobile app (mobile/lib/shared/widgets/status_badge.dart).
+  it.each([
+    ["VERIFIED", "Terverifikasi"],
+    ["UNVERIFIED", "Belum Diverifikasi"],
+    ["DISABLED", "Nonaktif"],
+    ["INACTIVE", "Nonaktif"],
+    ["PLANNED", "Direncanakan"],
+  ])("labels %s as %s", (status, label) => {
+    const html = render(createElement(StatusBadge, { status }));
+    expect(html).toContain(label);
+    expect(STATUS_KEYS).toContain(status);
+  });
 });
 
 describe("BrandLogo", () => {

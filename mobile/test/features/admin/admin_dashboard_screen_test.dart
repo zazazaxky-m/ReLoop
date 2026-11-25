@@ -10,6 +10,7 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_dashboard_screen.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/shared/widgets/promo_carousel.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -175,6 +176,8 @@ void main() {
     expect(find.text('90%'), findsOneWidget);
     expect(find.text('20%'), findsOneWidget);
     expect(find.text('%'), findsNothing);
+    // Admins open the dashboard for numbers, not promo banners.
+    expect(find.byType(PromoCarousel, skipOffstage: false), findsNothing);
   });
 
   testWidgets('empty machines and pickups show empty copy', (tester) async {

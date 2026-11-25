@@ -286,7 +286,7 @@ void main() {
     expect(find.text('Semua'), findsOneWidget);
     expect(find.textContaining('CREATE'), findsWidgets);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'Machine'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Mesin'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('CREATE'), findsWidgets);
@@ -690,7 +690,7 @@ void main() {
       await tester.drag(chipScrollable.first, const Offset(-500, 0));
       await tester.pump();
     }
-    final redemptionChip = find.widgetWithText(FilterChip, 'Redemption');
+    final redemptionChip = find.widgetWithText(FilterChip, 'Pencairan');
     expect(redemptionChip, findsOneWidget);
     await tester.tap(redemptionChip);
     await tester.pump();
@@ -1084,5 +1084,47 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Kebijakan sistem'), findsOneWidget);
+  });
+
+  testWidgets('audit shows the server labels with the raw code underneath', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    when(() => mockApi.get('/api/mobile/audit-security')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/mobile/audit-security'),
+        data: {
+          'auditLogs': [
+            {
+              'action': 'CAMPAIGN_CREATE',
+              'actionLabel': 'Campaign dibuat',
+              'entityType': 'Campaign',
+              'entityLabel': 'Campaign',
+              'createdAt': DateTime.now().toIso8601String(),
+            },
+            {
+              'action': 'DEPOSIT_SESSION_START',
+              'actionLabel': 'Sesi setor dimulai',
+              'entityType': 'DepositSession',
+              'entityLabel': 'Sesi setor',
+              'createdAt': DateTime.now().toIso8601String(),
+            },
+          ],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(
+      buildApp(
+        path: '/superadmin/audit',
+        screen: const SuperadminSystemScreen(title: 'Audit Log', mode: SuperadminSystemMode.audit),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.text('Campaign dibuat'), findsOneWidget);
+    expect(find.text('CAMPAIGN_CREATE'), findsOneWidget);
+    // Entity filter chips are readable too.
+    expect(find.widgetWithText(FilterChip, 'Sesi setor'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'DepositSession'), findsNothing);
   });
 }

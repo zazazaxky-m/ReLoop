@@ -167,4 +167,20 @@ void main() {
     await tester.tap(find.bySemanticsLabel('External'));
     await tester.pumpAndSettle();
   });
+
+  testWidgets('banner height is capped on wide screens', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    when(() => mockApi.get('/api/public/hero-slides')).thenThrow(
+      DioException(
+        requestOptions: RequestOptions(path: '/api/public/hero-slides'),
+        type: DioExceptionType.connectionError,
+      ),
+    );
+
+    await tester.pumpWidget(wrap(const PromoCarousel()));
+    await tester.pump();
+
+    expect(tester.getSize(find.byType(PromoCarousel)).height, lessThanOrEqualTo(180));
+  });
 }

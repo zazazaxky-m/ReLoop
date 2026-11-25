@@ -11,6 +11,7 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../shared/widgets/payout_provider_icon.dart';
+import '../../shared/thousands_input_formatter.dart';
 
 class RedemptionScreen extends StatefulWidget {
   const RedemptionScreen({super.key});
@@ -85,7 +86,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
           _selectedAccountId = _accounts.first.id;
         }
         if (_amountCtrl.text.isEmpty && _available > 0) {
-          _amountCtrl.text = _available.toString();
+          _amountCtrl.text = formatThousands(_available);
         }
       });
     } catch (e) {
@@ -112,7 +113,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
       return;
     }
 
-    final amount = int.tryParse(amountText);
+    final amount = parseThousands(amountText);
     if (amount == null || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Jumlah tidak valid')),
@@ -286,6 +287,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                           TextField(
                             controller: _amountCtrl,
                             keyboardType: TextInputType.number,
+                            inputFormatters: [ThousandsInputFormatter()],
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 18,
@@ -300,8 +302,8 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: BorderSide.none,
                               ),
-                              suffixText: 'Rp',
-                              suffixStyle: const TextStyle(color: Colors.white70),
+                              prefixText: 'Rp ',
+                              prefixStyle: const TextStyle(color: Colors.white70, fontSize: 18, fontWeight: FontWeight.w600),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -319,6 +321,8 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                                 ),
                               ),
                               dropdownColor: ReLoopColors.brand700,
+                              // White arrow: the default dark one disappears on the green card.
+                              iconEnabledColor: Colors.white,
                               style: const TextStyle(color: Colors.white),
                               items: _accounts.map((a) {
                                 return DropdownMenuItem(

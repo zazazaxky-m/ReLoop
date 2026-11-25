@@ -1,3 +1,4 @@
+import { auditActionLabel, auditEntityLabel } from "@/lib/audit-labels";
 import { prisma } from "@/lib/prisma";
 import { handleApiError, jsonOk } from "@/lib/api";
 import { requireApiUser } from "@/lib/rbac";
@@ -43,6 +44,8 @@ export async function GET(req: Request) {
       // BigInt is not JSON: the chain position (A05) is sent as a string.
       chainSequence: l.chainSequence == null ? null : l.chainSequence.toString(),
       actor: l.actorId ? actorById.get(l.actorId) ?? null : null,
+      actionLabel: auditActionLabel(l.action),
+      entityLabel: auditEntityLabel(l.entityType),
     }));
 
     return jsonOk({

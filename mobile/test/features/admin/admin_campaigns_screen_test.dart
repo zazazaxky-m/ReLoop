@@ -348,9 +348,9 @@ void main() {
     await tester.tap(find.text('Privat').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Domain Email yang Diizinkan'), findsOneWidget);
+    expect(find.text('Domain email yang diizinkan'), findsOneWidget);
     await tester.enterText(
-      find.widgetWithText(TextField, 'Domain Email yang Diizinkan'),
+      find.widgetWithText(TextField, 'Domain email yang diizinkan'),
       '@a.com\n@b.com\n',
     );
 
@@ -361,7 +361,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'Multiplier Reward'),
+      find.widgetWithText(TextField, 'Multiplier reward'),
       '1.25',
     );
 
@@ -448,7 +448,7 @@ void main() {
     await tester.tap(find.text('Edit').last);
     await tester.pumpAndSettle();
     expect(find.text('Edit Campaign'), findsOneWidget);
-    expect(find.text('Domain Email yang Diizinkan'), findsOneWidget);
+    expect(find.text('Domain email yang diizinkan'), findsOneWidget);
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     verify(() => mockApi.patch(any(), data: any(named: 'data'))).called(1);

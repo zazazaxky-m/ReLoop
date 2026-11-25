@@ -177,7 +177,7 @@ class _ResourceCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: Icon(
-                      Icons.layers_outlined,
+                      _iconFor(action),
                       color: context.reloopMuted,
                       size: 20,
                     ),
@@ -472,3 +472,12 @@ class _ErrorState extends StatelessWidget {
     );
   }
 }
+
+/// Row icon for each kind of record the generic resource screen lists.
+IconData _iconFor(SuperadminResourceAction action) => switch (action) {
+      SuperadminResourceAction.redemption => Icons.account_balance_wallet_outlined,
+      SuperadminResourceAction.partnership => Icons.handshake_outlined,
+      SuperadminResourceAction.user => Icons.person_outline,
+      SuperadminResourceAction.organization => Icons.business_outlined,
+      SuperadminResourceAction.none => Icons.layers_outlined,
+    };
