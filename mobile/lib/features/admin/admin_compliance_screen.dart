@@ -17,7 +17,7 @@ class AdminComplianceScreen extends StatefulWidget {
 }
 
 class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
-  List<dynamic> _trips = [];
+  Map<String, dynamic> _summary = const {};
   List<dynamic> _agents = [];
   bool _isLoading = true;
   String? _error;
@@ -34,18 +34,13 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
       _error = null;
     });
     try {
-      final api = context.read<ApiClient>();
-      final results = await Future.wait([
-        api.get('/api/trips'),
-        api.get('/api/travel-agents'),
-      ]);
+      // Totals are aggregated on the server: /api/trips is paginated, so
+      // counting its rows here undercounted large organizations.
+      final res = await context.read<ApiClient>().get('/api/mobile/compliance');
+      final data = res.data as Map;
       setState(() {
-        _trips =
-            (((results[0].data as Map)['trips']) as List?)?.cast<dynamic>() ??
-            [];
-        _agents =
-            (((results[1].data as Map)['agents']) as List?)?.cast<dynamic>() ??
-            [];
+        _summary = (data['summary'] as Map?)?.cast<String, dynamic>() ?? const {};
+        _agents = (data['agents'] as List?)?.cast<dynamic>() ?? [];
         _isLoading = false;
       });
     } catch (e) {
@@ -56,13 +51,11 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
     }
   }
 
-  int get _totalTrips => _trips.length;
-  int get _compliantTrips =>
-      _trips.where((t) => t['complianceStatus'] == 'COMPLIANT').length;
-  int get _reviewTrips =>
-      _trips.where((t) => t['complianceStatus'] == 'NEEDS_REVIEW').length;
-  int get _nonCompliantTrips =>
-      _trips.where((t) => t['complianceStatus'] == 'NON_COMPLIANT').length;
+  int _count(String key) => (_summary[key] as num?)?.toInt() ?? 0;
+  int get _totalTrips => _count('totalTrips');
+  int get _compliantTrips => _count('compliant');
+  int get _reviewTrips => _count('needsReview');
+  int get _nonCompliantTrips => _count('nonCompliant');
 
   @override
   Widget build(BuildContext context) {

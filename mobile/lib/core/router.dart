@@ -40,6 +40,7 @@ import '../features/admin/admin_trips_screen.dart';
 import '../features/admin/admin_reports_screen.dart';
 import '../features/admin/admin_shell.dart';
 import '../features/admin/admin_compliance_screen.dart';
+import '../features/admin/account_security_screen.dart';
 import '../features/admin/admin_travel_agents_screen.dart';
 import '../features/pickup/tourism_pickups_screen.dart';
 import '../features/superadmin/superadmin_resource_screen.dart';
@@ -312,6 +313,14 @@ class AppRouter {
             pageBuilder: (context, state) => buildPage(
               key: state.pageKey,
               child: const AdminComplianceScreen(),
+              style: styleForPath(state.matchedLocation),
+            ),
+          ),
+          GoRoute(
+            path: '/admin/account-security',
+            pageBuilder: (context, state) => buildPage(
+              key: state.pageKey,
+              child: const AccountSecurityScreen(),
               style: styleForPath(state.matchedLocation),
             ),
           ),

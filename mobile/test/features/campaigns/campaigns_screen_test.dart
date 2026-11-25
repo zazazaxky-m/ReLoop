@@ -82,13 +82,6 @@ void main() {
           'endAt': '2026-12-31T00:00:00Z',
         },
         {
-          'id': 'c3',
-          'name': 'Draft Campaign',
-          'campaignType': 'TRASH_BAG',
-          'visibility': 'PUBLIC',
-          'status': 'DRAFT',
-        },
-        {
           'id': 'c4',
           'name': 'Tourism Active',
           'campaignType': 'TOURISM_PROGRAM',
@@ -101,9 +94,9 @@ void main() {
 
   testWidgets('lists eligible active campaigns', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
-    when(() => mockApi.get('/api/public/campaigns')).thenAnswer(
+    when(() => mockApi.get('/api/mobile/campaigns')).thenAnswer(
       (_) async => Response(
-        requestOptions: RequestOptions(path: '/api/public/campaigns'),
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
         data: {'campaigns': campaignsJson()},
       ),
     );
@@ -115,16 +108,15 @@ void main() {
     expect(find.text('Program Sekolah Hijau'), findsOneWidget);
     expect(find.text('Private Domain Only'), findsOneWidget);
     expect(find.text('Tourism Active'), findsOneWidget);
-    expect(find.text('Draft Campaign'), findsNothing);
     expect(find.textContaining('Reward 1.5x'), findsOneWidget);
     expect(find.text('Org Sekolah'), findsOneWidget);
   });
 
   testWidgets('share button triggers share channel', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
-    when(() => mockApi.get('/api/public/campaigns')).thenAnswer(
+    when(() => mockApi.get('/api/mobile/campaigns')).thenAnswer(
       (_) async => Response(
-        requestOptions: RequestOptions(path: '/api/public/campaigns'),
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
         data: {'campaigns': campaignsJson()},
       ),
     );
@@ -138,19 +130,11 @@ void main() {
 
   testWidgets('shows empty eligible list', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
-    when(() => mockApi.get('/api/public/campaigns')).thenAnswer(
+    when(() => mockApi.get('/api/mobile/campaigns')).thenAnswer(
       (_) async => Response(
-        requestOptions: RequestOptions(path: '/api/public/campaigns'),
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
         data: {
-          'campaigns': [
-            {
-              'id': 'c1',
-              'name': 'Inactive',
-              'status': 'ENDED',
-              'visibility': 'PUBLIC',
-              'campaignType': 'EVENT',
-            },
-          ],
+          'campaigns': <dynamic>[],
         },
       ),
     );
@@ -166,9 +150,9 @@ void main() {
 
   testWidgets('shows error and retry', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1200));
-    when(() => mockApi.get('/api/public/campaigns')).thenThrow(
+    when(() => mockApi.get('/api/mobile/campaigns')).thenThrow(
       DioException(
-        requestOptions: RequestOptions(path: '/api/public/campaigns'),
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
         type: DioExceptionType.connectionError,
       ),
     );
@@ -178,9 +162,9 @@ void main() {
 
     expect(find.text('Coba Lagi'), findsOneWidget);
 
-    when(() => mockApi.get('/api/public/campaigns')).thenAnswer(
+    when(() => mockApi.get('/api/mobile/campaigns')).thenAnswer(
       (_) async => Response(
-        requestOptions: RequestOptions(path: '/api/public/campaigns'),
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
         data: {'campaigns': []},
       ),
     );
@@ -190,5 +174,33 @@ void main() {
       find.text('Tidak ada program yang memenuhi syarat Anda.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('shows a private campaign the server says the user can join', (tester) async {
+    // The server matches domains with or without a leading "@"
+    // (lib/campaign.ts), so the app must not re-filter them.
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    when(() => mockApi.get('/api/mobile/campaigns')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
+        data: {
+          'campaigns': [
+            {
+              'id': 'p1',
+              'name': 'Program Warga Reloop',
+              'campaignType': 'EVENT',
+              'visibility': 'PRIVATE',
+              'status': 'ACTIVE',
+              'allowedEmailDomains': ['reloop.id'],
+            },
+          ],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Program Warga Reloop'), findsOneWidget);
   });
 }

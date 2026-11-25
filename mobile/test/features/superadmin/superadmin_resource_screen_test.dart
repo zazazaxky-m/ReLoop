@@ -396,6 +396,9 @@ void main() {
 
     await tester.tap(find.text('Gagal'));
     await tester.pumpAndSettle();
+    // Fail asks for an optional reason first; an empty one sends no note.
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Gagal')));
+    await tester.pumpAndSettle();
     verify(() => mockApi.patch('/api/redemptions/r3', data: {'action': 'fail'}))
         .called(1);
 
@@ -571,5 +574,62 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Pengepul Barokah'), findsOneWidget);
+  });
+
+  group('reject before transfer', () {
+    Future<void> pumpQueue(WidgetTester tester, String status) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1600));
+      when(() => mockApi.get('/api/redemptions')).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/api/redemptions'),
+          data: {
+            'redemptions': [
+              {'id': 'r1', 'status': status, 'amount': 10000, 'provider': 'GOPAY'},
+            ],
+          },
+        ),
+      );
+      when(() => mockApi.patch(any(), data: any(named: 'data'))).thenAnswer(
+        (_) async => Response(requestOptions: RequestOptions(path: '/api/redemptions/r1')),
+      );
+      await tester.pumpWidget(
+        buildApp(
+          title: 'Redemption',
+          endpoint: '/api/redemptions',
+          rootKey: 'redemptions',
+          primaryFields: const ['amount'],
+          secondaryFields: const ['provider'],
+          action: SuperadminResourceAction.redemption,
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    for (final status in ['REQUESTED', 'APPROVED']) {
+      testWidgets('$status can be rejected with a reason', (tester) async {
+        await pumpQueue(tester, status);
+
+        await tester.tap(find.text('Tolak'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tolak pencairan?'), findsOneWidget);
+        await tester.enterText(find.byType(TextField).last, 'Nomor e-wallet tidak terdaftar');
+        await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Tolak')));
+        await tester.pumpAndSettle();
+
+        verify(() => mockApi.patch('/api/redemptions/r1',
+            data: {'action': 'fail', 'note': 'Nomor e-wallet tidak terdaftar'})).called(1);
+      });
+    }
+
+    testWidgets('cancelling the reject dialog changes nothing', (tester) async {
+      await pumpQueue(tester, 'REQUESTED');
+
+      await tester.tap(find.text('Tolak'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      verifyNever(() => mockApi.patch(any(), data: any(named: 'data')));
+    });
   });
 }

@@ -710,6 +710,7 @@ void main() {
       '/admin/pickups',
       '/admin/travel-agents',
       '/admin/compliance',
+      '/admin/account-security',
       '/admin/waste-types',
       '/admin/partners',
       '/admin/reports',

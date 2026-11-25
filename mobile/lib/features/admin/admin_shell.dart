@@ -536,6 +536,13 @@ void showAdminMoreBottomSheet(BuildContext context, bool isSuper) {
               '/superadmin/config',
             ),
           ]),
+          _AdminMenuSection('Akun', [
+            _AdminNavItem(
+              'Keamanan Akun',
+              Icons.verified_user_outlined,
+              '/admin/account-security',
+            ),
+          ]),
         ]
       : const [
           _AdminMenuSection('Operasional', [
@@ -583,6 +590,13 @@ void showAdminMoreBottomSheet(BuildContext context, bool isSuper) {
               'Laporan',
               Icons.description_outlined,
               '/admin/reports',
+            ),
+          ]),
+          _AdminMenuSection('Akun', [
+            _AdminNavItem(
+              'Keamanan Akun',
+              Icons.verified_user_outlined,
+              '/admin/account-security',
             ),
             _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
           ]),
@@ -819,6 +833,7 @@ String _serviceDescription(String route) {
   if (route.contains('users')) return 'Kelola akun pengguna';
   if (route.contains('organizations')) return 'Kelola organisasi tenant';
   if (route.contains('regions')) return 'Kelola wilayah layanan';
+  if (route.contains('account-security')) return 'MFA dan keamanan login';
   if (route.contains('security')) return 'Pantau keamanan sistem';
   if (route.contains('config')) return 'Atur konfigurasi global';
   if (route.contains('audit')) return 'Lihat jejak audit';
@@ -841,6 +856,7 @@ const _adminDesktop = [
   _AdminNavItem('Travel Agent', Icons.badge_outlined, '/admin/travel-agents'),
   _AdminNavItem('Compliance', Icons.fact_check_outlined, '/admin/compliance'),
   _AdminNavItem('Laporan', Icons.description_outlined, '/admin/reports'),
+  _AdminNavItem('Keamanan Akun', Icons.verified_user_outlined, '/admin/account-security'),
   _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
 ];
 
@@ -878,5 +894,6 @@ const _superadminDesktop = [
   _AdminNavItem('Konfigurasi', Icons.settings_outlined, '/superadmin/config'),
   _AdminNavItem('Audit Log', Icons.history_rounded, '/superadmin/audit'),
   _AdminNavItem('Laporan', Icons.description_outlined, '/superadmin/reports'),
+  _AdminNavItem('Keamanan Akun', Icons.verified_user_outlined, '/admin/account-security'),
   _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
 ];

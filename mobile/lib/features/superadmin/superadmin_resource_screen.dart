@@ -244,8 +244,10 @@ class _ResourceCard extends StatelessWidget {
       if (status == 'SUSPENDED') return [('Aktifkan', 'reactivate')];
     }
     if (action == SuperadminResourceAction.redemption) {
-      if (status == 'REQUESTED') return [('Setujui', 'approve')];
-      if (status == 'APPROVED') return [('Proses', 'process')];
+      // Matches the web queue: a redemption can be failed from any open
+      // status; before the transfer it is a rejection.
+      if (status == 'REQUESTED') return [('Setujui', 'approve'), ('Tolak', 'fail')];
+      if (status == 'APPROVED') return [('Proses', 'process'), ('Tolak', 'fail')];
       if (status == 'PROCESSING') {
         return [('Berhasil', 'success'), ('Gagal', 'fail')];
       }
@@ -321,7 +323,54 @@ class _ResourceCard extends StatelessWidget {
       await _runAction(context, value, extra: {'providerReference': reference});
       return;
     }
+    if (action == SuperadminResourceAction.redemption && value == 'fail') {
+      final note = await _askFailReason(context);
+      if (note == null || !context.mounted) return;
+      await _runAction(context, value, extra: note.isEmpty ? null : {'note': note});
+      return;
+    }
     await _runAction(context, value);
+  }
+
+  /// Asks for an optional reason before failing a redemption (the user's
+  /// funds are released). Returns null when cancelled.
+  Future<String?> _askFailReason(BuildContext context) async {
+    final beforeTransfer = row['status'] != 'PROCESSING';
+    final label = beforeTransfer ? 'Tolak' : 'Gagal';
+    final controller = TextEditingController();
+    final note = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(beforeTransfer ? 'Tolak pencairan?' : 'Tandai pencairan gagal?'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Saldo yang ditahan dikembalikan ke pengguna.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              maxLength: 500,
+              maxLines: 2,
+              decoration: const InputDecoration(labelText: 'Alasan (opsional)'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: ReLoopColors.danger),
+            onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
+            child: Text(label),
+          ),
+        ],
+      ),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+    return note;
   }
 
   Future<void> _runAction(

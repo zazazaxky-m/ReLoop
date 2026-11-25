@@ -2,20 +2,11 @@ import type { Metadata } from "next";
 import { Card, CardContent, CardHeader, CardTitle, DataTable, MetricCard, PageHeader, StatusBadge, type Column } from "@/components/ui";
 import { CheckCircle, AlertTriangle, Users } from "@/components/ui/icons";
 import { requirePageUser } from "@/lib/rbac";
-import { prisma } from "@/lib/prisma";
+import { getOrgCompliance, type AgentCompliance } from "@/lib/compliance";
 
 export const metadata: Metadata = { title: "Compliance Wisata" };
 
-interface Row {
-  id: string;
-  name: string;
-  email: string;
-  tripCount: number;
-  compliantCount: number;
-  reviewCount: number;
-  nonCompliantCount: number;
-  rate: number;
-}
+type Row = AgentCompliance;
 
 const columns: Column<Row>[] = [
   {
@@ -62,69 +53,10 @@ export default async function AdminCompliancePage() {
   const user = await requirePageUser(["ADMIN"]);
   const orgId = user.organizationId ?? "__none__";
 
-  const [tripGroups, statusGroups, agents] = await Promise.all([
-    prisma.trip.groupBy({
-      by: ["travelAgentId", "complianceStatus"],
-      where: { campaign: { organizationId: orgId } },
-      _count: { id: true },
-    }),
-    prisma.trip.groupBy({
-      by: ["complianceStatus"],
-      where: { campaign: { organizationId: orgId } },
-      _count: { id: true },
-    }),
-    prisma.travelAgent.findMany({
-      where: { organizations: { some: { organizationId: orgId } } },
-      orderBy: { name: "asc" },
-      select: { id: true, name: true, email: true },
-      take: 200,
-    }),
-  ]);
-
-  const tripsByAgent = new Map<
-    string,
-    { total: number; compliant: number; review: number; nonCompliant: number }
-  >();
-
-  for (const group of tripGroups) {
-    if (!group.travelAgentId) continue;
-    const stats = tripsByAgent.get(group.travelAgentId) ?? {
-      total: 0,
-      compliant: 0,
-      review: 0,
-      nonCompliant: 0,
-    };
-    const count = group._count.id;
-    stats.total += count;
-    if (group.complianceStatus === "COMPLIANT") stats.compliant += count;
-    else if (group.complianceStatus === "NEEDS_REVIEW") stats.review += count;
-    else if (group.complianceStatus === "NON_COMPLIANT") stats.nonCompliant += count;
-    tripsByAgent.set(group.travelAgentId, stats);
-  }
-
-  const rows = agents.map((agent) => {
-    const stats = tripsByAgent.get(agent.id) ?? {
-      total: 0,
-      compliant: 0,
-      review: 0,
-      nonCompliant: 0,
-    };
-    return {
-      id: agent.id,
-      name: agent.name,
-      email: agent.email,
-      tripCount: stats.total,
-      compliantCount: stats.compliant,
-      reviewCount: stats.review,
-      nonCompliantCount: stats.nonCompliant,
-      rate: stats.total ? Math.round((stats.compliant / stats.total) * 100) : 0,
-    };
-  });
-
-  const countByStatus = new Map(statusGroups.map((g) => [g.complianceStatus, g._count.id]));
-  const totalTrips = statusGroups.reduce((sum, g) => sum + g._count.id, 0);
-  const compliantTrips = countByStatus.get("COMPLIANT") ?? 0;
-  const nonCompliantTrips = countByStatus.get("NON_COMPLIANT") ?? 0;
+  const { summary, agents: rows } = await getOrgCompliance(orgId);
+  const totalTrips = summary.totalTrips;
+  const compliantTrips = summary.compliant;
+  const nonCompliantTrips = summary.nonCompliant;
 
   return (
     <div className="space-y-6">

@@ -88,52 +88,59 @@ void main() {
         type: DioExceptionType.badResponse,
       );
 
+  const defaultAgents = [
+    {
+      'name': 'Agent Patuh',
+      'email': 'ok@example.com',
+      'tripCount': 5,
+      'compliantCount': 5,
+      'nonCompliantCount': 0,
+      'reviewCount': 0,
+    },
+    {
+      'name': 'Agent Review',
+      'email': 'rev@example.com',
+      'tripCount': 4,
+      'compliantCount': 2,
+      'nonCompliantCount': 0,
+      'reviewCount': 2,
+    },
+    {
+      'name': 'Agent Tidak Patuh',
+      'email': 'bad@example.com',
+      'tripCount': 3,
+      'compliantCount': 1,
+      'nonCompliantCount': 2,
+      'reviewCount': 0,
+    },
+  ];
+
   void stubLoad({
-    List<Map<String, dynamic>>? trips,
+    Map<String, dynamic>? summary,
     List<Map<String, dynamic>>? agents,
   }) {
-    when(() => mockApi.get('/api/trips')).thenAnswer(
-      (_) async => ok('/api/trips', {
-        'trips': trips ??
-            [
-              {'id': 't1', 'complianceStatus': 'COMPLIANT'},
-              {'id': 't2', 'complianceStatus': 'NEEDS_REVIEW'},
-              {'id': 't3', 'complianceStatus': 'NON_COMPLIANT'},
-            ],
-      }),
-    );
-    when(() => mockApi.get('/api/travel-agents')).thenAnswer(
-      (_) async => ok('/api/travel-agents', {
-        'agents': agents ??
-            [
-              {
-                'name': 'Agent Patuh',
-                'email': 'ok@example.com',
-                'tripCount': 5,
-                'compliantCount': 5,
-                'nonCompliantCount': 0,
-                'reviewCount': 0,
-              },
-              {
-                'name': 'Agent Review',
-                'email': 'rev@example.com',
-                'tripCount': 4,
-                'compliantCount': 2,
-                'nonCompliantCount': 0,
-                'reviewCount': 2,
-              },
-              {
-                'name': 'Agent Tidak Patuh',
-                'email': 'bad@example.com',
-                'tripCount': 3,
-                'compliantCount': 1,
-                'nonCompliantCount': 2,
-                'reviewCount': 0,
-              },
-            ],
+    when(() => mockApi.get('/api/mobile/compliance')).thenAnswer(
+      (_) async => ok('/api/mobile/compliance', {
+        'summary': summary ??
+            {'totalTrips': 3, 'compliant': 1, 'needsReview': 1, 'nonCompliant': 1},
+        'agents': agents ?? defaultAgents,
       }),
     );
   }
+
+  testWidgets('trip totals come from the server, covering every trip', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    stubLoad(summary: {'totalTrips': 137, 'compliant': 127, 'needsReview': 3, 'nonCompliant': 5});
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('137'), findsOneWidget);
+    expect(find.text('127'), findsOneWidget);
+    expect(find.text('3'), findsWidgets);
+    expect(find.text('5'), findsWidgets);
+    verifyNever(() => mockApi.get('/api/trips'));
+  });
 
   testWidgets('loads compliance metrics and agent rows', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
@@ -156,7 +163,7 @@ void main() {
 
   testWidgets('empty agents shows empty copy', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
-    stubLoad(trips: [], agents: []);
+    stubLoad(summary: {'totalTrips': 0, 'compliant': 0, 'needsReview': 0, 'nonCompliant': 0}, agents: []);
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -167,17 +174,11 @@ void main() {
   testWidgets('shows retry on error and recovers', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     var calls = 0;
-    when(() => mockApi.get('/api/trips')).thenAnswer((_) async {
+    when(() => mockApi.get('/api/mobile/compliance')).thenAnswer((_) async {
       calls++;
-      if (calls == 1) throw serverError('/api/trips');
-      return ok('/api/trips', {
-        'trips': [
-          {'id': 't1', 'complianceStatus': 'COMPLIANT'},
-        ],
-      });
-    });
-    when(() => mockApi.get('/api/travel-agents')).thenAnswer(
-      (_) async => ok('/api/travel-agents', {
+      if (calls == 1) throw serverError('/api/mobile/compliance');
+      return ok('/api/mobile/compliance', {
+        'summary': {'totalTrips': 1, 'compliant': 1, 'needsReview': 0, 'nonCompliant': 0},
         'agents': [
           {
             'name': 'Agent Recovered',
@@ -188,8 +189,8 @@ void main() {
             'reviewCount': 0,
           },
         ],
-      }),
-    );
+      });
+    });
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
@@ -201,13 +202,10 @@ void main() {
     expect(find.text('Agent Recovered'), findsOneWidget);
   });
 
-  testWidgets('null trips/agents keys fall back to empty lists', (tester) async {
+  testWidgets('missing summary and agents fall back to empty', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
-    when(() => mockApi.get('/api/trips')).thenAnswer(
-      (_) async => ok('/api/trips', {'trips': null}),
-    );
-    when(() => mockApi.get('/api/travel-agents')).thenAnswer(
-      (_) async => ok('/api/travel-agents', {'agents': null}),
+    when(() => mockApi.get('/api/mobile/compliance')).thenAnswer(
+      (_) async => ok('/api/mobile/compliance', {'summary': null, 'agents': null}),
     );
 
     await tester.pumpWidget(buildApp());

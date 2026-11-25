@@ -91,6 +91,7 @@ void main() {
                 '/scan',
                 '/profile',
                 '/notifications',
+                '/admin/account-security',
               ])
                 GoRoute(
                   path: path,
@@ -318,4 +319,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('body /notifications'), findsOneWidget);
   });
+
+  for (final (role, home) in [(AppRole.ADMIN, '/admin'), (AppRole.SUPERADMIN, '/superadmin')]) {
+    testWidgets('$role more sheet opens Keamanan Akun', (tester) async {
+      suppressHarmlessErrors();
+      await tester.binding.setSurfaceSize(const Size(400, 1400));
+      await tester.pumpWidget(buildApp(role: role, initialLocation: home));
+      await tester.pump();
+
+      showAdminMoreBottomSheet(tester.element(find.text('body $home')), role == AppRole.SUPERADMIN);
+      await tester.pumpAndSettle();
+      final entry = find.text('Keamanan Akun').first;
+      await tester.ensureVisible(entry);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.text('body /admin/account-security'), findsOneWidget);
+    });
+  }
 }

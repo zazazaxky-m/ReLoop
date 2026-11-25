@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
-import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -35,29 +34,16 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
 
     try {
       final api = context.read<ApiClient>();
-      final auth = context.read<AuthProvider>();
-      final userEmail = auth.user?.email ?? '';
-
-      final response = await api.get('/api/public/campaigns');
+      // The server returns only the campaigns this user can join (public ones
+      // and private ones matching their email domain).
+      final response = await api.get('/api/mobile/campaigns');
       final data = response.data as Map<String, dynamic>;
-      final all = (data['campaigns'] as List? ?? [])
+      final eligible = (data['campaigns'] as List? ?? [])
           .map((e) => CampaignInfo.fromJson(e as Map<String, dynamic>))
           .toList();
 
-      final now = DateTime.now();
-
       setState(() {
-        _eligible = all.where((c) {
-          if (c.status != 'ACTIVE') return false;
-          if (c.startAt != null && c.startAt!.isAfter(now)) return false;
-          if (c.endAt != null && c.endAt!.isBefore(now)) return false;
-          if (c.visibility == 'PRIVATE') {
-            if (c.allowedEmailDomains == null || c.allowedEmailDomains!.isEmpty) return false;
-            final userDomain = '@${userEmail.split('@').last}';
-            return c.allowedEmailDomains!.any((d) => d.toLowerCase() == userDomain.toLowerCase());
-          }
-          return true;
-        }).toList();
+        _eligible = eligible;
         _isLoading = false;
       });
     } catch (e) {
