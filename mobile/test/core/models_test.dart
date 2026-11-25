@@ -85,7 +85,7 @@ void main() {
         totalEarned: 0,
       );
 
-      expect(balance.availableFormatted, 'Rp 1.500.000');
+      expect(balance.availableFormatted, 'Rp1.500.000');
     });
 
     test('pending and totalEarned formatters', () {
@@ -96,8 +96,8 @@ void main() {
         reserved: 0,
         totalEarned: 99000,
       );
-      expect(balance.pendingFormatted, 'Rp 2.500');
-      expect(balance.totalEarnedFormatted, 'Rp 99.000');
+      expect(balance.pendingFormatted, 'Rp2.500');
+      expect(balance.totalEarnedFormatted, 'Rp99.000');
     });
   });
 

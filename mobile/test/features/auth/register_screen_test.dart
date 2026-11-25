@@ -164,4 +164,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('onboarding page'), findsOneWidget);
   });
+
+  testWidgets('form keeps a readable width on a tablet', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 900));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(buildScreen());
+    await tester.pump();
+
+    expect(tester.getSize(find.byType(TextFormField).first).width, lessThanOrEqualTo(480));
+  });
 }

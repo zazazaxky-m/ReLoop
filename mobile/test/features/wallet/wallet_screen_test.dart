@@ -125,7 +125,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Saldo Tersedia'), findsOneWidget);
-      expect(find.textContaining('Rp 25.000'), findsWidgets);
+      expect(find.textContaining('Rp25.000'), findsWidgets);
       expect(find.textContaining('poin tersedia'), findsOneWidget);
       expect(find.text('Cairkan Saldo'), findsOneWidget);
       expect(find.text('Rekening Pencairan'), findsOneWidget);
@@ -135,6 +135,9 @@ void main() {
       expect(find.text('Riwayat Transaksi'), findsOneWidget);
       expect(find.text('Plastik'), findsOneWidget);
       expect(find.textContaining('Denda Kepatuhan'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Dompet')), findsOneWidget);
+      // GOPAY is an e-wallet, not a bank.
+      expect(find.byIcon(Icons.account_balance_wallet_outlined), findsWidgets);
     });
 
     testWidgets('shows empty states when accounts and history missing', (tester) async {
@@ -348,9 +351,9 @@ void main() {
         'totalEarned': 23000,
       });
 
-      expect(balance.availableFormatted, 'Rp 15.000');
-      expect(balance.pendingFormatted, 'Rp 2.000');
-      expect(balance.totalEarnedFormatted, 'Rp 23.000');
+      expect(balance.availableFormatted, 'Rp15.000');
+      expect(balance.pendingFormatted, 'Rp2.000');
+      expect(balance.totalEarnedFormatted, 'Rp23.000');
     });
 
     test('RewardLedgerEntry reads nested fields and formats amounts', () {
@@ -396,7 +399,7 @@ void main() {
 
       expect(account.provider, 'BCA');
       expect(account.status, 'ACTIVE');
-      expect(redemption.amountFormatted, 'Rp 10.000');
+      expect(redemption.amountFormatted, 'Rp10.000');
       expect(redemption.statusLabel, 'Menunggu');
     });
   });

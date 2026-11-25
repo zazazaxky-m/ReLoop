@@ -10,6 +10,10 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import 'admin_shell.dart';
 
+/// Pickup reasons as labelled on the web (components/pickup/PickupManager.tsx).
+const _reasonLabels = {'FULL': 'Penuh', 'SCHEDULED': 'Terjadwal', 'MANUAL': 'Manual', 'ERROR': 'Error'};
+String _reasonLabel(String reason) => _reasonLabels[reason] ?? reason;
+
 class AdminPickupsScreen extends StatefulWidget {
   const AdminPickupsScreen({super.key});
 
@@ -329,7 +333,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
           ]),
           const SizedBox(height: 4),
           Row(children: [
-            _chip('Alasan: $reason', context),
+            _chip('Alasan: ${_reasonLabel(reason)}', context),
             const SizedBox(width: 8),
             _chip('$itemCount material', context),
             if (collector != null) ...[

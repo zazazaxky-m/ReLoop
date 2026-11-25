@@ -39,6 +39,7 @@ import '../features/admin/admin_partners_screen.dart';
 import '../features/admin/admin_trips_screen.dart';
 import '../features/admin/admin_reports_screen.dart';
 import '../features/admin/admin_shell.dart';
+import '../shared/widgets/back_to_home.dart';
 import '../features/admin/admin_compliance_screen.dart';
 import '../features/admin/account_security_screen.dart';
 import '../features/admin/admin_travel_agents_screen.dart';
@@ -186,7 +187,7 @@ class AppRouter {
         routes: [
           GoRoute(
             path: '/dashboard',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const UserDashboardScreen(),
               style: styleForPath(state.matchedLocation),
@@ -194,7 +195,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/pengepul/dashboard',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const PengepulDashboardScreen(),
               style: styleForPath(state.matchedLocation),
@@ -202,7 +203,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/scan',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const ScanScreen(),
               style: styleForPath(state.matchedLocation),
@@ -210,7 +211,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/wallet',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const WalletScreen(),
               style: styleForPath(state.matchedLocation),
@@ -218,7 +219,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/map',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const MapScreen(),
               style: styleForPath(state.matchedLocation),
@@ -226,7 +227,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/campaigns',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const CampaignsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -234,7 +235,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/pickup',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const PickupScreen(),
               style: styleForPath(state.matchedLocation),
@@ -242,7 +243,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/profile',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const ProfileScreen(),
               style: styleForPath(state.matchedLocation),
@@ -250,7 +251,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/pengepul/area',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AreaMapScreen(),
               style: styleForPath(state.matchedLocation),
@@ -258,7 +259,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/pengepul/tourism-pickups',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const TourismPickupsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -267,7 +268,7 @@ class AppRouter {
           // Admin routes
           GoRoute(
             path: '/admin',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminDashboardScreen(),
               style: styleForPath(state.matchedLocation),
@@ -275,7 +276,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/machines',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminMachinesScreen(),
               style: styleForPath(state.matchedLocation),
@@ -285,7 +286,7 @@ class AppRouter {
             path: '/admin/machines/:id/detail',
             pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return buildPage(
+              return _shellPage(
                 key: state.pageKey,
                 child: AdminMachineDetailScreen(machineId: id),
                 style: styleForPath(state.matchedLocation),
@@ -294,7 +295,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/pickups',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminPickupsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -302,7 +303,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/travel-agents',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminTravelAgentsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -310,7 +311,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/compliance',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminComplianceScreen(),
               style: styleForPath(state.matchedLocation),
@@ -318,7 +319,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/account-security',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AccountSecurityScreen(),
               style: styleForPath(state.matchedLocation),
@@ -326,7 +327,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/campaigns',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminCampaignsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -334,7 +335,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/waste-types',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminWasteTypesScreen(),
               style: styleForPath(state.matchedLocation),
@@ -342,7 +343,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/partners',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminPartnersScreen(),
               style: styleForPath(state.matchedLocation),
@@ -350,7 +351,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/trips',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminTripsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -358,7 +359,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/admin/reports',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminReportsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -366,7 +367,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminDashboardScreen(),
               style: styleForPath(state.matchedLocation),
@@ -374,7 +375,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/organizations',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminOrganizationsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -382,7 +383,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/machines',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminMachinesScreen(),
               style: styleForPath(state.matchedLocation),
@@ -392,7 +393,7 @@ class AppRouter {
             path: '/superadmin/machines/:id/detail',
             pageBuilder: (context, state) {
               final id = state.pathParameters['id']!;
-              return buildPage(
+              return _shellPage(
                 key: state.pageKey,
                 child: AdminMachineDetailScreen(machineId: id),
                 style: styleForPath(state.matchedLocation),
@@ -401,7 +402,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/users',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminUsersScreen(),
               style: styleForPath(state.matchedLocation),
@@ -409,7 +410,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/partnerships',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminResourceScreen(
                 title: 'Kemitraan',
@@ -424,7 +425,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/redemptions',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminResourceScreen(
                 title: 'Redemption',
@@ -439,7 +440,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/reconciliation',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminReconciliationScreen(),
               style: styleForPath(state.matchedLocation),
@@ -447,7 +448,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/regions',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminRegionsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -455,7 +456,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/waste-types',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminWasteTypesScreen(),
               style: styleForPath(state.matchedLocation),
@@ -463,7 +464,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/security',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminSystemScreen(
                 title: 'Log Keamanan',
@@ -474,7 +475,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/config',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminSystemScreen(
                 title: 'Konfigurasi Global',
@@ -485,7 +486,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/audit',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminSystemScreen(
                 title: 'Audit Log',
@@ -496,7 +497,7 @@ class AppRouter {
           ),
           GoRoute(
             path: '/superadmin/reports',
-            pageBuilder: (context, state) => buildPage(
+            pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const AdminReportsScreen(),
               style: styleForPath(state.matchedLocation),
@@ -756,3 +757,25 @@ const _pengepulNavItems = [
   {'path': '/pengepul/area', 'icon': Icons.location_on_outlined, 'selectedIcon': Icons.location_on, 'label': 'Area'},
   {'path': '/profile', 'icon': Icons.person_outline_rounded, 'selectedIcon': Icons.person_rounded, 'label': 'Profil'},
 ];
+
+/// [buildPage] for pages inside the ShellRoute: Android back on a page with
+/// nothing to pop goes to the signed-in user's dashboard instead of closing
+/// the app. It wraps each page (not the shell) so Android sees that the
+/// framework handles back on that page.
+CustomTransitionPage<T> _shellPage<T>({
+  required LocalKey key,
+  required Widget child,
+  required PageStyle style,
+}) {
+  return buildPage<T>(key: key, child: _ShellBack(child: child), style: style);
+}
+
+class _ShellBack extends StatelessWidget {
+  const _ShellBack({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BackToHome(home: context.watch<AuthProvider>().dashboardRoute, child: child);
+  }
+}

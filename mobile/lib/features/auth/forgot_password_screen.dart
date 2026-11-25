@@ -53,9 +53,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Lupa Password')),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Align(
+          alignment: Alignment.topCenter,
+          // Keeps the form a readable width on tablets.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: _sent ? _buildSuccess() : _buildForm(),
+        ),
+          ),
         ),
       ),
     );

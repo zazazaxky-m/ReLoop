@@ -10,6 +10,7 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../shared/widgets/payout_provider_icon.dart';
 
 class RedemptionScreen extends StatefulWidget {
   const RedemptionScreen({super.key});
@@ -121,14 +122,14 @@ class RedemptionScreenState extends State<RedemptionScreen> {
 
     if (amount < _minRedemption) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Minimal pencairan Rp ${_fmt(_minRedemption)}')),
+        SnackBar(content: Text('Minimal pencairan ${formatRupiah(_minRedemption)}')),
       );
       return;
     }
 
     if (amount > _available) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Saldo tidak mencukupi. Maks Rp ${_fmt(_available)}')),
+        SnackBar(content: Text('Saldo tidak mencukupi. Maks ${formatRupiah(_available)}')),
       );
       return;
     }
@@ -147,7 +148,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Cairkan Saldo'),
         content: Text(
-          'Ajukan pencairan Rp ${_fmt(amount)} ke ${selectedAcc.provider} (${selectedAcc.accountIdentifier})?',
+          'Ajukan pencairan ${formatRupiah(amount)} ke ${selectedAcc.provider} (${selectedAcc.accountIdentifier})?',
         ),
         actions: [
           TextButton(
@@ -191,12 +192,6 @@ class RedemptionScreenState extends State<RedemptionScreen> {
     }
   }
 
-  String _fmt(int amount) {
-    return amount.toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]}.',
-    );
-  }
 
   Future<void> _cancelRedemption(String redemptionId) async {
     final confirm = await showDialog<bool>(
@@ -275,7 +270,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Rp ${_fmt(_available)}',
+                            formatRupiah(_available),
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 36,
@@ -284,7 +279,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Minimal pencairan: Rp ${_fmt(_minRedemption)}',
+                            'Minimal pencairan: ${formatRupiah(_minRedemption)}',
                             style: const TextStyle(color: Colors.white60, fontSize: 12),
                           ),
                           const SizedBox(height: 20),
@@ -382,7 +377,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                                   color: context.reloopBrandSoft,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: Icon(Icons.account_balance,
+                                child: Icon(payoutProviderIcon(a.provider),
                                     color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500),
                               ),
                               const SizedBox(width: 12),

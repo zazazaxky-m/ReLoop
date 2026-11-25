@@ -431,7 +431,7 @@ void main() {
     expect(find.textContaining('kantong berhasil dibuat'), findsOneWidget);
     expect(find.textContaining('Sebagian'), findsWidgets);
     expect(find.textContaining('Rusak'), findsWidgets);
-    expect(find.textContaining('Tidak dikembalikan'), findsWidgets);
+    expect(find.textContaining('Tidak Dikembalikan'), findsWidgets);
     expect(find.text('Salin Semua'), findsOneWidget);
     expect(find.text('Bagikan'), findsWidgets);
 
@@ -611,7 +611,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Perlu review'), findsWidgets);
+    expect(find.textContaining('Perlu Evaluasi'), findsWidgets);
     expect(find.textContaining('reward@x.com'), findsWidgets);
     expect(find.textContaining('Tanpa penerima'), findsWidgets);
   });
@@ -1070,9 +1070,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Trip #tx'), findsOneWidget);
-    expect(find.textContaining('Non-compliant'), findsWidgets);
-    expect(find.textContaining('Compliant'), findsWidgets);
-    expect(find.textContaining('Check in'), findsWidgets);
+    expect(find.textContaining('Tidak Patuh'), findsWidgets);
+    expect(find.textContaining('Patuh'), findsWidgets);
+    expect(find.textContaining('Sudah Masuk'), findsWidgets);
     expect(find.text('Cetak'), findsWidgets);
     expect(find.text('Scan'), findsWidgets);
 

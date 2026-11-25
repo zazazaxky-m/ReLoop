@@ -9,6 +9,7 @@ import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import 'admin_shell.dart';
+import '../../shared/format.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -99,12 +100,6 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
   }
 
-  String _formatRupiah(int amount) {
-    return amount.toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]}.',
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +132,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: 'Rp ${_formatRupiah(_rewardTotal)}', icon: Icons.paid_outlined, tone: MetricTone.amber)),
+          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: Icons.paid_outlined, tone: MetricTone.amber)),
         ]),
         const SizedBox(height: 20),
         Text('Unduh Laporan CSV', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.reloopForeground)),

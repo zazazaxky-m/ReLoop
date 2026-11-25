@@ -19,6 +19,14 @@ class SuperadminUsersScreen extends StatefulWidget {
   State<SuperadminUsersScreen> createState() => _SuperadminUsersScreenState();
 }
 
+String _roleLabel(String role) => switch (role) {
+      'SUPERADMIN' => 'Superadmin',
+      'ADMIN' => 'Admin',
+      'PENGEPUL' => 'Pengepul',
+      'USER' => 'User',
+      _ => role,
+    };
+
 class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
   List<dynamic>? _rows;
   List<dynamic>? _organizations;
@@ -192,6 +200,7 @@ class _FilterRow extends StatelessWidget {
         ReLoopFilterChips(
           label: 'Peran',
           options: const ['SUPERADMIN', 'ADMIN', 'PENGEPUL', 'USER'],
+          labelOf: _roleLabel,
           selected: roleFilter,
           onSelected: onRoleChanged,
         ),
@@ -199,6 +208,7 @@ class _FilterRow extends StatelessWidget {
         ReLoopFilterChips(
           label: 'Status',
           options: const ['ACTIVE', 'INACTIVE', 'SUSPENDED'],
+          labelOf: StatusBadge.labelFor,
           selected: statusFilter,
           onSelected: onStatusChanged,
         ),
@@ -262,7 +272,7 @@ class _UserCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${row['email']} · ${row['organization']?['name'] ?? 'No organization'}',
+                      '${row['email']} · ${row['organization']?['name'] ?? 'Tanpa organisasi'}',
                       style: TextStyle(
                         color: context.reloopMuted,
                         fontSize: 12,
@@ -283,11 +293,11 @@ class _UserCard extends StatelessWidget {
                 items: const [
                   DropdownMenuItem(
                     value: 'SUPERADMIN',
-                    child: Text('SUPERADMIN'),
+                    child: Text('Superadmin'),
                   ),
-                  DropdownMenuItem(value: 'ADMIN', child: Text('ADMIN')),
-                  DropdownMenuItem(value: 'PENGEPUL', child: Text('PENGEPUL')),
-                  DropdownMenuItem(value: 'USER', child: Text('USER')),
+                  DropdownMenuItem(value: 'ADMIN', child: Text('Admin')),
+                  DropdownMenuItem(value: 'PENGEPUL', child: Text('Pengepul')),
+                  DropdownMenuItem(value: 'USER', child: Text('User')),
                 ],
                 onChanged: (val) {
                   if (val != null && val != row['role']) {
@@ -301,11 +311,11 @@ class _UserCard extends StatelessWidget {
               DropdownButton<String>(
                 value: row['status'] ?? 'ACTIVE',
                 items: const [
-                  DropdownMenuItem(value: 'ACTIVE', child: Text('ACTIVE')),
-                  DropdownMenuItem(value: 'INACTIVE', child: Text('INACTIVE')),
+                  DropdownMenuItem(value: 'ACTIVE', child: Text('Aktif')),
+                  DropdownMenuItem(value: 'INACTIVE', child: Text('Nonaktif')),
                   DropdownMenuItem(
                     value: 'SUSPENDED',
-                    child: Text('SUSPENDED'),
+                    child: Text('Ditangguhkan'),
                   ),
                 ],
                 onChanged: (val) {
@@ -422,7 +432,7 @@ class _UserFormState extends State<_UserForm> {
           DropdownButtonFormField<String>(
             initialValue: _role,
             items: _roles
-                .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                .map((r) => DropdownMenuItem(value: r, child: Text(_roleLabel(r))))
                 .toList(),
             onChanged: (v) => setState(() => _role = v!),
             decoration: const InputDecoration(

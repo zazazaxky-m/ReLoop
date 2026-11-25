@@ -8,6 +8,7 @@ import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_campaigns_screen.dart';
+import 'package:reloop_mobile/shared/format.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
@@ -140,6 +141,12 @@ void main() {
     expect(find.text('Trash Bag'), findsOneWidget);
     expect(find.text('Edit'), findsWidgets);
     expect(find.text('Hapus'), findsWidgets);
+    // Visibility and dates in Indonesian/local format, never raw values.
+    expect(find.text('Publik'), findsOneWidget);
+    expect(find.text('Privat'), findsOneWidget);
+    expect(find.text('PUBLIC'), findsNothing);
+    expect(find.text(formatDateIso('2026-01-01T00:00:00Z')), findsWidgets);
+    expect(find.textContaining('2026-01-01'), findsNothing);
   });
 
   testWidgets('empty state', (tester) async {

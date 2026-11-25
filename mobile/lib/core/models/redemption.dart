@@ -1,3 +1,5 @@
+import '../../shared/format.dart';
+
 class Redemption {
   final String id;
   final int amount;
@@ -58,9 +60,7 @@ class Redemption {
     }
   }
 
-  String get amountFormatted {
-    return 'Rp ${amount.toString().replaceAllMapped(RegExp(r'(\d)(?=(\d{3})+(?!\d))'), (m) => '${m[1]}.')}';
-  }
+  String get amountFormatted => formatRupiah(amount);
 }
 
 class PayoutAccountModel {

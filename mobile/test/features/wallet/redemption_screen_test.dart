@@ -92,7 +92,7 @@ void main() {
 
     expect(find.text('Pencairan Saldo'), findsOneWidget);
     expect(find.text('Saldo Tersedia'), findsOneWidget);
-    expect(find.textContaining('Rp 50.000'), findsWidgets);
+    expect(find.textContaining('Rp50.000'), findsWidgets);
     expect(find.text('Cairkan Sekarang'), findsOneWidget);
     expect(find.text('Riwayat Pencairan'), findsOneWidget);
     expect(find.text('DANA'), findsWidgets);
@@ -163,7 +163,7 @@ void main() {
     await tester.tap(find.text('Cairkan Sekarang'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Minimal pencairan Rp 20.000'), findsOneWidget);
+    expect(find.text('Minimal pencairan Rp20.000'), findsOneWidget);
   });
 
   testWidgets('cancels requested redemption', (tester) async {

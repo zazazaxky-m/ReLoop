@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:reloop_mobile/core/api_client.dart';
@@ -810,5 +812,111 @@ void main() {
     }
     FlutterError.onError = previous;
   });
+
+  group('Android back never closes the app from a non-home page', () {
+    void Function(FlutterErrorDetails)? previousOnError;
+    void restoreErrors() => FlutterError.onError = previousOnError;
+
+    Future<GoRouter> pumpAs(WidgetTester tester, AppRole role, String home) async {
+      FlutterSecureStorage.setMockInitialValues({'onboarding_completed': 'true'});
+      when(() => mockAuth.isAuthenticated).thenReturn(true);
+      when(() => mockAuth.user).thenReturn(
+        CurrentUser(id: 'u1', name: 'U', email: 'u@e.com', role: role, status: 'ACTIVE'),
+      );
+      when(() => mockAuth.dashboardRoute).thenReturn(home);
+      when(() => mockAuth.hasRole(any())).thenReturn(false);
+      final api = _RouterMockApi();
+      when(() => api.get(any())).thenAnswer(
+        (_) async => Response(requestOptions: RequestOptions(path: '/'), data: <String, dynamic>{}),
+      );
+      when(() => api.get(any(), queryParameters: any(named: 'queryParameters'))).thenAnswer(
+        (_) async => Response(requestOptions: RequestOptions(path: '/'), data: <String, dynamic>{}),
+      );
+      // Screens may choke on the empty mock payloads; restoreErrors() puts the
+      // handler back before any expect().
+      previousOnError = FlutterError.onError;
+      FlutterError.onError = (_) {};
+
+      final router = createRouter().router;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
+            Provider<ApiClient>.value(value: api),
+          ],
+          child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        ),
+      );
+      return router;
+    }
+
+    Future<bool> pressBack(WidgetTester tester) async {
+      final handled = await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      return handled;
+    }
+
+    for (final (role, home, page) in [
+      (AppRole.USER, '/dashboard', '/wallet'),
+      (AppRole.PENGEPUL, '/pengepul/dashboard', '/pengepul/area'),
+      (AppRole.ADMIN, '/admin', '/admin/compliance'),
+      (AppRole.SUPERADMIN, '/superadmin', '/superadmin/config'),
+    ]) {
+      testWidgets('$role: back on $page goes to $home', (tester) async {
+        final router = await pumpAs(tester, role, home);
+        router.go(page);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+
+        final handled = await pressBack(tester);
+        final path = router.state.uri.path;
+        restoreErrors();
+        expect(handled, isTrue);
+        expect(path, home);
+      });
+    }
+
+    // On Android 16+ (predictive back) the system only hands back presses to
+    // Flutter when the framework says it handles them; otherwise it closes
+    // the app without asking.
+    for (final (role, home, page) in [
+      (AppRole.USER, '/dashboard', '/wallet'),
+      (AppRole.ADMIN, '/admin', '/admin/machines'),
+    ]) {
+      testWidgets('$role on $page tells Android that the app handles back', (tester) async {
+        final handlesBack = <bool>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'SystemNavigator.setFrameworkHandlesBack') handlesBack.add(call.arguments as bool);
+          return null;
+        });
+        addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+
+        tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+        final router = await pumpAs(tester, role, home);
+        router.go(page);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        final last = handlesBack.isEmpty ? null : handlesBack.last;
+        restoreErrors();
+
+        expect(last, isTrue);
+      });
+    }
+
+    testWidgets('back on the home page is left to the system', (tester) async {
+      final router = await pumpAs(tester, AppRole.USER, '/dashboard');
+      router.go('/dashboard');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+
+      final handled = await pressBack(tester);
+      final path = router.state.uri.path;
+      restoreErrors();
+      expect(handled, isFalse);
+      expect(path, '/dashboard');
+    });
+  });
 }
+
 class _RouterMockApi extends Mock implements ApiClient {}

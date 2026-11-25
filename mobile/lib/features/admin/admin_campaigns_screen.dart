@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../shared/format.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
@@ -306,11 +307,11 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
           Wrap(spacing: 6, runSpacing: 4, children: [
             _chip(_typeLabel(campaign['campaignType'] as String? ?? 'MACHINE_DEPOSIT')),
             _chip(_rewardModeLabel(campaign['rewardMode'] as String? ?? 'MONEY_REWARD')),
-            _chip((campaign['visibility'] as String?) ?? 'PUBLIC'),
+            _chip(campaign['visibility'] == 'PRIVATE' ? 'Privat' : 'Publik'),
             if (sessions > 0) _chip('$sessions sesi'),
             if (campaign['rewardMultiplier'] != null) _chip('${campaign['rewardMultiplier']}x'),
-            if (campaign['startAt'] != null) _chip((campaign['startAt'] as String).substring(0, 10)),
-            if (campaign['endAt'] != null) _chip('s/d ${(campaign['endAt'] as String).substring(0, 10)}'),
+            if (campaign['startAt'] != null) _chip(formatDateIso(campaign['startAt'] as String)),
+            if (campaign['endAt'] != null) _chip('s/d ${formatDateIso(campaign['endAt'] as String)}'),
           ]),
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [

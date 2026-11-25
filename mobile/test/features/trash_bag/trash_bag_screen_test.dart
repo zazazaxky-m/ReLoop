@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Skor compliance: 88/100'), findsOneWidget);
-    expect(find.textContaining('Reward: Rp 15.000'), findsOneWidget);
+    expect(find.textContaining('Reward: Rp15.000'), findsOneWidget);
     expect(find.text('BAG-001'), findsOneWidget);
     expect(find.textContaining('Sampah sudah dijemput bank sampah'), findsOneWidget);
 
@@ -335,12 +335,12 @@ void main() {
     expect(find.textContaining('Baik'), findsWidgets);
     expect(find.textContaining('Sebagian'), findsWidgets);
     expect(find.textContaining('Rusak'), findsWidgets);
-    expect(find.textContaining('Tidak dikembalikan'), findsWidgets);
-    expect(find.textContaining('Check in'), findsWidgets);
-    expect(find.textContaining('Check out'), findsWidgets);
-    expect(find.textContaining('Pickup bank sampah'), findsWidgets);
+    expect(find.textContaining('Tidak Dikembalikan'), findsWidgets);
+    expect(find.textContaining('Gerbang Masuk'), findsWidgets);
+    expect(find.textContaining('Gerbang Pulang'), findsWidgets);
+    expect(find.textContaining('Pickup Bank Sampah'), findsWidgets);
     // Default branch returns the raw status string.
-    expect(find.textContaining('CUSTOM_UNKNOWN'), findsWidgets);
+    expect(find.textContaining('Custom Unknown'), findsWidgets);
   });
 
   testWidgets('dark mode uses brand400 accent on metric cards', (tester) async {

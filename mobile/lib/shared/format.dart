@@ -54,3 +54,12 @@ String formatDateTimeIso(String iso) {
   if (parsed == null) return iso;
   return formatDateTime(parsed.toLocal());
 }
+
+/// Parses an ISO string to a local `d/m/yyyy` date, or returns the raw string
+/// when it cannot be parsed.
+String formatDateIso(String iso) {
+  final parsed = DateTime.tryParse(iso);
+  if (parsed == null) return iso;
+  final local = parsed.toLocal();
+  return '${local.day}/${local.month}/${local.year}';
+}

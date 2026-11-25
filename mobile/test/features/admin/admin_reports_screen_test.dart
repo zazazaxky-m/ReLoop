@@ -119,7 +119,7 @@ void main() {
     expect(find.text('Item Diterima'), findsOneWidget);
     expect(find.text('Pickup Selesai'), findsOneWidget);
     expect(find.text('Reward Diterbitkan'), findsOneWidget);
-    expect(find.textContaining('Rp 4.000'), findsOneWidget);
+    expect(find.textContaining('Rp4.000'), findsOneWidget);
     expect(find.text('Unduh Laporan CSV'), findsOneWidget);
     expect(find.text('Laporan Deposit'), findsOneWidget);
     expect(find.text('Laporan Reward'), findsOneWidget);

@@ -24,7 +24,7 @@ void main() {
 
     test('amountFormatted formats correctly', () {
       final r = Redemption.fromJson(json);
-      expect(r.amountFormatted, 'Rp 50.000');
+      expect(r.amountFormatted, 'Rp50.000');
     });
 
     test('statusLabel returns correct labels', () {

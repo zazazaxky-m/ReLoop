@@ -122,6 +122,7 @@ void main() {
     expect(find.text('Mesin pk1'), findsOneWidget);
     expect(find.text('Mulai Perjalanan'), findsOneWidget);
     expect(find.text('P1'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Tugas Pickup')), findsOneWidget);
   });
 
   testWidgets('admin dispatch: no self-claim tab, empty state waits for admin', (tester) async {

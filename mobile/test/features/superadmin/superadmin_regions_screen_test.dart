@@ -131,7 +131,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('VILLAGE'));
+    await tester.tap(find.text('Desa/Kelurahan'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Belum ada wilayah'), findsOneWidget);
@@ -303,7 +303,7 @@ void main() {
     if (typeDropdowns.evaluate().isNotEmpty) {
       await tester.tap(typeDropdowns.first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('DISTRICT').last);
+      await tester.tap(find.text('Kecamatan').last);
       await tester.pumpAndSettle();
     }
 

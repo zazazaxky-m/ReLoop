@@ -11,6 +11,15 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../admin/admin_shell.dart';
 
+/// Indonesian name of a RegionType (prisma/schema.prisma).
+String regionTypeLabel(String type) => switch (type) {
+      'PROVINCE' => 'Provinsi',
+      'REGENCY' => 'Kabupaten/Kota',
+      'DISTRICT' => 'Kecamatan',
+      'VILLAGE' => 'Desa/Kelurahan',
+      _ => type,
+    };
+
 class SuperadminRegionsScreen extends StatefulWidget {
   const SuperadminRegionsScreen({super.key});
 
@@ -200,6 +209,7 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
             child: ReLoopFilterChips(
               label: 'Tipe',
               options: const ['PROVINCE', 'REGENCY', 'DISTRICT', 'VILLAGE'],
+              labelOf: regionTypeLabel,
               selected: _typeFilter,
               onSelected: (v) => setState(() => _typeFilter = v),
             ),
@@ -317,7 +327,7 @@ class _RegionCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  row['type'] ?? '',
+                  regionTypeLabel('${row['type'] ?? ''}'),
                   style: const TextStyle(
                     color: ReLoopColors.info,
                     fontSize: 10,
@@ -452,7 +462,7 @@ class _RegionFormState extends State<_RegionForm> {
           DropdownButtonFormField<String>(
             initialValue: _type,
             items: _types
-                .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                .map((t) => DropdownMenuItem(value: t, child: Text(regionTypeLabel(t))))
                 .toList(),
             onChanged: (v) => setState(() => _type = v!),
             decoration: const InputDecoration(
@@ -476,7 +486,7 @@ class _RegionFormState extends State<_RegionForm> {
               ...widget.regions.map(
                 (r) => DropdownMenuItem(
                   value: r['id'] as String,
-                  child: Text('${r['name']} (${r['type']})'),
+                  child: Text('${r['name']} (${regionTypeLabel('${r['type']}')})'),
                 ),
               ),
             ],

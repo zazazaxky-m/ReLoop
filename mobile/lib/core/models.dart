@@ -1,3 +1,5 @@
+import '../shared/format.dart';
+
 // Data models mirroring Prisma schema and API responses
 export 'models/trip.dart';
 // ignore_for_file: constant_identifier_names
@@ -96,16 +98,9 @@ class WalletBalance {
     );
   }
 
-  String get availableFormatted => 'Rp ${_format(available)}';
-  String get pendingFormatted => 'Rp ${_format(pending)}';
-  String get totalEarnedFormatted => 'Rp ${_format(totalEarned)}';
-
-  static String _format(int amount) {
-    return amount.toString().replaceAllMapped(
-      RegExp(r'(\d)(?=(\d{3})+(?!\d))'),
-      (m) => '${m[1]}.',
-    );
-  }
+  String get availableFormatted => formatRupiah(available);
+  String get pendingFormatted => formatRupiah(pending);
+  String get totalEarnedFormatted => formatRupiah(totalEarned);
 }
 
 class DepositSession {

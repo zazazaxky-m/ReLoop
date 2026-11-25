@@ -7,12 +7,17 @@ class ReLoopFilterChips extends StatelessWidget {
   final ValueChanged<String?> onSelected;
   final String? label;
 
+  /// Text shown for an option; the raw option is still what [onSelected]
+  /// receives. Defaults to the option itself.
+  final String Function(String option)? labelOf;
+
   const ReLoopFilterChips({
     super.key,
     required this.options,
     this.selected,
     required this.onSelected,
     this.label,
+    this.labelOf,
   });
 
   @override
@@ -32,7 +37,7 @@ class ReLoopFilterChips extends StatelessWidget {
           runSpacing: 6,
           children: [
             _buildChip(context, null, 'Semua'),
-            ...options.map((o) => _buildChip(context, o, o)),
+            ...options.map((o) => _buildChip(context, o, labelOf?.call(o) ?? o)),
           ],
         ),
       ],

@@ -188,7 +188,7 @@ class _SuperadminOrganizationsScreenState
                 const SizedBox(width: 8),
                 Expanded(
                   child: MetricCard(
-                    label: 'Suspended',
+                    label: 'Ditangguhkan',
                     value: '$suspended',
                     icon: Icons.pause_circle_outline,
                     tone: MetricTone.amber,
@@ -213,6 +213,7 @@ class _SuperadminOrganizationsScreenState
             child: ReLoopFilterChips(
               label: 'Status',
               options: _statusOptions,
+              labelOf: StatusBadge.labelFor,
               selected: _statusFilter,
               onSelected: (v) => setState(() => _statusFilter = v),
             ),
@@ -651,7 +652,7 @@ class _OrganizationFormState extends State<_OrganizationForm> {
                     ),
                     DropdownMenuItem(
                       value: 'SUSPENDED',
-                      child: Text('Suspended'),
+                      child: Text('Ditangguhkan'),
                     ),
                   ],
                   onChanged: (v) => setState(() => _status = v ?? 'ACTIVE'),

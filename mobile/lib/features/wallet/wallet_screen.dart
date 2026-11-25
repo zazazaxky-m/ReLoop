@@ -13,6 +13,8 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../shared/widgets/tab_app_bar.dart';
+import '../../shared/widgets/payout_provider_icon.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -164,6 +166,7 @@ class _WalletScreenState extends State<WalletScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: reloopTabAppBar(context, 'Dompet'),
       body: RefreshIndicator(
         onRefresh: _loadWallet,
         child: _buildBody(),
@@ -320,7 +323,7 @@ class _WalletScreenState extends State<WalletScreen> {
                             color: context.reloopBrandSoft,
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(Icons.account_balance,
+                          child: Icon(payoutProviderIcon(account.provider),
                               color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500),
                         ),
                         const SizedBox(width: 12),

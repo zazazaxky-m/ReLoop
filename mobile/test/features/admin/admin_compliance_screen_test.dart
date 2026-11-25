@@ -153,7 +153,7 @@ void main() {
     expect(find.text('Total Trip'), findsOneWidget);
     expect(find.text('Trip Patuh'), findsOneWidget);
     expect(find.text('Perlu Review'), findsOneWidget);
-    expect(find.text('Tidak Patuh'), findsOneWidget);
+    expect(find.text('Tidak Patuh'), findsWidgets); // metric and badge
     expect(find.text('Agent Patuh'), findsOneWidget);
     expect(find.text('Agent Review'), findsOneWidget);
     expect(find.text('Agent Tidak Patuh'), findsOneWidget);

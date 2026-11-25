@@ -177,6 +177,7 @@ void main() {
     expect(find.text('Kemitraan'), findsWidgets);
     expect(find.text('Org Partner'), findsOneWidget);
     expect(find.text('Ajukan Kemitraan'), findsOneWidget);
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('Area Layanan')), findsOneWidget);
   });
 
   testWidgets('shows error and retry', (tester) async {
@@ -860,6 +861,54 @@ void main() {
         data: any(named: 'data'),
       ),
     );
+  });
+  testWidgets('request dialog leaves out organizations with an open partnership', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    stubApis(partnerships: [
+      {'id': 'p1', 'status': 'ACTIVE', 'organization': {'id': 'o1', 'name': 'Org Partner'}},
+      {'id': 'p2', 'status': 'PENDING_SUPERADMIN_APPROVAL', 'organization': {'id': 'o3', 'name': 'Org Menunggu'}},
+      {'id': 'p3', 'status': 'REJECTED', 'organization': {'id': 'o4', 'name': 'Org Ditolak'}},
+    ]);
+    when(() => mockApi.get('/api/organizations')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/organizations'),
+        data: {
+          'organizations': [
+            {'id': 'o1', 'name': 'Org Partner'},
+            {'id': 'o2', 'name': 'Org Baru'},
+            {'id': 'o3', 'name': 'Org Menunggu'},
+            {'id': 'o4', 'name': 'Org Ditolak'},
+          ],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Ajukan Kemitraan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final inDialog = find.descendant(of: find.byType(AlertDialog), matching: find.byType(ListTile));
+    final names = tester.widgetList<ListTile>(inDialog).map((t) => (t.title as Text).data).toList();
+    expect(names, ['Org Baru', 'Org Ditolak']);
+  });
+
+  testWidgets('request dialog explains when every organization is taken', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    stubApis(partnerships: [
+      {'id': 'p1', 'status': 'ACTIVE', 'organization': {'id': 'o2', 'name': 'Org Baru'}},
+    ]);
+
+    await tester.pumpWidget(buildApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Ajukan Kemitraan'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Semua organisasi sudah bermitra atau sedang menunggu persetujuan.'), findsOneWidget);
   });
 }
 

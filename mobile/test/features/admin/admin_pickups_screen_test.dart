@@ -159,6 +159,10 @@ void main() {
     expect(find.text('Tugaskan'), findsOneWidget);
     expect(find.text('Batalkan'), findsOneWidget);
     expect(find.textContaining('Segera ambil'), findsOneWidget);
+    // Reasons in Indonesian, as on the web.
+    expect(find.text('Alasan: Penuh'), findsOneWidget);
+    expect(find.text('Alasan: Terjadwal'), findsOneWidget);
+    expect(find.text('Alasan: FULL'), findsNothing);
   });
 
   testWidgets('empty state', (tester) async {

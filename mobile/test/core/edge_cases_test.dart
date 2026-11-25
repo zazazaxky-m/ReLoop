@@ -87,8 +87,8 @@ void main() {
         'available': 0, 'pending': 0, 'redeemed': 0,
         'reserved': 0, 'totalEarned': 0,
       });
-      expect(balance.availableFormatted, 'Rp 0');
-      expect(balance.pendingFormatted, 'Rp 0');
+      expect(balance.availableFormatted, 'Rp0');
+      expect(balance.pendingFormatted, 'Rp0');
     });
 
     test('handles millions', () {
@@ -96,7 +96,7 @@ void main() {
         'available': 10000000, 'pending': 0, 'redeemed': 0,
         'reserved': 0, 'totalEarned': 10000000,
       });
-      expect(balance.availableFormatted, 'Rp 10.000.000');
+      expect(balance.availableFormatted, 'Rp10.000.000');
     });
   });
 

@@ -64,4 +64,11 @@ void main() {
       expect(parsed, contains(':'));
     });
   });
+
+  group('formatDateIso', () {
+    test('formats an ISO date as d/m/yyyy in local time, raw when invalid', () {
+      expect(formatDateIso('2026-01-05T09:07:00.000'), '5/1/2026');
+      expect(formatDateIso('bukan'), 'bukan');
+    });
+  });
 }

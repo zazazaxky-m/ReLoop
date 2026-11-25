@@ -222,7 +222,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: MetricCard(
-                label: 'Invited',
+                label: 'Diundang',
                 value: _invitedCount.toString(),
                 icon: Icons.mark_email_read_outlined,
                 tone: MetricTone.green,

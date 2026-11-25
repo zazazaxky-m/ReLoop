@@ -316,9 +316,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'mobile_hero_slides': jsonEncode([
               {
                 'title': 'Mobile Slide',
@@ -369,9 +369,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'customToggle': 'true',
             'mobile_hero_slides': jsonEncode([
               {
@@ -410,7 +410,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Kebijakan sistem'), findsOneWidget);
+    // The API sends snake_case keys; each must get its label, never the raw key.
     expect(find.text('Minimum pencairan (Rp)'), findsOneWidget);
+    expect(find.text('Rotasi QR default (detik)'), findsOneWidget);
+    expect(find.text('Poin ke Rupiah'), findsOneWidget);
+    expect(find.text('min_redemption'), findsNothing);
+    expect(find.text('default_qr_rotation_seconds'), findsNothing);
     expect(find.text('Konten Carousel Mobile'), findsOneWidget);
     expect(find.text('Konten Carousel Landing Page'), findsOneWidget);
     expect(find.text('Slide 1'), findsNWidgets(2));
@@ -703,9 +708,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'partnerInviteTtlHours': 72,
             'redemptionDailyLimit': 3,
             'redemptionWeeklyLimit': 10,
@@ -809,9 +814,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'mobile_hero_slides': jsonEncode([]),
             'landing_hero_slides': jsonEncode([]),
           },
@@ -846,7 +851,7 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
+            'min_redemption': '10000',
             'mobile_hero_slides': jsonEncode([
               {
                 'title': 'A',
@@ -904,9 +909,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'mobile_hero_slides': jsonEncode([]),
             'landing_hero_slides': jsonEncode([
               {
@@ -959,9 +964,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'mobile_hero_slides': jsonEncode([
               {
                 'title': 'Mobile Slide',
@@ -1037,9 +1042,9 @@ void main() {
         requestOptions: RequestOptions(path: '/api/config'),
         data: {
           'config': {
-            'minRedemption': 10000,
-            'qrRotation': 60,
-            'pointsToRupiah': 5,
+            'min_redemption': '10000',
+            'default_qr_rotation_seconds': '60',
+            'points_to_rupiah': '5',
             'mobile_hero_slides': jsonEncode([]),
             'landing_hero_slides': jsonEncode([]),
           },

@@ -76,4 +76,37 @@ void main() {
       }
     });
   });
+
+  group('labels match the web (Indonesian, never a raw enum)', () {
+    const expected = {
+      'NOT_STARTED': 'Belum Mulai',
+      'CHECKED_IN': 'Sudah Masuk',
+      'COMPLIANT': 'Patuh',
+      'NEEDS_REVIEW': 'Perlu Evaluasi',
+      'NON_COMPLIANT': 'Tidak Patuh',
+      'CHECK_IN': 'Gerbang Masuk',
+      'CHECK_OUT': 'Gerbang Pulang',
+      'BANK_SAMPAH_PICKUP': 'Pickup Bank Sampah',
+      'GOOD': 'Baik',
+      'PARTIAL': 'Sebagian',
+      'POOR': 'Rusak',
+      'NOT_RETURNED': 'Tidak Dikembalikan',
+      'VERIFIED': 'Terverifikasi',
+      'UNVERIFIED': 'Belum Diverifikasi',
+      'DISABLED': 'Nonaktif',
+      'INACTIVE': 'Nonaktif',
+      'PLANNED': 'Direncanakan',
+    };
+    for (final entry in expected.entries) {
+      testWidgets('${entry.key} -> ${entry.value}', (tester) async {
+        await tester.pumpWidget(MaterialApp(home: Scaffold(body: StatusBadge(statusKey: entry.key))));
+        expect(find.text(entry.value), findsOneWidget);
+        expect(StatusBadge.labelFor(entry.key), entry.value);
+      });
+    }
+
+    test('labelFor falls back to a readable form for unknown keys', () {
+      expect(StatusBadge.labelFor('SOMETHING_NEW'), 'Something New');
+    });
+  });
 }

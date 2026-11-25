@@ -528,20 +528,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
     );
   }
 
-  String _bagStatusLabel(String status) {
-    switch (status) {
-      case 'GOOD':
-        return 'Baik';
-      case 'PARTIAL':
-        return 'Sebagian';
-      case 'POOR':
-        return 'Rusak';
-      case 'NOT_RETURNED':
-        return 'Tidak dikembalikan';
-      default:
-        return status;
-    }
-  }
+  String _bagStatusLabel(String status) => StatusBadge.labelFor(status);
 
   // Bag QR scanner requires camera plugin — covered via direct Validasi flow.
   // coverage:ignore-start
@@ -1077,20 +1064,5 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
     child: Text(label, style: TextStyle(color: context.reloopMutedSoft)),
   );
 
-  String _complianceLabel(String status) {
-    switch (status) {
-      case 'NOT_STARTED':
-        return 'Belum mulai';
-      case 'CHECKED_IN':
-        return 'Check in';
-      case 'COMPLIANT':
-        return 'Compliant';
-      case 'NEEDS_REVIEW':
-        return 'Perlu review';
-      case 'NON_COMPLIANT':
-        return 'Non-compliant';
-      default:
-        return status;
-    }
-  }
+  String _complianceLabel(String status) => StatusBadge.labelFor(status);
 }

@@ -10,6 +10,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import 'package:go_router/go_router.dart';
+import '../../shared/widgets/tab_app_bar.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -341,12 +342,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       appBar: isAdmin
           ? null
-          : AppBar(
-              title: Text('Profil', style: TextStyle(color: context.reloopForeground, fontWeight: FontWeight.w700, fontSize: 16)),
-              backgroundColor: context.reloopSurface,
-              elevation: 0,
-              centerTitle: true,
-            ),
+          : reloopTabAppBar(context, 'Profil'),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

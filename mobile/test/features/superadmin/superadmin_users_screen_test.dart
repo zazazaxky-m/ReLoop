@@ -136,7 +136,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('ADMIN').first);
+    await tester.tap(find.text('Admin').first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Ani Admin'), findsOneWidget);
@@ -175,7 +175,7 @@ void main() {
     await tester.tap(statusDropdowns.at(1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('SUSPENDED').last);
+    await tester.tap(find.text('Ditangguhkan').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
@@ -258,11 +258,11 @@ void main() {
     }
 
     // Change role
-    final roleUser = find.text('USER');
+    final roleUser = find.text('User');
     if (roleUser.evaluate().isNotEmpty) {
       await tester.tap(roleUser.last);
       await tester.pumpAndSettle();
-      final pengepul = find.text('PENGEPUL');
+      final pengepul = find.text('Pengepul');
       if (pengepul.evaluate().isNotEmpty) {
         await tester.tap(pengepul.last);
         await tester.pumpAndSettle();
@@ -319,7 +319,7 @@ void main() {
     final roleDropdowns = find.byType(DropdownButton<String>);
     await tester.tap(roleDropdowns.first);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('PENGEPUL').last);
+    await tester.tap(find.text('Pengepul').last);
     await tester.pumpAndSettle();
 
     verify(() => mockApi.patch('/api/users/u2', data: {'role': 'PENGEPUL'}))
@@ -347,7 +347,7 @@ void main() {
     final statusDropdowns = find.byType(DropdownButton<String>);
     await tester.tap(statusDropdowns.at(1));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SUSPENDED').last);
+    await tester.tap(find.text('Ditangguhkan').last);
     await tester.pumpAndSettle();
     expect(find.text('Terjadi kesalahan pada server.'), findsOneWidget);
   });
@@ -359,7 +359,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    final inactive = find.text('INACTIVE');
+    final inactive = find.text('Nonaktif');
     if (inactive.evaluate().isNotEmpty) {
       await tester.tap(inactive.first);
       await tester.pumpAndSettle();

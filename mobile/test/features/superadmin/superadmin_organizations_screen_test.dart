@@ -9,6 +9,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_organizations_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/shared/widgets/filter_chips.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -155,7 +156,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('SUSPENDED'));
+    await tester.tap(find.descendant(of: find.byType(ReLoopFilterChips), matching: find.text('Ditangguhkan')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('Org Suspend'), findsOneWidget);

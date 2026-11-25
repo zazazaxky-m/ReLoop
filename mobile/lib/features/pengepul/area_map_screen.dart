@@ -10,6 +10,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
+import '../../shared/widgets/tab_app_bar.dart';
 
 class AreaMapScreen extends StatefulWidget {
   // coverage:ignore-start
@@ -198,7 +199,22 @@ class AreaMapScreenState extends State<AreaMapScreen>
     }
   }
 
+  /// Organizations the collector can still ask to partner with: the server
+  /// refuses a new request while one is open (anything but REMOVED/REJECTED).
+  List<Map<String, dynamic>> get _requestableOrganizations {
+    final taken = <String>{
+      for (final p in _partnerships)
+        if (!const ['REMOVED', 'REJECTED'].contains((p as Map)['status']))
+          ((p['organization'] as Map?)?['id'] ?? p['organizationId'])?.toString() ?? '',
+    };
+    return _organizations
+        .cast<Map<String, dynamic>>()
+        .where((o) => !taken.contains(o['id']?.toString()))
+        .toList();
+  }
+
   void _showCreatePartnership() {
+    final organizations = _requestableOrganizations;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -206,10 +222,14 @@ class AreaMapScreenState extends State<AreaMapScreen>
         title: Text('Ajukan Kemitraan', style: TextStyle(color: context.reloopForeground)),
         content: SizedBox(
           width: double.maxFinite,
-          child: ListView(
+          child: organizations.isEmpty
+              ? Text(
+                  'Semua organisasi sudah bermitra atau sedang menunggu persetujuan.',
+                  style: TextStyle(color: context.reloopMuted),
+                )
+              : ListView(
             shrinkWrap: true,
-            children: _organizations.map((o) {
-              final org = o as Map<String, dynamic>;
+            children: organizations.map((org) {
               return ListTile(
                 title: Text((org['name'] as String?) ?? '', style: TextStyle(color: context.reloopForeground)),
                 onTap: () {
@@ -305,6 +325,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: reloopTabAppBar(context, 'Area Layanan'),
       body: Column(
         children: [
           Container(

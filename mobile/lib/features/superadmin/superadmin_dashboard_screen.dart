@@ -17,6 +17,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../admin/admin_shell.dart';
+import '../../shared/format.dart';
 
 class SuperadminDashboardScreen extends StatefulWidget {
   const SuperadminDashboardScreen({super.key});
@@ -380,11 +381,7 @@ class _SuperadminSummaryCard extends StatelessWidget {
                       Text(
                         alerts24h > 0
                             ? '$alerts24h alert dalam 24 jam terakhir.'
-                            : NumberFormat.currency(
-                                symbol: 'Rp ',
-                                decimalDigits: 0,
-                                locale: 'id_ID',
-                              ).format(rewardAvailable),
+                            : formatRupiah(rewardAvailable),
                         style: TextStyle(
                           fontSize: 11.5,
                           color: context.reloopMuted,

@@ -37,43 +37,26 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
   List<Map<String, dynamic>> _mobileSlides = [];
   List<Map<String, dynamic>> _landingSlides = [];
 
-  /// Metadata untuk field config yang dikenal. Field lain akan dirender
-  /// generik menggunakan key sebagai label.
+  /// Labels for the config keys the API returns and accepts
+  /// (lib/config.ts CONFIG_KEYS, app/api/config/route.ts). Any other key is
+  /// rendered generically with the key as its label.
   static const Map<String, _ConfigFieldMeta> _knownFields = {
-    'minRedemption': _ConfigFieldMeta(
+    'min_redemption': _ConfigFieldMeta(
       label: 'Minimum pencairan (Rp)',
       hint: '10000',
-      helper: 'Poin reward yang dibutuhkan untuk dapat melakukan pencairan.',
+      helper: 'Saldo minimum yang harus dimiliki pengguna untuk mengajukan pencairan.',
       isNumber: true,
     ),
-    'qrRotation': _ConfigFieldMeta(
-      label: 'Rotasi QR (detik)',
-      hint: '60',
+    'default_qr_rotation_seconds': _ConfigFieldMeta(
+      label: 'Rotasi QR default (detik)',
+      hint: '30',
       helper: 'Durasi rotasi kode QR deposit untuk mencegah screenshot.',
       isNumber: true,
     ),
-    'pointsToRupiah': _ConfigFieldMeta(
+    'points_to_rupiah': _ConfigFieldMeta(
       label: 'Poin ke Rupiah',
       hint: '1',
       helper: 'Faktor konversi: 1 poin = Rp x.',
-      isNumber: true,
-    ),
-    'partnerInviteTtlHours': _ConfigFieldMeta(
-      label: 'Masa aktif invite (jam)',
-      hint: '72',
-      helper: 'Berapa lama undangan partnership dapat digunakan.',
-      isNumber: true,
-    ),
-    'redemptionDailyLimit': _ConfigFieldMeta(
-      label: 'Limit pencairan harian',
-      hint: '3',
-      helper: 'Maksimal redemption per user per hari.',
-      isNumber: true,
-    ),
-    'redemptionWeeklyLimit': _ConfigFieldMeta(
-      label: 'Limit pencairan mingguan',
-      hint: '10',
-      helper: 'Maksimal redemption per user per minggu.',
       isNumber: true,
     ),
   };

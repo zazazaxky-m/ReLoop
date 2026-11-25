@@ -44,7 +44,30 @@ class StatusBadge extends StatelessWidget {
     'PENDING_REWARD': _StatusEntry('Reward Pending', BadgeTone.warning, Icons.schedule),
     'RESERVED': _StatusEntry('Direservasi', BadgeTone.info, Icons.bookmark),
     'PAID': _StatusEntry('Dibayar', BadgeTone.success, Icons.check_circle),
+    // Tourism compliance and trash bags (same labels as the web StatusBadge).
+    'NOT_STARTED': _StatusEntry('Belum Mulai', BadgeTone.neutral, Icons.fiber_manual_record),
+    'CHECKED_IN': _StatusEntry('Sudah Masuk', BadgeTone.info, Icons.login),
+    'COMPLIANT': _StatusEntry('Patuh', BadgeTone.success, Icons.check_circle),
+    'NEEDS_REVIEW': _StatusEntry('Perlu Evaluasi', BadgeTone.warning, Icons.rule),
+    'NON_COMPLIANT': _StatusEntry('Tidak Patuh', BadgeTone.danger, Icons.cancel),
+    'CHECK_IN': _StatusEntry('Gerbang Masuk', BadgeTone.info, Icons.login),
+    'CHECK_OUT': _StatusEntry('Gerbang Pulang', BadgeTone.brand, Icons.logout),
+    'BANK_SAMPAH_PICKUP': _StatusEntry('Pickup Bank Sampah', BadgeTone.success, Icons.local_shipping),
+    'GOOD': _StatusEntry('Baik', BadgeTone.success, Icons.check_circle),
+    'PARTIAL': _StatusEntry('Sebagian', BadgeTone.warning, Icons.warning_amber_rounded),
+    'POOR': _StatusEntry('Rusak', BadgeTone.danger, Icons.cancel),
+    'NOT_RETURNED': _StatusEntry('Tidak Dikembalikan', BadgeTone.neutral, Icons.fiber_manual_record),
+    // Payout accounts, users and trips.
+    'VERIFIED': _StatusEntry('Terverifikasi', BadgeTone.success, Icons.verified),
+    'UNVERIFIED': _StatusEntry('Belum Diverifikasi', BadgeTone.neutral, Icons.fiber_manual_record),
+    'DISABLED': _StatusEntry('Nonaktif', BadgeTone.neutral, Icons.block),
+    'INACTIVE': _StatusEntry('Nonaktif', BadgeTone.neutral, Icons.block),
+    'PLANNED': _StatusEntry('Direncanakan', BadgeTone.info, Icons.event),
   };
+
+  /// The Indonesian label for a status key, for chips and filters that show a
+  /// status without the badge.
+  static String labelFor(String key) => _registry[key]?.label ?? _humanize(key);
 
   @override
   Widget build(BuildContext context) {

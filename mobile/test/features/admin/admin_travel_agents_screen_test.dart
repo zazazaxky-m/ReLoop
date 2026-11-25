@@ -130,7 +130,8 @@ void main() {
 
     expect(find.text('Travel Agent'), findsOneWidget);
     expect(find.text('Total Agent'), findsOneWidget);
-    expect(find.text('Invited'), findsOneWidget);
+    expect(find.text('Diundang'), findsWidgets);
+    expect(find.text('Invited'), findsNothing);
     expect(find.text('Trip Patuh'), findsOneWidget);
     expect(find.text('Tidak Patuh'), findsOneWidget);
     expect(find.text('Travel Nusantara'), findsOneWidget);

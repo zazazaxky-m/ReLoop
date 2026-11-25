@@ -177,28 +177,28 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             QuickAction(
               icon: Icons.campaign_outlined,
               title: 'Campaign',
-              description: 'Kelola program campaign.',
+              description: 'Program aktif',
               color: ReLoopColors.accent,
               onTap: () => context.push('/admin/campaigns'),
             ),
             QuickAction(
               icon: Icons.handshake,
               title: 'Mitra',
-              description: 'Kelola mitra pengepul.',
+              description: 'Mitra pengepul',
               color: ReLoopColors.brand500,
               onTap: () => context.push('/admin/partners'),
             ),
             QuickAction(
               icon: Icons.delete_outline,
               title: 'Jenis & Tarif',
-              description: 'Atur jenis sampah & reward.',
+              description: 'Atur tarif',
               color: ReLoopColors.warning,
               onTap: () => context.push('/admin/waste-types'),
             ),
             QuickAction(
               icon: Icons.luggage_outlined,
               title: 'Trip',
-              description: 'Kelola trash bag.',
+              description: 'Trash bag',
               color: ReLoopColors.info,
               onTap: () => context.push('/admin/trips'),
             ),
@@ -243,7 +243,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ReLoopCardHeader(child: ReLoopCardTitle(title: title)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              color: context.reloopForeground,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
         if (emptyText != null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),

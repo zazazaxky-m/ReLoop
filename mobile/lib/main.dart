@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -85,7 +86,7 @@ Future<void> main({ApiClient? injectedApiClient}) async {
 }
 // coverage:ignore-end
 
-class ReloopApp extends StatelessWidget {
+class ReloopApp extends StatefulWidget {
   final AuthProvider authProvider;
   final NotificationService notifService;
   final AnalyticsService analytics;
@@ -102,12 +103,20 @@ class ReloopApp extends StatelessWidget {
   });
 
   @override
+  State<ReloopApp> createState() => _ReloopAppState();
+}
+
+class _ReloopAppState extends State<ReloopApp> {
+  // Created once: a new GoRouter on every build (e.g. when the theme changes)
+  // restarted navigation at /splash and dropped the user on their dashboard.
+  late final GoRouter _router = AppRouter(
+    widget.authProvider,
+    widget.notifService,
+    analytics: widget.analytics,
+  ).router;
+
+  @override
   Widget build(BuildContext context) {
-    final router = AppRouter(
-      authProvider,
-      notifService,
-      analytics: analytics,
-    ).router;
     final themeMode = context.watch<ThemeProvider>().themeMode;
 
     return MaterialApp.router(
@@ -116,7 +125,7 @@ class ReloopApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      routerConfig: router,
+      routerConfig: _router,
     );
   }
 }

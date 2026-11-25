@@ -10,6 +10,7 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../shared/widgets/tab_app_bar.dart';
 
 class PickupScreen extends StatefulWidget {
   const PickupScreen({super.key});
@@ -228,6 +229,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
     final isCollector = auth.user?.role == AppRole.PENGEPUL;
 
     return Scaffold(
+      appBar: reloopTabAppBar(context, 'Tugas Pickup'),
       body: Column(
         children: [
           Container(

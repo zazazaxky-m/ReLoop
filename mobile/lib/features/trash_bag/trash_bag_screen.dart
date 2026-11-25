@@ -7,6 +7,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../shared/format.dart';
 
 class TrashBagScreen extends StatefulWidget {
   const TrashBagScreen({super.key});
@@ -92,7 +93,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
                     ((detail['trashBagRewardAmount'] as num?)?.toInt() ?? 0) > 0) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Reward: Rp ${_formatRp((detail['trashBagRewardAmount'] as num).toInt())}',
+                    'Reward: ${formatRupiah((detail['trashBagRewardAmount'] as num).toInt())}',
                     style: TextStyle(
                       color: context.reloopBrandText,
                       fontSize: 13,
@@ -246,37 +247,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
     }
   }
 
-  String _bagStatusLabel(String status) {
-    switch (status) {
-      case 'GOOD':
-        return 'Baik';
-      case 'PARTIAL':
-        return 'Sebagian';
-      case 'POOR':
-        return 'Rusak';
-      case 'NOT_RETURNED':
-        return 'Tidak dikembalikan';
-      case 'CHECK_IN':
-        return 'Check in';
-      case 'CHECK_OUT':
-        return 'Check out';
-      case 'BANK_SAMPAH_PICKUP':
-        return 'Pickup bank sampah';
-      default:
-        return status;
-    }
-  }
-
-  String _formatRp(int amount) {
-    final s = amount.toString();
-    final buf = StringBuffer();
-    for (var i = 0; i < s.length; i++) {
-      final fromEnd = s.length - i;
-      buf.write(s[i]);
-      if (fromEnd > 1 && fromEnd % 3 == 1) buf.write('.');
-    }
-    return buf.toString();
-  }
+  String _bagStatusLabel(String status) => StatusBadge.labelFor(status);
 
   @override
   Widget build(BuildContext context) {

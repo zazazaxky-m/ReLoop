@@ -34,4 +34,21 @@ void main() {
     await tester.tap(find.text('A'));
     expect(selectedOption, equals('A'));
   });
+
+  testWidgets('labelOf shows a readable label but reports the raw value', (tester) async {
+    String? picked;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: ReLoopFilterChips(
+          options: const ['ACTIVE', 'SUSPENDED'],
+          labelOf: (v) => v == 'ACTIVE' ? 'Aktif' : 'Ditangguhkan',
+          onSelected: (v) => picked = v,
+        ),
+      ),
+    ));
+
+    expect(find.text('ACTIVE'), findsNothing);
+    await tester.tap(find.text('Ditangguhkan'));
+    expect(picked, 'SUSPENDED');
+  });
 }
