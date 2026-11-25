@@ -87,7 +87,20 @@ class _LoginScreenState extends State<LoginScreen> {
       _passwordCtrl.text,
     );
 
-    if (success && mounted) {
+    var signedIn = success;
+    if (!success && auth.mfaPending && mounted) {
+      signedIn = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => ChangeNotifierProvider<AuthProvider>.value(
+              value: auth,
+              child: const _MfaCodeDialog(),
+            ),
+          ) ??
+          false;
+    }
+
+    if (signedIn && mounted) {
       TextInput.finishAutofillContext();
       final bio = BiometricService();
       // coverage:ignore-start
@@ -430,3 +443,97 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
+/// Second login step for accounts with MFA: asks for the 6-digit code from
+/// the authenticator app and answers the pending challenge.
+class _MfaCodeDialog extends StatefulWidget {
+  const _MfaCodeDialog();
+
+  @override
+  State<_MfaCodeDialog> createState() => _MfaCodeDialogState();
+}
+
+class _MfaCodeDialogState extends State<_MfaCodeDialog> {
+  final _codeCtrl = TextEditingController();
+  String? _error;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _codeCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    final code = _codeCtrl.text.trim();
+    if (!RegExp(r'^\d{6}$').hasMatch(code)) {
+      setState(() => _error = 'Kode MFA harus 6 digit');
+      return;
+    }
+    final auth = context.read<AuthProvider>();
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    final ok = await auth.verifyMfa(code);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _submitting = false;
+      _error = auth.error ?? 'Kode MFA tidak valid';
+    });
+  }
+
+  void _cancel() {
+    context.read<AuthProvider>().cancelMfa();
+    Navigator.of(context).pop(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Verifikasi MFA'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Masukkan kode 6 digit dari aplikasi authenticator Anda.',
+            style: TextStyle(fontSize: 13, color: context.reloopMuted),
+          ),
+          const SizedBox(height: ReLoopSpacing.lg),
+          TextField(
+            key: const Key('mfa-code'),
+            controller: _codeCtrl,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.oneTimeCode],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ],
+            onSubmitted: (_) => _verify(),
+            decoration: InputDecoration(
+              hintText: '123456',
+              errorText: _error,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: _submitting ? null : _cancel,
+          child: const Text('Batal'),
+        ),
+        ReLoopButton(
+          label: 'Verifikasi',
+          onPressed: _submitting ? null : _verify,
+          isLoading: _submitting,
+        ),
+      ],
+    );
+  }
+}

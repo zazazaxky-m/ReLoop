@@ -90,6 +90,7 @@ void main() {
                 '/superadmin/reports',
                 '/scan',
                 '/profile',
+                '/notifications',
               ])
                 GoRoute(
                   path: path,
@@ -283,5 +284,38 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
     }
+  });
+
+  testWidgets('admin and superadmin bottom bars have no Scan entry', (tester) async {
+    suppressHarmlessErrors();
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    for (final (role, home) in [(AppRole.ADMIN, '/admin'), (AppRole.SUPERADMIN, '/superadmin')]) {
+      await tester.pumpWidget(buildApp(role: role, initialLocation: home));
+      await tester.pump();
+      expect(find.byIcon(Icons.qr_code_scanner_outlined), findsNothing, reason: '$role');
+    }
+  });
+
+  testWidgets('desktop rail has no Scan QR entry', (tester) async {
+    suppressHarmlessErrors();
+    await tester.binding.setSurfaceSize(const Size(1300, 900));
+    await tester.pumpWidget(buildApp(
+      role: AppRole.SUPERADMIN,
+      initialLocation: '/superadmin',
+      size: const Size(1300, 900),
+    ));
+    await tester.pump();
+    expect(find.text('Scan QR'), findsNothing);
+  });
+
+  testWidgets('bell in the app bar opens notifications', (tester) async {
+    suppressHarmlessErrors();
+    await tester.binding.setSurfaceSize(const Size(400, 900));
+    await tester.pumpWidget(buildApp(role: AppRole.ADMIN, initialLocation: '/admin'));
+    await tester.pump();
+
+    await tester.tap(find.byTooltip('Notifikasi'));
+    await tester.pumpAndSettle();
+    expect(find.text('body /notifications'), findsOneWidget);
   });
 }

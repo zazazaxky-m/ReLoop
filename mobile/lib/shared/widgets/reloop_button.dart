@@ -97,8 +97,14 @@ extension _ButtonVariantStyle on ReLoopButtonVariant {
             borderRadius: ReLoopRadius.brMd,
           ),
         );
+      // ReLoopButton always renders an ElevatedButton, so outline and ghost
+      // must clear the app theme's filled brand background explicitly.
       case ReLoopButtonVariant.outline:
         return OutlinedButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          disabledBackgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
           foregroundColor: context.reloopForeground,
           side: BorderSide(color: context.reloopBorder),
           padding: size.padding,
@@ -108,6 +114,10 @@ extension _ButtonVariantStyle on ReLoopButtonVariant {
         );
       case ReLoopButtonVariant.ghost:
         return TextButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          disabledBackgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          elevation: 0,
           foregroundColor: context.reloopForeground,
           padding: size.padding,
           shape: RoundedRectangleBorder(

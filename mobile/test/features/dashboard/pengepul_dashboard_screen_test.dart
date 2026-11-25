@@ -180,7 +180,7 @@ void main() {
 
     expect(find.textContaining('Halo, Budi!'), findsOneWidget);
     expect(find.text('Tugas Pickup'), findsOneWidget);
-    expect(find.text('Pickup Wisata'), findsOneWidget);
+    expect(find.text('Wisata'), findsOneWidget);
     expect(find.text('Ringkasan Operasional'), findsOneWidget);
     expect(find.text('Mesin Mitra 1'), findsOneWidget);
     expect(find.text('Mesin Penuh'), findsOneWidget);
@@ -206,7 +206,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Pickup Wisata'));
+    await tester.tap(find.text('Wisata'));
     await tester.pumpAndSettle();
     expect(find.text('TOURISM'), findsOneWidget);
 

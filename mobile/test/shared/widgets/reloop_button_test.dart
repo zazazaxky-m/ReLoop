@@ -1,3 +1,5 @@
+import 'package:reloop_mobile/theme/colors.dart';
+import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_button.dart';
@@ -143,5 +145,25 @@ void main() {
       );
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
+  });
+
+  group('outline and ghost under the app theme', () {
+    for (final variant in [ReLoopButtonVariant.outline, ReLoopButtonVariant.ghost]) {
+      testWidgets('$variant has no filled brand background', (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: ReLoopButton(label: 'X', variant: variant, onPressed: () {}),
+            ),
+          ),
+        );
+        final material = tester.widget<Material>(
+          find.descendant(of: find.byType(ElevatedButton), matching: find.byType(Material)).first,
+        );
+        expect(material.color, isNot(ReLoopColors.brand600));
+        expect(material.color?.a ?? 0, 0);
+      });
+    }
   });
 }

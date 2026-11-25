@@ -97,13 +97,8 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
         const SizedBox(height: 22),
         const _SectionTitle(title: 'Layanan ReLoop'),
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 0,
-          crossAxisSpacing: 8,
-          childAspectRatio: .78,
+        QuickActionGrid(
+          spacing: 8,
           children: [
             QuickAction(
               icon: Icons.people_outline,
@@ -439,49 +434,45 @@ class _SummaryStat extends StatelessWidget {
       QuickActionTone.amber => ReLoopColors.warning,
       QuickActionTone.teal => ReLoopColors.accent,
     };
+    // Icon above the numbers: a three-up row on a phone leaves too little
+    // width beside the icon for labels like "Organisasi".
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: context.reloopSurface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.reloopBorder),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 32,
-            height: 32,
+            width: 30,
+            height: 30,
             decoration: BoxDecoration(
               color: color.withValues(alpha: .12),
               borderRadius: BorderRadius.circular(9),
             ),
             child: Icon(icon, color: color, size: 16),
           ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: context.reloopForeground,
-                  ),
-                ),
-                Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: context.reloopMuted,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 8),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: context.reloopForeground,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 11,
+              color: context.reloopMuted,
             ),
           ),
         ],

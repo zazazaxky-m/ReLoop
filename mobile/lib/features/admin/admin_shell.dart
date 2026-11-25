@@ -75,6 +75,11 @@ class AdminShell extends StatelessWidget {
             ),
             actions: [
               ...?actions,
+              IconButton(
+                tooltip: 'Notifikasi',
+                icon: const Icon(Icons.notifications_none_rounded),
+                onPressed: () => context.push('/notifications'),
+              ),
               Padding(
                 padding: const EdgeInsets.only(right: 14),
                 child: InkWell(
@@ -175,8 +180,6 @@ class _BottomItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isScan = item.route == '/scan';
-
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
@@ -192,46 +195,29 @@ class _BottomItem extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            width: active || isScan ? 42 : 36,
-            height: active || isScan ? 42 : 34,
+            width: active ? 42 : 36,
+            height: active ? 42 : 34,
             decoration: BoxDecoration(
-              color: isScan 
-                  ? context.reloopBrandSoftStrong
-                  : active 
-                      ? context.reloopBrandSoft 
-                      : Colors.transparent,
-              borderRadius: BorderRadius.circular(isScan ? 21 : 12),
-              boxShadow: isScan ? [
-                BoxShadow(
-                  color: context.reloopBrandSoftStrong.withValues(alpha: 0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                )
-              ] : null,
+              color: active ? context.reloopBrandSoft : Colors.transparent,
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               item.icon,
-              size: isScan ? 24 : 22,
-              color: isScan 
-                  ? Colors.white
-                  : active 
-                      ? context.reloopBrandText 
-                      : context.reloopMuted,
+              size: 22,
+              color: active ? context.reloopBrandText : context.reloopMuted,
             ),
           ),
-          if (!isScan) ...[
-            const SizedBox(height: 3),
-            Text(
-              item.shortLabel ?? item.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 9.5,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? context.reloopBrandText : context.reloopMuted,
-              ),
+          const SizedBox(height: 3),
+          Text(
+            item.shortLabel ?? item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 9.5,
+              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+              color: active ? context.reloopBrandText : context.reloopMuted,
             ),
-          ],
+          ),
         ],
       ),
     );
@@ -390,7 +376,6 @@ const _adminMobile = [
     shortLabel: 'Beranda',
   ),
   _AdminNavItem('Mesin', Icons.recycling_outlined, '/admin/machines'),
-  _AdminNavItem('Scan', Icons.qr_code_scanner_outlined, '/scan'),
   _AdminNavItem('Pickup', Icons.local_shipping_outlined, '/admin/pickups'),
   _AdminNavItem('Lainnya', Icons.grid_view_outlined, '__more__'),
 ];
@@ -408,7 +393,6 @@ const _superadminMobile = [
     '/superadmin/organizations',
     shortLabel: 'Org',
   ),
-  _AdminNavItem('Scan', Icons.qr_code_scanner_outlined, '/scan'),
   _AdminNavItem('Mesin', Icons.recycling_outlined, '/superadmin/machines'),
   _AdminNavItem('Lainnya', Icons.grid_view_outlined, '__more__'),
 ];
@@ -846,7 +830,6 @@ const _adminDesktop = [
   _AdminNavItem('Dashboard', Icons.space_dashboard_outlined, '/admin'),
   _AdminNavItem('Mesin', Icons.recycling_outlined, '/admin/machines'),
   _AdminNavItem('Pickup', Icons.local_shipping_outlined, '/admin/pickups'),
-  _AdminNavItem('Scan QR', Icons.qr_code_scanner_outlined, '/scan'),
   _AdminNavItem('Campaign', Icons.campaign_outlined, '/admin/campaigns'),
   _AdminNavItem(
     'Jenis Sampah & Tarif',
@@ -869,7 +852,6 @@ const _superadminDesktop = [
     '/superadmin/organizations',
   ),
   _AdminNavItem('Mesin', Icons.recycling_outlined, '/superadmin/machines'),
-  _AdminNavItem('Scan QR', Icons.qr_code_scanner_outlined, '/scan'),
   _AdminNavItem('Pengguna', Icons.people_outline, '/superadmin/users'),
   _AdminNavItem(
     'Kemitraan',

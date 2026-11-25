@@ -14,6 +14,7 @@ class AuthProvider extends ChangeNotifier {
   CurrentUser? _user;
   bool _isLoading = false;
   String? _error;
+  String? _mfaChallengeToken;
 
   AuthProvider(this._api);
 
@@ -21,6 +22,10 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null;
   bool get isLoading => _isLoading;
   String? get error => _error;
+
+  /// True after a login that the server answered with an MFA challenge:
+  /// the password was right, but [verifyMfa] must succeed before sign-in.
+  bool get mfaPending => _mfaChallengeToken != null;
 
   bool hasRole(AppRole role) => _user?.role == role;
   bool hasAnyRole(List<AppRole> roles) => _user != null && roles.contains(_user!.role);
@@ -47,6 +52,7 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> login(String email, String password) async {
     _isLoading = true;
     _error = null;
+    _mfaChallengeToken = null;
     notifyListeners();
 
     try {
@@ -55,23 +61,13 @@ class AuthProvider extends ChangeNotifier {
         'password': password,
       });
       final data = response.data as Map<String, dynamic>;
-      if (data['user'] != null) {
-        final userData = data['user'] as Map<String, dynamic>;
-        _user = CurrentUser.fromJson(userData);
-        final analytics = AnalyticsService();
-        analytics.setUserId(_user!.id);
-        analytics.setUserProperties({
-          'role': _user!.role.apiValue,
-          'organization': _user!.organizationName,
-        });
-        final crashlytics = CrashlyticsService();
-        crashlytics.setUserIdentifier(_user!.id);
-        crashlytics.setUserEmail(_user!.email);
-        crashlytics.setUserRole(_user!.role.apiValue);
+      if (data['requiresMfa'] == true) {
+        _mfaChallengeToken = data['challengeToken'] as String?;
+        _isLoading = false;
+        notifyListeners();
+        return false;
       }
-      _registerDeviceToken();
-      _isLoading = false;
-      notifyListeners();
+      await _completeSignIn(data);
       return true;
     } on DioException catch (e) {
       _error = ApiClient.getErrorMessage(e);
@@ -84,6 +80,66 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return false;
     }
+  }
+
+  /// Answers the pending MFA challenge with a 6-digit authenticator code.
+  Future<bool> verifyMfa(String code) async {
+    final token = _mfaChallengeToken;
+    if (token == null) return false;
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+
+    try {
+      final response = await _api.post('/api/auth/mfa/verify', data: {
+        'challengeToken': token,
+        'code': code,
+      });
+      _mfaChallengeToken = null;
+      await _completeSignIn(response.data as Map<String, dynamic>);
+      return true;
+    } on DioException catch (e) {
+      _error = ApiClient.getErrorMessage(e);
+    } catch (_) {
+      _error = 'Terjadi kesalahan. Coba lagi.';
+    }
+    _isLoading = false;
+    notifyListeners();
+    return false;
+  }
+
+  void cancelMfa() {
+    _mfaChallengeToken = null;
+    _error = null;
+    notifyListeners();
+  }
+
+  /// The login and MFA responses carry only id, name, email and role, so the
+  /// full profile (phone, organization, ...) is loaded from /api/auth/me.
+  Future<void> _completeSignIn(Map<String, dynamic> data) async {
+    if (data['user'] != null) {
+      _user = CurrentUser.fromJson(data['user'] as Map<String, dynamic>);
+      try {
+        final me = await _api.get('/api/auth/me');
+        final meData = me.data as Map<String, dynamic>;
+        _user = CurrentUser.fromJson(meData['user'] as Map<String, dynamic>);
+      } catch (_) {
+        // Keep the login payload; the next session check refreshes it.
+      }
+      final analytics = AnalyticsService();
+      analytics.setUserId(_user!.id);
+      analytics.setUserProperties({
+        'role': _user!.role.apiValue,
+        'organization': _user!.organizationName,
+      });
+      final crashlytics = CrashlyticsService();
+      crashlytics.setUserIdentifier(_user!.id);
+      crashlytics.setUserEmail(_user!.email);
+      crashlytics.setUserRole(_user!.role.apiValue);
+    }
+    _registerDeviceToken();
+    _isLoading = false;
+    notifyListeners();
   }
 
   Future<bool> verifyPassword(String password) async {
@@ -146,6 +202,7 @@ class AuthProvider extends ChangeNotifier {
     await _storage.delete(key: 'user_email');
     _user = null;
     _error = null;
+    _mfaChallengeToken = null;
     notifyListeners();
   }
 

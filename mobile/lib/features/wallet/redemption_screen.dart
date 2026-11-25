@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
 import '../../core/models/redemption.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
@@ -233,15 +234,6 @@ class RedemptionScreenState extends State<RedemptionScreen> {
     }
   }
 
-  String _formatDate(String iso) {
-    try {
-      final dt = DateTime.parse(iso);
-      return '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return '';
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -423,22 +415,13 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                       )),
                     ],
                     const SizedBox(height: 20),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Riwayat Pencairan',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: context.reloopForeground,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () => context.push('/wallet/add-account'),
-                          child: const Text('Kelola Akun'),
-                        ),
-                      ],
+                    Text(
+                      'Riwayat Pencairan',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: context.reloopForeground,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     if (_redemptions.isEmpty)
@@ -490,7 +473,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                                           ),
                                         ),
                                         Text(
-                                          '${r.provider} - ${_formatDate(r.createdAt)}',
+                                          '${r.provider} · ${formatDateTimeIso(r.createdAt)}',
                                           style: TextStyle(
                                             color: context.reloopMutedSoft,
                                             fontSize: 12,

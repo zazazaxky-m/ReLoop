@@ -364,6 +364,7 @@ enum NotificationType {
   TRASH_BAG_REWARD
   PICKUP_STATUS
   PICKUP_OVERDUE
+  MACHINE_PROBLEM_REPORTED
 }
 
 // ============================================================

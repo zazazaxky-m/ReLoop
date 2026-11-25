@@ -507,4 +507,69 @@ void main() {
           data: {'status': 'SUSPENDED'},
         )).called(1);
   });
+
+  testWidgets('amount is shown as rupiah, not a raw number', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    when(() => mockApi.get('/api/redemptions')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/redemptions'),
+        data: {
+          'redemptions': [
+            {'id': 'rd1', 'status': 'PROCESSING', 'amount': 4000, 'provider': 'LINKAJA'},
+          ],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(
+      buildApp(
+        title: 'Redemption',
+        endpoint: '/api/redemptions',
+        rootKey: 'redemptions',
+        primaryFields: const ['amount'],
+        secondaryFields: const ['provider'],
+        action: SuperadminResourceAction.redemption,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Rp4.000'), findsOneWidget);
+    expect(find.text('4000'), findsNothing);
+  });
+
+  testWidgets('subtitle does not repeat the same value twice', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    when(() => mockApi.get('/api/partnerships')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/partnerships'),
+        data: {
+          'partnerships': [
+            {
+              'id': 'p1',
+              'status': 'ACTIVE',
+              'organization': {'name': 'Pantai Batu Hiu'},
+              'collectorUser': {'name': 'Pengepul Barokah'},
+              'contactName': 'Pengepul Barokah',
+            },
+          ],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(
+      buildApp(
+        title: 'Kemitraan',
+        endpoint: '/api/partnerships',
+        rootKey: 'partnerships',
+        primaryFields: const ['organization'],
+        secondaryFields: const ['collectorUser', 'contactName'],
+        action: SuperadminResourceAction.partnership,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.text('Pengepul Barokah'), findsOneWidget);
+  });
 }

@@ -171,13 +171,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ],
         ),
         const SizedBox(height: 20),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 0,
-          crossAxisSpacing: 10,
-          childAspectRatio: .78,
+        QuickActionGrid(
+          spacing: 10,
           children: [
             QuickAction(
               icon: Icons.campaign_outlined,
@@ -309,7 +304,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '%',
+                  '$fillLevel%',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,

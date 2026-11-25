@@ -158,12 +158,12 @@ export async function holdItemForFraud(
 }
 
 /** Best-effort fan-out to every ACTIVE admin of an organization. Used for
- * machine FULL/fraud alerts, which are operational signals the org's own
+ * machine FULL/fraud alerts and user problem reports, which are operational signals the org's own
  * admins need to act on (superadmins already have the global security
  * dashboard). */
 export async function notifyOrgAdmins(
   organizationId: string,
-  params: { type: "MACHINE_FULL" | "MACHINE_FRAUD"; title: string; body: string; data?: Record<string, unknown> },
+  params: { type: "MACHINE_FULL" | "MACHINE_FRAUD" | "MACHINE_PROBLEM_REPORTED"; title: string; body: string; data?: Record<string, unknown> },
 ) {
   try {
     const admins = await prisma.user.findMany({

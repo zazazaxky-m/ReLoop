@@ -92,6 +92,8 @@ class AppRouter {
     '/admin': [AppRole.ADMIN, AppRole.SUPERADMIN],
     '/pengepul': [AppRole.PENGEPUL],
     '/dashboard': [AppRole.USER],
+    // Deposits are USER-only on the backend (/api/scan, /api/sessions).
+    '/scan': [AppRole.USER],
   };
 
   static const _screenNameMap = {
@@ -404,8 +406,8 @@ class AppRouter {
                 title: 'Kemitraan',
                 endpoint: '/api/partnerships',
                 rootKey: 'partnerships',
-                primaryFields: ['status', 'contactName'],
-                secondaryFields: ['organization', 'collector'],
+                primaryFields: ['organization'],
+                secondaryFields: ['collectorUser', 'contactName'],
                 action: SuperadminResourceAction.partnership,
               ),
               style: styleForPath(state.matchedLocation),
@@ -419,7 +421,7 @@ class AppRouter {
                 title: 'Redemption',
                 endpoint: '/api/redemptions?queue=1',
                 rootKey: 'redemptions',
-                primaryFields: ['amount', 'status'],
+                primaryFields: ['amount'],
                 secondaryFields: ['provider', 'user'],
                 action: SuperadminResourceAction.redemption,
               ),
@@ -644,7 +646,6 @@ class _AppScaffold extends StatelessWidget {
 
     if (isAdmin) {
       if (location == '/profile') return AdminShell(title: 'Profil', child: child);
-      if (location == '/scan') return AdminShell(title: 'Scan Mesin', child: child);
       return child;
     }
 

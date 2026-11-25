@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,14 +55,14 @@ void main() {
     FlutterError.onError = previousOnError;
   });
 
-  Widget buildApp() {
+  Widget buildApp({double textScale = 0.85}) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
         Provider<ApiClient>.value(value: mockApi),
       ],
       child: MediaQuery(
-        data: const MediaQueryData(textScaler: TextScaler.linear(0.85)),
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: MaterialApp.router(
           theme: AppTheme.light,
           routerConfig: GoRouter(
@@ -266,5 +267,31 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.byType(SnackBar), findsOneWidget);
+  });
+
+  testWidgets('summary stat labels get the full chip width, not the space beside the icon',
+      (tester) async {
+    // 1080px-wide phone at 2.625 dpr. Test fonts draw every glyph one em wide,
+    // so this checks the space the label is given rather than glyph metrics.
+    await tester.binding.setSurfaceSize(const Size(411, 1600));
+    when(() => mockApi.get('/api/mobile/overview')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/mobile/overview'),
+        data: overviewData(),
+      ),
+    );
+
+    await tester.pumpWidget(buildApp(textScale: 1));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    for (final label in ['Organisasi', 'Pengguna']) {
+      final text = find.text(label).first;
+      final chip = find.ancestor(of: text, matching: find.byType(Container)).first;
+      final paragraph = tester.renderObject<RenderParagraph>(text);
+      // chip padding is 10 and its border 1 on each side
+      expect(paragraph.constraints.maxWidth, closeTo(tester.getSize(chip).width - 22, 1),
+          reason: label);
+    }
   });
 }

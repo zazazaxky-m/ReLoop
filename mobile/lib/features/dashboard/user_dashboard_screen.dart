@@ -176,13 +176,8 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
           ),
         ),
         const SizedBox(height: ReLoopSpacing.md),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 0,
-          crossAxisSpacing: 8,
-          childAspectRatio: .78,
+        QuickActionGrid(
+          spacing: 8,
           children: [
             QuickAction(
               icon: Icons.campaign_outlined,

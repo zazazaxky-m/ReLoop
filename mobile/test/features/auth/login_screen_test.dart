@@ -19,6 +19,7 @@ void main() {
     mockAuth = MockAuthProvider();
     when(() => mockAuth.isLoading).thenReturn(false);
     when(() => mockAuth.error).thenReturn(null);
+    when(() => mockAuth.mfaPending).thenReturn(false);
   });
 
   Widget buildScreen({List<RouteBase> extraRoutes = const []}) {
@@ -220,5 +221,93 @@ void main() {
     // isLoading replaces label with spinner
     expect(find.byType(CircularProgressIndicator), findsWidgets);
     verifyNever(() => mockAuth.login(any(), any()));
+  });
+
+  group('MFA step', () {
+    Future<void> submitLogin(WidgetTester tester) async {
+      await tester.enterText(find.byType(TextFormField).first, 'admin@reloop.id');
+      await tester.enterText(find.byType(TextFormField).last, 'password123');
+      final submit = find.text('Masuk').last;
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+    }
+
+    setUp(() {
+      when(() => mockAuth.login(any(), any())).thenAnswer((_) async => false);
+      when(() => mockAuth.mfaPending).thenReturn(true);
+      when(() => mockAuth.dashboardRoute).thenReturn('/dashboard');
+    });
+
+    testWidgets('asks for the authenticator code and signs in', (tester) async {
+      when(() => mockAuth.verifyMfa(any())).thenAnswer((_) async => true);
+      await tester.pumpWidget(buildScreen());
+      await tester.pump();
+
+      await submitLogin(tester);
+      expect(find.text('Verifikasi MFA'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const Key('mfa-code')), '123456');
+      await tester.tap(find.text('Verifikasi'));
+      await tester.pumpAndSettle();
+
+      verify(() => mockAuth.verifyMfa('123456')).called(1);
+      expect(find.text('dash'), findsOneWidget);
+    });
+
+    testWidgets('keeps the dialog open and shows a wrong-code error', (tester) async {
+      when(() => mockAuth.verifyMfa(any())).thenAnswer((_) async => false);
+      await tester.pumpWidget(buildScreen());
+      await tester.pump();
+
+      await submitLogin(tester);
+      when(() => mockAuth.error).thenReturn('Kode MFA tidak valid');
+      await tester.enterText(find.byKey(const Key('mfa-code')), '000000');
+      await tester.tap(find.text('Verifikasi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Verifikasi MFA'), findsOneWidget);
+      expect(find.text('Kode MFA tidak valid'), findsWidgets);
+      expect(find.text('dash'), findsNothing);
+    });
+
+    testWidgets('rejects a code that is not 6 digits without calling the API', (tester) async {
+      await tester.pumpWidget(buildScreen());
+      await tester.pump();
+
+      await submitLogin(tester);
+      await tester.enterText(find.byKey(const Key('mfa-code')), '12');
+      await tester.tap(find.text('Verifikasi'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kode MFA harus 6 digit'), findsOneWidget);
+      verifyNever(() => mockAuth.verifyMfa(any()));
+    });
+
+    testWidgets('cancelling drops the challenge', (tester) async {
+      when(() => mockAuth.cancelMfa()).thenReturn(null);
+      await tester.pumpWidget(buildScreen());
+      await tester.pump();
+
+      await submitLogin(tester);
+      await tester.tap(find.text('Batal'));
+      await tester.pumpAndSettle();
+
+      verify(() => mockAuth.cancelMfa()).called(1);
+      expect(find.text('Verifikasi MFA'), findsNothing);
+    });
+
+    testWidgets('submitting the code from the keyboard verifies it', (tester) async {
+      when(() => mockAuth.verifyMfa(any())).thenAnswer((_) async => true);
+      await tester.pumpWidget(buildScreen());
+      await tester.pump();
+
+      await submitLogin(tester);
+      await tester.enterText(find.byKey(const Key('mfa-code')), '654321');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      verify(() => mockAuth.verifyMfa('654321')).called(1);
+    });
   });
 }

@@ -160,13 +160,8 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 0,
-          crossAxisSpacing: 8,
-          childAspectRatio: .78,
+        QuickActionGrid(
+          spacing: 8,
           children: [
             QuickAction(
               icon: Icons.local_shipping_outlined,
@@ -177,8 +172,8 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
             ),
             QuickAction(
               icon: Icons.beach_access_outlined,
-              title: 'Pickup Wisata',
-              description: 'Trip wisata',
+              title: 'Wisata',
+              description: 'Pickup trip',
               tone: QuickActionTone.green,
               onTap: () => context.push('/pengepul/tourism-pickups'),
             ),

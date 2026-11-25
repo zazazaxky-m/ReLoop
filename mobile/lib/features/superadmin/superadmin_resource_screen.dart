@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../shared/format.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -140,6 +141,7 @@ class _ResourceCard extends StatelessWidget {
     final value = row[key];
     if (value == null) return '';
     if (value is Map) return value['name']?.toString() ?? '';
+    if (key == 'amount' && value is num) return formatRupiah(value);
     return value.toString();
   }
 
@@ -152,6 +154,7 @@ class _ResourceCard extends StatelessWidget {
     final subtitle = secondaryFields
         .map(_value)
         .where((e) => e.isNotEmpty)
+        .toSet()
         .join(' · ');
 
     return ReLoopCard(

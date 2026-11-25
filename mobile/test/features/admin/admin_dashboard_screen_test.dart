@@ -163,6 +163,10 @@ void main() {
     expect(find.textContaining('Total sesi selesai organisasi: 15'), findsOneWidget);
     expect(find.text('Campaign'), findsOneWidget);
     expect(find.text('Mitra'), findsOneWidget);
+    // Machine status rows show the fill level, not a bare "%".
+    expect(find.text('90%'), findsOneWidget);
+    expect(find.text('20%'), findsOneWidget);
+    expect(find.text('%'), findsNothing);
   });
 
   testWidgets('empty machines and pickups show empty copy', (tester) async {

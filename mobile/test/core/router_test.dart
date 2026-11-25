@@ -140,6 +140,36 @@ void main() {
     expect(router.state.uri.path, '/dashboard');
   });
 
+  testWidgets('scan is USER-only: admin is sent back to own dashboard', (tester) async {
+    when(() => mockAuth.isAuthenticated).thenReturn(true);
+    when(() => mockAuth.user).thenReturn(
+      CurrentUser(
+        id: 'a1',
+        name: 'Admin',
+        email: 'a@e.com',
+        role: AppRole.ADMIN,
+        status: 'ACTIVE',
+      ),
+    );
+    when(() => mockAuth.dashboardRoute).thenReturn('/admin');
+
+    final router = createRouter().router;
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: mockAuth,
+        child: MaterialApp.router(
+          theme: AppTheme.light,
+          routerConfig: router,
+        ),
+      ),
+    );
+    router.go('/scan');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(router.state.uri.path, '/admin');
+  });
+
   testWidgets('admin can open admin home', (tester) async {
     when(() => mockAuth.isAuthenticated).thenReturn(true);
     when(() => mockAuth.user).thenReturn(

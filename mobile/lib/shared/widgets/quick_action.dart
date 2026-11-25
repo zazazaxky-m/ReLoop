@@ -164,3 +164,36 @@ class QuickAction extends StatelessWidget {
     );
   }
 }
+
+/// Lays [children] out in rows of [columns]. Unlike a fixed-ratio GridView,
+/// each row is as tall as its content, so tiles never overflow on narrow
+/// screens or with a larger system font.
+class QuickActionGrid extends StatelessWidget {
+  const QuickActionGrid({
+    super.key,
+    required this.children,
+    this.columns = 4,
+    this.spacing = 8,
+    this.runSpacing = ReLoopSpacing.md,
+  });
+
+  final List<Widget> children;
+  final int columns;
+  final double spacing;
+  final double runSpacing;
+
+  @override
+  Widget build(BuildContext context) {
+    final rows = <Widget>[];
+    for (var start = 0; start < children.length; start += columns) {
+      final cells = <Widget>[];
+      for (var i = start; i < start + columns; i++) {
+        if (i > start) cells.add(SizedBox(width: spacing));
+        cells.add(Expanded(child: i < children.length ? children[i] : const SizedBox.shrink()));
+      }
+      if (rows.isNotEmpty) rows.add(SizedBox(height: runSpacing));
+      rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: cells));
+    }
+    return Column(mainAxisSize: MainAxisSize.min, children: rows);
+  }
+}

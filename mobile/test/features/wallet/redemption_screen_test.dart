@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/features/wallet/redemption_screen.dart';
+import 'package:reloop_mobile/shared/format.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
@@ -486,8 +487,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('second Kelola Akun button navigates to add account',
-      (tester) async {
+  testWidgets('history header has no duplicate Kelola Akun link', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1800));
     when(() => mockApi.get('/api/wallet')).thenAnswer(
       (_) async => Response(
@@ -499,12 +499,23 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // The second "Kelola Akun" lives in the history header. Tapping the
-    // last one should also navigate to the add-account route.
-    final manageButtons = find.text('Kelola Akun');
-    expect(manageButtons, findsNWidgets(2));
-    await tester.tap(manageButtons.last);
+    expect(find.text('Riwayat Pencairan'), findsOneWidget);
+    expect(find.text('Kelola Akun'), findsOneWidget);
+  });
+
+  testWidgets('redemption time is shown in device local time, like the wallet', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1800));
+    when(() => mockApi.get('/api/wallet')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/wallet'),
+        data: walletData(),
+      ),
+    );
+
+    await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    expect(find.text('ADD ACCOUNT'), findsOneWidget);
+
+    final local = formatDateTime(DateTime.parse('2026-07-10T06:00:00Z').toLocal());
+    expect(find.textContaining(local), findsOneWidget);
   });
 }
