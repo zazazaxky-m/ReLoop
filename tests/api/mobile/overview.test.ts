@@ -251,4 +251,46 @@ describe('/api/mobile/overview GET', () => {
     const res = await GET();
     expect(res.status).toBe(500);
   });
+
+  describe('never sends machine secrets', () => {
+    // A query without `select` (or with only `include`) returns the whole row,
+    // ingestSecret and the live QR token included.
+    const SECRET_FIELDS = ['ingestSecret', 'qrToken', 'qrTokenExpiresAt'];
+
+    function expectSafeMachineQuery() {
+      expect(prisma.machine.findMany).toHaveBeenCalled();
+      for (const [args] of vi.mocked(prisma.machine.findMany).mock.calls) {
+        const query = args as { select?: Record<string, unknown>; include?: unknown };
+        expect(query.include).toBeUndefined();
+        expect(query.select).toBeDefined();
+        for (const field of SECRET_FIELDS) expect(query.select).not.toHaveProperty(field);
+        // what the mobile admin dashboard renders
+        for (const field of ['id', 'name', 'machineCode', 'status', 'fillLevelPercent']) {
+          expect(query.select).toHaveProperty(field, true);
+        }
+      }
+    }
+
+    it('ADMIN machine list selects safe fields only', async () => {
+      vi.mocked(rbac.requireApiUser).mockResolvedValue({ id: 'a1', role: 'ADMIN', organizationId: 'org1' } as any);
+      vi.mocked(prisma.machine.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.pickupRequest.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.trip.count).mockResolvedValue(0);
+
+      expect((await GET()).status).toBe(200);
+      expectSafeMachineQuery();
+    });
+
+    it('PENGEPUL full-machine list selects safe fields only', async () => {
+      vi.mocked(rbac.requireApiUser).mockResolvedValue({ id: 'p1', role: 'PENGEPUL' } as any);
+      vi.mocked(rbac.activePartnerOrgIds).mockResolvedValue(['org1']);
+      vi.mocked(prisma.pickupRequest.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.pickupRequest.count).mockResolvedValue(0);
+      vi.mocked(prisma.machine.findMany).mockResolvedValue([]);
+      vi.mocked(prisma.organizationCollectorPartner.findMany).mockResolvedValue([]);
+
+      expect((await GET()).status).toBe(200);
+      expectSafeMachineQuery();
+    });
+  });
 });

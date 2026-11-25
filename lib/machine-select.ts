@@ -27,3 +27,25 @@ export const machineSafeSelect = {
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.MachineSelect;
+
+/**
+ * Machine fields for list and summary views (dashboards, overviews): no
+ * ingestSecret and no live QR token, which only the kiosk display and the
+ * machine detail page need.
+ */
+export const machineSummarySelect = {
+  id: true,
+  organizationId: true,
+  regionId: true,
+  machineCode: true,
+  name: true,
+  description: true,
+  status: true,
+  fillLevelPercent: true,
+  capacityKg: true,
+  lastHeartbeatAt: true,
+  latitude: true,
+  longitude: true,
+  createdAt: true,
+  updatedAt: true,
+} satisfies Prisma.MachineSelect;

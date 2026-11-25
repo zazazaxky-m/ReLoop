@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { machineSummarySelect } from "@/lib/machine-select";
 import { handleApiError, jsonOk } from "@/lib/api";
 import { CONFIG_KEYS, getConfigInt, getMinRedemption } from "@/lib/config";
 import { getWalletBalance, getLedgerHistory } from "@/lib/ledger";
@@ -116,7 +117,10 @@ export async function GET() {
               organizationId: { in: orgIds.length ? orgIds : ["__none__"] },
               status: "FULL",
             },
-            include: { organization: { select: { id: true, name: true } } },
+            select: {
+              ...machineSummarySelect,
+              organization: { select: { id: true, name: true } },
+            },
             take: 10,
           }),
           prisma.organizationCollectorPartner.findMany({
@@ -143,6 +147,7 @@ export async function GET() {
         await Promise.all([
           prisma.machine.findMany({
             where: { organizationId },
+            select: machineSummarySelect,
             orderBy: { name: "asc" },
             take: 100,
           }),
