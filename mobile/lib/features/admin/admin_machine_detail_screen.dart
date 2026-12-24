@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -48,15 +49,6 @@ class _AdminMachineDetailScreenState extends State<AdminMachineDetailScreen> {
         _error = ApiClient.getErrorMessage(e);
         _isLoading = false;
       });
-    }
-  }
-
-  String _formatDate(String iso) {
-    try {
-      final dt = DateTime.parse(iso);
-      return '${dt.day}/${dt.month}/${dt.year} ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
-      return '';
     }
   }
 
@@ -370,7 +362,7 @@ class _AdminMachineDetailScreenState extends State<AdminMachineDetailScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        _formatDate(s['startedAt'] as String? ?? ''),
+                        formatDateTimeIso(s['startedAt'] as String? ?? ''),
                         style: TextStyle(
                           color: context.reloopForeground,
                           fontWeight: FontWeight.w500,

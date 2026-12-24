@@ -77,6 +77,31 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
     }
   }
 
+  Future<void> _changeRole(Map<String, dynamic> user, String role) async {
+    final from = _roleLabel(user['role'] ?? 'USER');
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ubah peran pengguna?'),
+        content: Text(
+          'Peran ${user['name'] ?? 'pengguna ini'} akan diubah dari $from menjadi ${_roleLabel(role)}. Hak aksesnya ikut berubah.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Ubah Peran'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _update(user['id'], {'role': role});
+  }
+
   void _showForm() {
     showModalBottomSheet(
       context: context,
@@ -169,6 +194,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
                   child: _UserCard(
                     row: raw,
                     onUpdate: (data) => _update(raw['id'], data),
+                    onRoleSelected: (role) => _changeRole(raw, role),
                   ),
                 );
               },
@@ -249,9 +275,14 @@ class _ErrorState extends StatelessWidget {
 }
 
 class _UserCard extends StatelessWidget {
-  const _UserCard({required this.row, required this.onUpdate});
+  const _UserCard({
+    required this.row,
+    required this.onUpdate,
+    required this.onRoleSelected,
+  });
   final Map<String, dynamic> row;
   final ValueChanged<Map<String, dynamic>> onUpdate;
+  final ValueChanged<String> onRoleSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +332,7 @@ class _UserCard extends StatelessWidget {
                 ],
                 onChanged: (val) {
                   if (val != null && val != row['role']) {
-                    onUpdate({'role': val});
+                    onRoleSelected(val);
                   }
                 },
                 isDense: true,

@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../services/notification_service.dart';
 import '../services/analytics_service.dart';
 import '../services/crashlytics_service.dart';
+import '../services/offline_service.dart';
 
 class AuthProvider extends ChangeNotifier {
   final ApiClient _api;
@@ -117,6 +118,7 @@ class AuthProvider extends ChangeNotifier {
   /// The login and MFA responses carry only id, name, email and role, so the
   /// full profile (phone, organization, ...) is loaded from /api/auth/me.
   Future<void> _completeSignIn(Map<String, dynamic> data) async {
+    await _clearOfflineCache();
     if (data['user'] != null) {
       _user = CurrentUser.fromJson(data['user'] as Map<String, dynamic>);
       try {
@@ -171,6 +173,7 @@ class AuthProvider extends ChangeNotifier {
         'phone': phone,
       });
       final data = response.data as Map<String, dynamic>;
+      await _clearOfflineCache();
       _user = CurrentUser.fromJson(data['user'] as Map<String, dynamic>);
       await _storage.write(key: 'user_email', value: email);
       AnalyticsService().logLogin();
@@ -192,18 +195,29 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    try {
-      await _api.post('/api/auth/logout');
-    } catch (_) {}
+    // Must run before the session ends: the server refuses the request without
+    // one, and this phone would keep getting the account's notifications.
     try {
       await NotificationService().unregisterDeviceToken();
     } catch (_) {}
+    try {
+      await _api.post('/api/auth/logout');
+    } catch (_) {}
     await _api.clearCookies();
+    await _clearOfflineCache();
     await _storage.delete(key: 'user_email');
     _user = null;
     _error = null;
     _mfaChallengeToken = null;
     notifyListeners();
+  }
+
+  /// Cached screens are not stored per user, so nothing may survive a change
+  /// of account. Also runs on sign-in: an expired session skips [logout].
+  Future<void> _clearOfflineCache() async {
+    try {
+      await OfflineService().clear();
+    } catch (_) {}
   }
 
   void _registerDeviceToken() {

@@ -89,8 +89,15 @@ class ApiClient {
           // Only forward server error messages for 4xx (client/validation errors).
           // 5xx raw messages may leak internal details and must not reach the user.
           if (statusCode != null && statusCode >= 400 && statusCode < 500) {
-            if (errData is Map && errData['error'] is String) {
-              return errData['error'] as String;
+            if (errData is Map) {
+              // Validation errors name the actual problem in `issues`; `error`
+              // is only a generic "Validasi gagal".
+              final issues = errData['issues'];
+              final issue = issues is List && issues.isNotEmpty ? issues.first : null;
+              if (issue is Map && issue['message'] is String) {
+                return issue['message'] as String;
+              }
+              if (errData['error'] is String) return errData['error'] as String;
             }
           }
           switch (statusCode) {

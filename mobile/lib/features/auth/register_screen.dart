@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/auth_provider.dart';
+import '../../shared/password_policy.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
@@ -340,8 +341,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ),
                             ),
                             validator: (v) {
-                              if (v == null || v.length < 6) {
-                                return 'Password minimal 6 karakter';
+                              if (v == null || v.length < passwordMinLength) {
+                                return 'Password minimal $passwordMinLength karakter';
                               }
                               return null;
                             },

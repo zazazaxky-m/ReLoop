@@ -92,16 +92,14 @@ void main() {
                   'id': 'r1',
                   'name': 'DKI Jakarta',
                   'type': 'PROVINCE',
-                  'childCount': 2,
-                  'orgCount': 3,
+                  '_count': {'children': 2, 'organizations': 3, 'machines': 0},
                 },
                 {
                   'id': 'r2',
                   'name': 'Jakarta Selatan',
                   'type': 'REGENCY',
                   'parent': {'name': 'DKI Jakarta'},
-                  'childCount': 0,
-                  'orgCount': 1,
+                  '_count': {'children': 0, 'organizations': 1, 'machines': 0},
                 },
               ],
         },
@@ -120,7 +118,8 @@ void main() {
     expect(find.text('Wilayah'), findsWidgets);
     expect(find.text('DKI Jakarta'), findsOneWidget);
     expect(find.text('Jakarta Selatan'), findsOneWidget);
-    expect(find.textContaining('Sub-wilayah'), findsWidgets);
+    expect(find.text('Sub-wilayah: 2 | Organisasi: 3'), findsOneWidget);
+    expect(find.text('Sub-wilayah: 0 | Organisasi: 1'), findsOneWidget);
   });
 
   testWidgets('empty state and type filter', (tester) async {
@@ -409,15 +408,13 @@ void main() {
         'id': 'r3',
         'name': 'Kecamatan A',
         'type': 'DISTRICT',
-        'childCount': 0,
-        'orgCount': 0,
+        '_count': {'children': 0, 'organizations': 0, 'machines': 0},
       },
       {
         'id': 'r4',
         'name': 'Desa B',
         'type': 'VILLAGE',
-        'childCount': 0,
-        'orgCount': 0,
+        '_count': {'children': 0, 'organizations': 0, 'machines': 0},
       },
     ]);
 

@@ -339,7 +339,7 @@ class _RegionCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            'Sub-wilayah: ${row['childCount'] ?? 0} | Organisasi: ${row['orgCount'] ?? 0}',
+            'Sub-wilayah: ${row['_count']?['children'] ?? 0} | Organisasi: ${row['_count']?['organizations'] ?? 0}',
             style: const TextStyle(fontSize: 12),
           ),
           const SizedBox(height: 10),

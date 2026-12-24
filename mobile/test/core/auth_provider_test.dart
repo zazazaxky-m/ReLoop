@@ -1,10 +1,16 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
+import 'package:reloop_mobile/services/notification_service.dart';
+import 'package:reloop_mobile/services/offline_service.dart';
 import '../helpers/mocks.dart';
 
 void main() {
@@ -301,4 +307,98 @@ void main() {
       await loginAs('USER', '/dashboard');
     });
   });
+
+  group('account handover on a shared phone', () {
+    late Directory tempDir;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('auth_cache_test');
+      Hive.init(tempDir.path);
+      await OfflineService().init(encrypted: false);
+      await OfflineService().cache('wallet', {'balance': 400});
+      when(() => mockApi.clearCookies()).thenAnswer((_) async {});
+    });
+
+    tearDown(() async {
+      NotificationService().debugDeviceToken = null;
+      ApiClient.dioForNotification = null;
+      await OfflineService().clear();
+      await Hive.close();
+      tempDir.deleteSync(recursive: true);
+    });
+
+    Response<dynamic> userResponse(String path) => Response(
+          requestOptions: RequestOptions(path: path),
+          statusCode: 200,
+          data: {
+            'user': {'id': 'u2', 'name': 'Eko', 'email': 'eko@reloop.id', 'role': 'USER'},
+          },
+        );
+
+    test('logout removes the cached data of the account', () async {
+      when(() => mockApi.post('/api/auth/logout')).thenAnswer(
+        (_) async => Response(requestOptions: RequestOptions(path: '/api/auth/logout')),
+      );
+
+      await authProvider.logout();
+
+      expect(OfflineService().get('wallet'), isNull);
+    });
+
+    test('login removes data cached by an account whose session expired', () async {
+      when(() => mockApi.post('/api/auth/login', data: any(named: 'data')))
+          .thenAnswer((_) async => userResponse('/api/auth/login'));
+
+      expect(await authProvider.login('eko@reloop.id', 'password'), isTrue);
+
+      expect(OfflineService().get('wallet'), isNull);
+    });
+
+    test('register removes data cached by an account whose session expired', () async {
+      when(() => mockApi.post('/api/auth/register', data: any(named: 'data')))
+          .thenAnswer((_) async => userResponse('/api/auth/register'));
+
+      expect(
+        await authProvider.register('Eko', 'eko@reloop.id', 'passwordpanjang', '0811'),
+        isTrue,
+      );
+
+      expect(OfflineService().get('wallet'), isNull);
+    });
+
+    test('logout revokes the push token while the session is still valid', () async {
+      final calls = <String>[];
+      ApiClient.dioForNotification = Dio()
+        ..httpClientAdapter = _RecordingAdapter(calls);
+      NotificationService().debugDeviceToken = 'tok';
+      when(() => mockApi.post('/api/auth/logout')).thenAnswer((_) async {
+        calls.add('/api/auth/logout');
+        return Response(requestOptions: RequestOptions(path: '/api/auth/logout'));
+      });
+
+      await authProvider.logout();
+
+      expect(calls, ['/api/devices/unregister', '/api/auth/logout']);
+    });
+  });
+}
+
+class _RecordingAdapter implements HttpClientAdapter {
+  _RecordingAdapter(this.calls);
+  final List<String> calls;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<List<int>>? requestStream,
+    Future? cancelFuture,
+  ) async {
+    calls.add(options.path);
+    return ResponseBody.fromString('{}', 200, headers: {
+      Headers.contentTypeHeader: [Headers.jsonContentType],
+    });
+  }
+
+  @override
+  void close({bool force = false}) {}
 }

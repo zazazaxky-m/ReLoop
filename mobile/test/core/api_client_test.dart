@@ -54,6 +54,30 @@ void main() {
       expect(ApiClient.getErrorMessage(dio(DioExceptionType.badResponse, status: 418)), contains('Coba lagi'));
     });
 
+    test('shows which field the server rejected instead of "Validasi gagal"', () {
+      expect(
+        ApiClient.getErrorMessage(dio(DioExceptionType.badResponse, status: 422, data: {
+          'error': 'Validasi gagal',
+          'issues': [
+            {'path': 'password', 'message': 'Kata sandi minimal 12 karakter'},
+          ],
+        })),
+        'Kata sandi minimal 12 karakter',
+      );
+    });
+
+    test('falls back to the server error when issues carry no message', () {
+      for (final issues in [<dynamic>[], [<String, dynamic>{}], 'rusak']) {
+        expect(
+          ApiClient.getErrorMessage(dio(DioExceptionType.badResponse, status: 422, data: {
+            'error': 'Validasi gagal',
+            'issues': issues,
+          })),
+          'Validasi gagal',
+        );
+      }
+    });
+
     test('returns generic message for unknown errors', () {
       final msg = ApiClient.getErrorMessage(Exception('unknown'));
       expect(msg, 'Terjadi kesalahan yang tidak terduga.');

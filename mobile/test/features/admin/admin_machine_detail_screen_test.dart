@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/features/admin/admin_machine_detail_screen.dart';
+import 'package:reloop_mobile/shared/format.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -75,6 +76,10 @@ void main() {
     );
     expect(find.text('Jenis Sampah Diterima', skipOffstage: false), findsOneWidget);
     expect(find.text('Sesi Deposit Terakhir', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text(formatDateTimeIso('2026-07-10T08:15:00Z'), skipOffstage: false),
+      findsOneWidget,
+    );
     expect(find.text('Plastik', skipOffstage: false), findsOneWidget);
     expect(find.text('Coba Lagi'), findsNothing);
   });

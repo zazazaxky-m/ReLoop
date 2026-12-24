@@ -76,7 +76,7 @@ void main() {
     await tester.enterText(fields.at(0), 'John Doe');
     await tester.enterText(fields.at(1), 'test@example.com');
     await tester.enterText(fields.at(2), '081234567890');
-    await tester.enterText(fields.at(3), 'password123');
+    await tester.enterText(fields.at(3), 'password1234');
     await tester.pumpAndSettle();
 
     final submitButton = find.text('Daftar').last;
@@ -87,10 +87,29 @@ void main() {
     verify(() => mockAuth.register(
           'John Doe',
           'test@example.com',
-          'password123',
+          'password1234',
           '081234567890',
         )).called(1);
     expect(find.text('dash'), findsOneWidget);
+  });
+
+  testWidgets('rejects a password the server would refuse', (tester) async {
+    await tester.pumpWidget(buildScreen());
+    await tester.pump();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'John Doe');
+    await tester.enterText(fields.at(1), 'test@example.com');
+    await tester.enterText(fields.at(2), '081234567890');
+    await tester.enterText(fields.at(3), 'password123'); // 11 characters
+
+    final submitButton = find.text('Daftar').last;
+    await tester.ensureVisible(submitButton);
+    await tester.tap(submitButton);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Password minimal 12 karakter'), findsOneWidget);
+    verifyNever(() => mockAuth.register(any(), any(), any(), any()));
   });
 
   testWidgets('toggles password visibility', (tester) async {

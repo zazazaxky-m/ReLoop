@@ -86,13 +86,12 @@ void main() {
       );
 
   void stubSummary() {
-    when(() => mockApi.get('/api/mobile/overview')).thenAnswer(
-      (_) async => ok('/api/mobile/overview', {
-        'depositCount': 42,
-        'pickups': [
-          {'id': 'p1'},
-          {'id': 'p2'},
-        ],
+    when(() => mockApi.get('/api/mobile/reports')).thenAnswer(
+      (_) async => ok('/api/mobile/reports', {
+        'pickupCount': 9,
+        'pickupCompleted': 7,
+        'depositItemCount': 50,
+        'depositItemAccepted': 42,
       }),
     );
     when(() => mockApi.get('/api/reports', queryParameters: {'type': 'rewards'}))
@@ -118,6 +117,8 @@ void main() {
     expect(find.text('Laporan'), findsOneWidget);
     expect(find.text('Item Diterima'), findsOneWidget);
     expect(find.text('Pickup Selesai'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
     expect(find.text('Reward Diterbitkan'), findsOneWidget);
     expect(find.textContaining('Rp4.000'), findsOneWidget);
     expect(find.text('Unduh Laporan CSV'), findsOneWidget);
@@ -131,12 +132,12 @@ void main() {
     suppressHarmlessErrors();
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     var calls = 0;
-    when(() => mockApi.get('/api/mobile/overview')).thenAnswer((_) async {
+    when(() => mockApi.get('/api/mobile/reports')).thenAnswer((_) async {
       calls++;
-      if (calls == 1) throw serverError('/api/mobile/overview');
-      return ok('/api/mobile/overview', {
-        'depositCount': 1,
-        'pickups': [],
+      if (calls == 1) throw serverError('/api/mobile/reports');
+      return ok('/api/mobile/reports', {
+        'pickupCompleted': 0,
+        'depositItemAccepted': 1,
       });
     });
     when(() => mockApi.get('/api/reports', queryParameters: {'type': 'rewards'}))

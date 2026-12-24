@@ -293,11 +293,11 @@ void main() {
     final fields = find.byType(TextFormField);
     // name, email, phone, current password, new password (order may vary)
     if (fields.evaluate().length >= 5) {
-      await tester.enterText(fields.at(4), '12345');
+      await tester.enterText(fields.at(4), 'password123');
       await tester.ensureVisible(find.text('Simpan Perubahan'));
       await tester.tap(find.text('Simpan Perubahan'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('minimal 6'), findsWidgets);
+      expect(find.text('Password minimal 12 karakter'), findsWidgets);
     }
   });
 
@@ -426,7 +426,7 @@ void main() {
     final fields = find.byType(TextFormField);
     if (fields.evaluate().length >= 5) {
       await tester.enterText(fields.at(3), 'oldpass1');
-      await tester.enterText(fields.at(4), 'newpass1');
+      await tester.enterText(fields.at(4), 'newpassword12');
     }
     await tester.ensureVisible(find.text('Simpan Perubahan'));
     await tester.tap(find.text('Simpan Perubahan'));

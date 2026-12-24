@@ -38,8 +38,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     try {
       final api = context.read<ApiClient>();
       
-      // Load overview metrics
-      final res = await api.get('/api/mobile/overview');
+      // Load summary counts
+      final res = await api.get('/api/mobile/reports');
       final data = res.data as Map<String, dynamic>;
       
       // Fetch rewards to compute aggregate total
@@ -62,8 +62,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       }
 
       setState(() {
-        _depositCount = (data['depositCount'] as num?)?.toInt() ?? 0;
-        _pickupCount = data['pickups'] is List ? (data['pickups'] as List).length : 0;
+        _depositCount = (data['depositItemAccepted'] as num?)?.toInt() ?? 0;
+        _pickupCount = (data['pickupCompleted'] as num?)?.toInt() ?? 0;
         _rewardTotal = computedReward;
         _isLoading = false;
       });

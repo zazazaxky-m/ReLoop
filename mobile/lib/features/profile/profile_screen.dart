@@ -5,6 +5,7 @@ import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/biometric_service.dart';
+import '../../shared/password_policy.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -535,8 +536,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     validator: (value) {
                       if (value != null &&
                           value.isNotEmpty &&
-                          value.length < 6) {
-                        return 'Password minimal 6 karakter';
+                          value.length < passwordMinLength) {
+                        return 'Password minimal $passwordMinLength karakter';
                       }
                       return null;
                     },

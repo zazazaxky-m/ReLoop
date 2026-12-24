@@ -16,6 +16,8 @@
 	<key>LSRequiresIPhoneOS</key><true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Kamera digunakan untuk memindai QR dinamis pada mesin ReLoop.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID digunakan untuk masuk ke akun ReLoop tanpa mengetik password.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict><key>NSAllowsLocalNetworking</key><true/></dict>
 	<key>UIApplicationSceneManifest</key>

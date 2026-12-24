@@ -304,7 +304,31 @@ void main() {
     expect(find.text('Terjadi kesalahan pada server.'), findsOneWidget);
   });
 
-  testWidgets('updates user role via dropdown', (tester) async {
+  testWidgets('cancelling the role confirmation changes nothing', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    stubUsers();
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Superadmin').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ubah peran pengguna?'), findsOneWidget);
+    expect(find.textContaining('Budi'), findsWidgets);
+    await tester.tap(find.text('Batal'));
+    await tester.pumpAndSettle();
+
+    verifyNever(() => mockApi.patch(any(), data: any(named: 'data')));
+    final role = tester.widget<DropdownButton<String>>(
+      find.byType(DropdownButton<String>).first,
+    );
+    expect(role.value, 'USER');
+  });
+
+  testWidgets('updates user role via dropdown after confirmation', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     stubUsers();
     when(() => mockApi.patch('/api/users/u2', data: any(named: 'data')))
@@ -320,6 +344,9 @@ void main() {
     await tester.tap(roleDropdowns.first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pengepul').last);
+    await tester.pumpAndSettle();
+    verifyNever(() => mockApi.patch(any(), data: any(named: 'data')));
+    await tester.tap(find.text('Ubah Peran'));
     await tester.pumpAndSettle();
 
     verify(() => mockApi.patch('/api/users/u2', data: {'role': 'PENGEPUL'}))
