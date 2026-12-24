@@ -246,6 +246,8 @@ void main() {
     await tester.ensureVisible(find.text('Tangguhkan'));
     await tester.tap(find.text('Tangguhkan'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Tangguhkan'));
+    await tester.pumpAndSettle();
     verify(() => mockApi.patch(any(), data: any(named: 'data'))).called(1);
   });
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -91,7 +92,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
     var reasonText = '';
     final reason = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => FormDialog(
         title: const Text('Batalkan pickup ini?'),
         content: TextField(
           onChanged: (v) => reasonText = v,
@@ -127,52 +128,50 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
+        builder: (ctx, setSt) => FormDialog(
           title: Text('Buat Pickup Baru'),
-          content: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              DropdownButtonFormField<String>(
-                initialValue: machineId,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Mesin'),
-                items: [
-                  const DropdownMenuItem(value: null, child: Text('Pilih mesin...')),
-                  ..._machines.map((m) => DropdownMenuItem(
-                    value: (m['id'] as String?) ?? '',
-                    child: Text('${m['name'] ?? ''} (${m['machineCode'] ?? ''})', overflow: TextOverflow.ellipsis),
-                  )),
-                ],
-                onChanged: (v) => setSt(() => machineId = v),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: reason,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Alasan'),
-                items: const [
-                  DropdownMenuItem(value: 'FULL', child: Text('Penuh')),
-                  DropdownMenuItem(value: 'SCHEDULED', child: Text('Terjadwal')),
-                  DropdownMenuItem(value: 'MANUAL', child: Text('Manual')),
-                  DropdownMenuItem(value: 'ERROR', child: Text('Gangguan mesin')),
-                ],
-                onChanged: (v) => setSt(() => reason = v ?? 'MANUAL'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<int>(
-                initialValue: priority,
-                isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Prioritas'),
-                items: List.generate(6, (i) => DropdownMenuItem(value: i, child: Text('P$i'))),
-                onChanged: (v) => setSt(() => priority = v ?? 0),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                decoration: const InputDecoration(labelText: 'Catatan', hintText: 'Opsional'),
-                maxLines: 2,
-                onChanged: (v) => notes = v,
-              ),
-            ]),
-          ),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            DropdownButtonFormField<String>(
+              initialValue: machineId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Mesin'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Pilih mesin...')),
+                ..._machines.map((m) => DropdownMenuItem(
+                  value: (m['id'] as String?) ?? '',
+                  child: Text('${m['name'] ?? ''} (${m['machineCode'] ?? ''})', overflow: TextOverflow.ellipsis),
+                )),
+              ],
+              onChanged: (v) => setSt(() => machineId = v),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: reason,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Alasan'),
+              items: const [
+                DropdownMenuItem(value: 'FULL', child: Text('Penuh')),
+                DropdownMenuItem(value: 'SCHEDULED', child: Text('Terjadwal')),
+                DropdownMenuItem(value: 'MANUAL', child: Text('Manual')),
+                DropdownMenuItem(value: 'ERROR', child: Text('Gangguan mesin')),
+              ],
+              onChanged: (v) => setSt(() => reason = v ?? 'MANUAL'),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              initialValue: priority,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Prioritas'),
+              items: List.generate(6, (i) => DropdownMenuItem(value: i, child: Text('P$i'))),
+              onChanged: (v) => setSt(() => priority = v ?? 0),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              decoration: const InputDecoration(labelText: 'Catatan', hintText: 'Opsional'),
+              maxLines: 2,
+              onChanged: (v) => notes = v,
+            ),
+          ]),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Batal')),
             TextButton(
@@ -200,7 +199,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
     await showDialog(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
+        builder: (ctx, setSt) => FormDialog(
           title: Text('Tugaskan Pengepul'),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             DropdownButtonFormField<String>(

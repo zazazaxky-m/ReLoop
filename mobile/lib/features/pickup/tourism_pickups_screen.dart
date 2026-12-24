@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -52,10 +53,18 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
 
   Future<void> _recordPickup(Map<String, dynamic> trip) async {
     final id = trip['id'] as String;
+    final bagCount = (trip['bagCount'] as num?)?.toInt() ?? 0;
+    final ok = await confirmAction(
+      context,
+      title: 'Catat pickup ini?',
+      message: '$bagCount kantong dari ${trip['groupName'] ?? 'rombongan ini'} dicatat sudah dijemput.',
+      action: 'Catat',
+      destructive: false,
+    );
+    if (!ok || !mounted) return;
     setState(() => _busyIds.add(id));
     try {
       final api = context.read<ApiClient>();
-      final bagCount = (trip['bagCount'] as num?)?.toInt() ?? 0;
       await api.post(
         '/api/manual-validations',
         data: {

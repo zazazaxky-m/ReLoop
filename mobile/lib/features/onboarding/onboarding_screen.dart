@@ -114,15 +114,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SmoothPageIndicator(
-                    controller: _controller,
-                    count: _pages.length,
-                    effect: ExpandingDotsEffect(
-                      activeDotColor: context.reloopBrandText,
-                      dotColor: context.reloopForeground.withValues(alpha: .2),
-                      dotHeight: 6,
-                      dotWidth: 6,
-                      expansionFactor: 4,
+                  Semantics(
+                    label: 'Halaman ${_page + 1} dari ${_pages.length}',
+                    excludeSemantics: true,
+                    child: SmoothPageIndicator(
+                      controller: _controller,
+                      count: _pages.length,
+                      effect: ExpandingDotsEffect(
+                        activeDotColor: context.reloopBrandText,
+                        dotColor: context.reloopForeground.withValues(alpha: .2),
+                        dotHeight: 6,
+                        dotWidth: 6,
+                        expansionFactor: 4,
+                      ),
                     ),
                   ),
                   const SizedBox(height: ReLoopSpacing.xl),

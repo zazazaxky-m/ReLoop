@@ -102,7 +102,7 @@ void main() {
   testWidgets('renders scanner chrome', (tester) async {
     await pumpScan(tester);
     expect(find.byType(ScanScreen), findsOneWidget);
-    expect(find.text('Masukkan kode manual'), findsOneWidget);
+    expect(find.text('Tempel tautan QR'), findsOneWidget);
   });
 
   testWidgets('invalid machine code shows error UI', (tester) async {
@@ -136,13 +136,13 @@ void main() {
     );
 
     final state = await pumpScan(tester);
-    await state.debugHandleQrCode('MAC01');
+    await state.debugHandleQrCode('https://reloop.id/scan?machine=MAC01&token=tok');
     await tester.pump();
     expect(find.textContaining('Mesin offline'), findsWidgets);
 
     await tester.tap(find.text('Scan lagi'));
     await tester.pump();
-    expect(find.text('Masukkan kode manual'), findsOneWidget);
+    expect(find.text('Tempel tautan QR'), findsOneWidget);
   });
 
   testWidgets('successful scan shows session and finish', (tester) async {
@@ -216,7 +216,7 @@ void main() {
     expect(find.textContaining('Belum ada item'), findsWidgets);
   });
 
-  testWidgets('plain machine code path works', (tester) async {
+  testWidgets('opens a session for the machine in the link', (tester) async {
     when(() => mockApi.post('/api/scan', data: any(named: 'data'))).thenAnswer(
       (_) async => Response(
         requestOptions: RequestOptions(path: '/api/scan'),
@@ -233,7 +233,7 @@ void main() {
     );
 
     final state = await pumpScan(tester);
-    await state.debugHandleQrCode('MAC01');
+    await state.debugHandleQrCode('https://reloop.id/scan?machine=MAC01&token=tok');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('Mesin A'), findsWidgets);
@@ -272,7 +272,7 @@ void main() {
     );
 
     final state = await pumpScan(tester);
-    await state.debugHandleQrCode('MAC01');
+    await state.debugHandleQrCode('https://reloop.id/scan?machine=MAC01&token=tok');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -306,7 +306,7 @@ void main() {
     );
 
     final state = await pumpScan(tester);
-    await state.debugHandleQrCode('MAC01');
+    await state.debugHandleQrCode('https://reloop.id/scan?machine=MAC01&token=tok');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -342,7 +342,7 @@ void main() {
     );
 
     final state = await pumpScan(tester);
-    await state.debugHandleQrCode('MAC01');
+    await state.debugHandleQrCode('https://reloop.id/scan?machine=MAC01&token=tok');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 3));
@@ -379,7 +379,7 @@ void main() {
     );
 
     final state = await pumpScan(tester);
-    await state.debugHandleQrCode('MAC01');
+    await state.debugHandleQrCode('https://reloop.id/scan?machine=MAC01&token=tok');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 3));
@@ -391,6 +391,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     // After reset, the bottom panel should be back to the default state.
-    expect(find.text('Masukkan kode manual'), findsOneWidget);
+    expect(find.text('Tempel tautan QR'), findsOneWidget);
   });
 }

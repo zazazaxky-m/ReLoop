@@ -6,6 +6,7 @@ import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -161,7 +162,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
     var reason = '';
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => FormDialog(
         title: const Text('Gagalkan Pickup?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

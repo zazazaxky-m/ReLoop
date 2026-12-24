@@ -38,7 +38,8 @@ class ReLoopButton extends StatelessWidget {
         style: variant.style(context, size).copyWith(
               // The theme's 50px minimum is for full-width form buttons.
               minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              // A small button looks small, but a finger needs the room around it.
+              tapTargetSize: MaterialTapTargetSize.padded,
             ),
         child: isLoading
             ? SizedBox(

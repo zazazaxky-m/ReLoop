@@ -7,6 +7,8 @@ import '../../providers/theme_provider.dart';
 import '../../services/biometric_service.dart';
 import '../../shared/password_policy.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/form_dialog.dart';
+import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -218,28 +220,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _logout() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Keluar'),
-        content: Text('Apakah Anda yakin ingin keluar?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text('Batal'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(
-              'Keluar',
-              style: TextStyle(color: ReLoopColors.danger),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true && mounted) {
+    if (await confirmLogout(context) && mounted) {
       await context.read<AuthProvider>().logout();
     }
   }
@@ -260,7 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
+        builder: (ctx, setDialogState) => FormDialog(
           title: Text('Konfirmasi Password', style: TextStyle(color: context.reloopForeground)),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -275,6 +256,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 decoration: InputDecoration(
                   hintText: 'Password Anda',
                   suffixIcon: IconButton(
+                    tooltip: obscure ? 'Tampilkan password' : 'Sembunyikan password',
                     icon: Icon(obscure ? ReLoopIcons.hide : ReLoopIcons.show),
                     onPressed: () => setDialogState(() => obscure = !obscure),
                   ),

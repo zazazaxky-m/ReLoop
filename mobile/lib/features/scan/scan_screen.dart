@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -9,15 +10,17 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/camera_problem.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
+import '../../shared/widgets/scan_frame.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
 import '../../theme/icons.dart';
 
 const _terminalSessionStatuses = {'COMPLETED', 'CANCELLED', 'EXPIRED'};
-const double _reticleSize = 260;
 
 class ScanScreen extends StatefulWidget {
   // coverage:ignore-start
@@ -33,6 +36,10 @@ class ScanScreenState extends State<ScanScreen>
   late final MobileScannerController _controller;
   late final AnimationController _scanLineController;
 
+  /// Moves the running camera to the other layout when the phone turns; a new
+  /// one would start while the old one stops.
+  final _cameraKey = GlobalKey();
+
   bool _isScanning = true;
   bool _isProcessing = false;
   bool _finishing = false;
@@ -46,77 +53,16 @@ class ScanScreenState extends State<ScanScreen>
   @visibleForTesting
   Future<void> debugHandleQrCode(String qrData) => _handleQrCode(qrData);
 
-  // Manual-entry dialog sits above the live camera overlay; covered via
-  // debugHandleQrCode for the post-submit path.
-  // coverage:ignore-start
-  Future<void> _showManualEntryDialog() async {
-    final textController = TextEditingController();
-    try {
-      final value = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) {
-          return AlertDialog(
-            backgroundColor: dialogContext.reloopSurface,
-            shape: const RoundedRectangleBorder(borderRadius: ReLoopRadius.brLg),
-            title: Text(
-              'Masukkan kode manual',
-              style: TextStyle(
-                color: dialogContext.reloopForeground,
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            content: TextField(
-              controller: textController,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
-              style: TextStyle(color: dialogContext.reloopForeground),
-              decoration: InputDecoration(
-                hintText: 'Kode mesin atau URL QR',
-                hintStyle: TextStyle(color: dialogContext.reloopMutedSoft),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: ReLoopRadius.brSm,
-                  borderSide: BorderSide(color: dialogContext.reloopBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: ReLoopRadius.brSm,
-                  borderSide: const BorderSide(color: ReLoopColors.brand500),
-                ),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text(
-                  'Batal',
-                  style: TextStyle(color: dialogContext.reloopMuted),
-                ),
-              ),
-              TextButton(
-                onPressed: () =>
-                    Navigator.of(dialogContext).pop(textController.text),
-                child: const Text(
-                  'Lanjut',
-                  style: TextStyle(color: ReLoopColors.brand600),
-                ),
-              ),
-            ],
-          );
-        },
-      );
-
-      if (!mounted) return;
-      final trimmed = value?.trim() ?? '';
-      if (trimmed.isEmpty) return;
-
-      _lastScannedToken = trimmed;
-      await _handleQrCode(trimmed);
-    } finally {
-      textController.dispose();
-    }
+  Future<void> _pasteLink() async {
+    final value = await showDialog<String>(
+      context: context,
+      builder: (_) => const _LinkDialog(),
+    );
+    final link = value?.trim() ?? '';
+    if (!mounted || link.isEmpty) return;
+    _lastScannedToken = link;
+    await _handleQrCode(link);
   }
-  // coverage:ignore-end
 
   @override
   void initState() {
@@ -216,6 +162,14 @@ class ScanScreenState extends State<ScanScreen>
         _failScan('Kode mesin tidak valid');
         return;
       }
+      // The token in the QR code proves that someone stands at the machine, so
+      // the server never accepts a code without it.
+      if (token.isEmpty) {
+        _failScan(
+          'Kode mesin saja tidak cukup. Pindai QR di layar mesin atau tempel tautan lengkapnya.',
+        );
+        return;
+      }
       if (token.length > 256) {
         _failScan('Token tidak valid');
         return;
@@ -227,6 +181,7 @@ class ScanScreenState extends State<ScanScreen>
         'token': token,
       });
 
+      if (!mounted) return;
       HapticFeedback.heavyImpact();
 
       final data = response.data as Map<String, dynamic>;
@@ -238,6 +193,7 @@ class ScanScreenState extends State<ScanScreen>
       });
       _startPolling(result.session.id);
     } on Exception catch (e) {
+      if (!mounted) return;
       String msg = 'Gagal memproses QR';
       HapticFeedback.vibrate();
       if (e is DioException) {
@@ -345,84 +301,75 @@ class ScanScreenState extends State<ScanScreen>
   }
 
   Widget _buildScannerView() {
-    return Column(
-      children: [
-        Expanded(
-          child: Stack(
-            fit: StackFit.expand,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // A phone held sideways has no height to spare for a panel below.
+        if (constraints.maxHeight < 420 && constraints.maxWidth > constraints.maxHeight) {
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              MobileScanner(
-                controller: _controller,
-                onDetect: _onDetect,
-                errorBuilder: _buildCameraError,
+              Expanded(child: KeyedSubtree(key: _cameraKey, child: _buildCamera())),
+              SizedBox(
+                width: math.min(300, constraints.maxWidth * .4),
+                child: Center(child: SingleChildScrollView(child: _buildPanel())),
               ),
-              ValueListenableBuilder<MobileScannerState>(
-                valueListenable: _controller,
-                builder: (context, state, _) {
-                  if (state.error != null) {
-                    return const SizedBox.shrink();
-                  }
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      IgnorePointer(
-                        child: CustomPaint(
-                          painter: _ScannerOverlayPainter(
-                            reticleSize: _reticleSize,
-                            color: ReLoopColors.brand400,
-                          ),
-                        ),
-                      ),
-                      Center(child: _buildScanLine()),
-                      Positioned(
-                        top: 0,
-                        right: 0,
-                        child: SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(ReLoopSpacing.md),
-                            child: _buildTorchButton(state),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              if (_isProcessing) _buildProcessingOverlay(),
             ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: KeyedSubtree(key: _cameraKey, child: _buildCamera())),
+            _buildPanel(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildCamera() {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        MobileScanner(
+          controller: _controller,
+          onDetect: _onDetect,
+          errorBuilder: (context, error) => CameraProblem(
+            error: error,
+            purpose: 'memindai QR mesin',
+            onRetry: () => unawaited(_restartCamera()),
           ),
         ),
-        _buildBottomPanel(),
+        ValueListenableBuilder<MobileScannerState>(
+          valueListenable: _controller,
+          builder: (context, state, _) {
+            if (state.error != null) return const SizedBox.shrink();
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                IgnorePointer(child: ScanFrame(child: _buildScanLine())),
+                Positioned(
+                  top: ReLoopSpacing.md,
+                  right: ReLoopSpacing.md,
+                  child: _buildTorchButton(state),
+                ),
+              ],
+            );
+          },
+        ),
+        if (_isProcessing) _buildProcessingOverlay(),
       ],
     );
   }
 
   Widget _buildScanLine() {
-    return SizedBox(
-      width: _reticleSize,
-      height: _reticleSize,
-      child: ClipRRect(
-        borderRadius: ReLoopRadius.brLg,
-        child: AnimatedBuilder(
-          animation: _scanLineController,
-          builder: (context, _) {
-            return Align(
-              alignment: Alignment(0, (_scanLineController.value * 2) - 1),
-              child: Container(
-                height: 2,
-                margin: const EdgeInsets.symmetric(horizontal: ReLoopSpacing.xl),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      ReLoopColors.brand400.withValues(alpha: 0),
-                      ReLoopColors.brand400,
-                      ReLoopColors.brand400.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
+    return AnimatedBuilder(
+      animation: _scanLineController,
+      builder: (context, _) => Align(
+        alignment: Alignment(0, (_scanLineController.value * 2) - 1),
+        child: Container(
+          height: 2,
+          margin: const EdgeInsets.symmetric(horizontal: ReLoopSpacing.xl),
+          color: ReLoopColors.brand400,
         ),
       ),
     );
@@ -435,6 +382,7 @@ class ScanScreenState extends State<ScanScreen>
     final unavailable = state.torchState == TorchState.unavailable;
     return _CircleIconButton(
       icon: torchOn ? ReLoopIcons.torchOn : ReLoopIcons.torchOff,
+      label: torchOn ? 'Matikan senter' : 'Nyalakan senter',
       active: torchOn,
       onPressed: unavailable ? null : () => unawaited(_controller.toggleTorch()),
     );
@@ -458,58 +406,9 @@ class ScanScreenState extends State<ScanScreen>
       ),
     );
   }
-
-  Widget _buildCameraError(BuildContext context, MobileScannerException error) {
-    final denied = error.errorCode == MobileScannerErrorCode.permissionDenied;
-    final message = denied
-        ? 'Kami butuh akses kamera untuk memindai QR mesin. Izinkan aksesnya, lalu coba lagi.'
-        : 'Kamera tidak tersedia sekarang. Coba lagi sebentar lagi.';
-
-    return ColoredBox(
-      color: context.reloopBackground,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(ReLoopSpacing.xxl),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                denied ? ReLoopIcons.cameraOff : ReLoopIcons.cameraOff,
-                size: 56,
-                color: context.reloopMuted,
-              ),
-              const SizedBox(height: ReLoopSpacing.lg),
-              Text(
-                denied ? 'Akses kamera dibutuhkan' : 'Kamera bermasalah',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: context.reloopForeground,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: ReLoopSpacing.sm),
-              Text(
-                message,
-                style: TextStyle(color: context.reloopMuted, fontSize: 13),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: ReLoopSpacing.xl),
-              ReLoopButton(
-                label: 'Coba lagi',
-                icon: ReLoopIcons.refresh,
-                expanded: false,
-                onPressed: () => unawaited(_restartCamera()),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
   // coverage:ignore-end
 
-  Widget _buildBottomPanel() {
+  Widget _buildPanel() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(ReLoopSpacing.xxl),
@@ -552,11 +451,11 @@ class ScanScreenState extends State<ScanScreen>
               ),
               const SizedBox(height: ReLoopSpacing.md),
               ReLoopButton(
-                label: 'Masukkan kode manual',
+                label: 'Tempel tautan QR',
                 icon: ReLoopIcons.keyboard,
                 variant: ReLoopButtonVariant.ghost,
                 size: ReLoopButtonSize.sm,
-                onPressed: _showManualEntryDialog,
+                onPressed: _pasteLink,
               ),
             ],
           ],
@@ -840,14 +739,62 @@ class ScanScreenState extends State<ScanScreen>
   }
 }
 
+/// Asks for the link inside a QR code, for when the camera cannot read it.
+class _LinkDialog extends StatefulWidget {
+  const _LinkDialog();
+
+  @override
+  State<_LinkDialog> createState() => _LinkDialogState();
+}
+
+class _LinkDialogState extends State<_LinkDialog> {
+  final _link = TextEditingController();
+
+  @override
+  void dispose() {
+    _link.dispose();
+    super.dispose();
+  }
+
+  void _submit() => Navigator.of(context).pop(_link.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return FormDialog(
+      title: const Text('Tempel tautan QR'),
+      content: TextField(
+        controller: _link,
+        autofocus: true,
+        autocorrect: false,
+        keyboardType: TextInputType.url,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+        decoration: const InputDecoration(
+          labelText: 'Tautan dari QR di layar mesin',
+          hintText: 'https://…/scan?machine=…',
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(onPressed: _submit, child: const Text('Lanjut')),
+      ],
+    );
+  }
+}
+
 class _CircleIconButton extends StatelessWidget {
   const _CircleIconButton({
     required this.icon,
+    required this.label,
     required this.onPressed,
     this.active = false,
   });
 
   final IconData icon;
+  final String label;
   final VoidCallback? onPressed;
   final bool active;
 
@@ -862,80 +809,12 @@ class _CircleIconButton extends StatelessWidget {
             : Colors.black.withValues(alpha: 0.45),
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: Icon(icon, color: Colors.white, size: 22),
+        child: IconButton(
+          tooltip: label,
+          onPressed: onPressed,
+          icon: Icon(icon, color: Colors.white, size: 22),
         ),
       ),
     );
   }
-}
-
-class _ScannerOverlayPainter extends CustomPainter {
-  _ScannerOverlayPainter({required this.reticleSize, required this.color});
-
-  final double reticleSize;
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final cutout = Rect.fromCenter(
-      center: center,
-      width: reticleSize,
-      height: reticleSize,
-    );
-    const double r = ReLoopRadius.lg;
-    final rrect = RRect.fromRectAndRadius(cutout, const Radius.circular(r));
-
-    final dimPath = Path()
-      ..addRect(Rect.fromLTWH(0, 0, size.width, size.height))
-      ..addRRect(rrect)
-      ..fillType = PathFillType.evenOdd;
-    canvas.drawPath(dimPath, Paint()..color = Colors.black.withValues(alpha: 0.55));
-
-    const double len = 26;
-    final markerPaint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final topLeft = Path()
-      ..moveTo(cutout.left, cutout.top + r + len)
-      ..lineTo(cutout.left, cutout.top + r)
-      ..quadraticBezierTo(cutout.left, cutout.top, cutout.left + r, cutout.top)
-      ..lineTo(cutout.left + r + len, cutout.top);
-
-    final topRight = Path()
-      ..moveTo(cutout.right - r - len, cutout.top)
-      ..lineTo(cutout.right - r, cutout.top)
-      ..quadraticBezierTo(cutout.right, cutout.top, cutout.right, cutout.top + r)
-      ..lineTo(cutout.right, cutout.top + r + len);
-
-    final bottomRight = Path()
-      ..moveTo(cutout.right, cutout.bottom - r - len)
-      ..lineTo(cutout.right, cutout.bottom - r)
-      ..quadraticBezierTo(
-          cutout.right, cutout.bottom, cutout.right - r, cutout.bottom)
-      ..lineTo(cutout.right - r - len, cutout.bottom);
-
-    final bottomLeft = Path()
-      ..moveTo(cutout.left + r + len, cutout.bottom)
-      ..lineTo(cutout.left + r, cutout.bottom)
-      ..quadraticBezierTo(
-          cutout.left, cutout.bottom, cutout.left, cutout.bottom - r)
-      ..lineTo(cutout.left, cutout.bottom - r - len);
-
-    canvas
-      ..drawPath(topLeft, markerPaint)
-      ..drawPath(topRight, markerPaint)
-      ..drawPath(bottomRight, markerPaint)
-      ..drawPath(bottomLeft, markerPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ScannerOverlayPainter oldDelegate) =>
-      oldDelegate.reticleSize != reticleSize || oldDelegate.color != color;
 }

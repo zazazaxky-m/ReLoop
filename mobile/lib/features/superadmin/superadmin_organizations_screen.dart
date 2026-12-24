@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/metric_card.dart';
@@ -101,6 +102,20 @@ class _SuperadminOrganizationsScreenState
     }
   }
 
+  Future<void> _changeStatus(Map<String, dynamic> org, String status) async {
+    if (status == 'SUSPENDED') {
+      final ok = await confirmAction(
+        context,
+        title: 'Tangguhkan organisasi?',
+        message:
+            'Mesin milik ${org['name'] ?? 'organisasi ini'} tidak menerima setoran sampai diaktifkan lagi.',
+        action: 'Tangguhkan',
+      );
+      if (!ok || !mounted) return;
+    }
+    await _save({'status': status}, org['id']);
+  }
+
   void _showCreate() {
     showModalBottomSheet(
       context: context,
@@ -139,7 +154,7 @@ class _SuperadminOrganizationsScreenState
 
     return AdminShell(
       title: 'Organisasi',
-      actions: [IconButton(icon: const Icon(ReLoopIcons.add), onPressed: _showCreate)],
+      actions: [IconButton(tooltip: 'Tambah organisasi', icon: const Icon(ReLoopIcons.add), onPressed: _showCreate)],
       child: RefreshIndicator(
         onRefresh: _load,
         child: _body(filtered, active, suspended),
@@ -224,10 +239,7 @@ class _SuperadminOrganizationsScreenState
                     child: _OrganizationCard(
                       row: raw,
                       onEdit: () => _showEdit(raw),
-                      onStatusChange: (newStatus) => _save(
-                        {'status': newStatus},
-                        raw['id'],
-                      ),
+                      onStatusChange: (newStatus) => _changeStatus(raw, newStatus),
                     ),
                   );
                 },
@@ -453,18 +465,6 @@ class _OrganizationFormState extends State<_OrganizationForm> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                alignment: Alignment.center,
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
               Text(
                 isEdit ? 'Edit organisasi' : 'Tambah organisasi',
                 style: const TextStyle(
@@ -481,6 +481,7 @@ class _OrganizationFormState extends State<_OrganizationForm> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _type,
                 decoration: const InputDecoration(labelText: 'Tipe'),
                 items: const [
@@ -507,6 +508,7 @@ class _OrganizationFormState extends State<_OrganizationForm> {
               const SizedBox(height: 12),
               if (widget.regions.isNotEmpty)
                 DropdownButtonFormField<String?>(
+                  isExpanded: true,
                   initialValue: _regionId,
                   decoration: const InputDecoration(labelText: 'Wilayah'),
                   items: [
@@ -543,6 +545,7 @@ class _OrganizationFormState extends State<_OrganizationForm> {
               if (isEdit) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _status,
                   decoration: const InputDecoration(labelText: 'Status'),
                   items: const [

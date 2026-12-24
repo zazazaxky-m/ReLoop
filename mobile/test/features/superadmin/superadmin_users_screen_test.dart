@@ -184,6 +184,8 @@ void main() {
     await tester.tap(find.text('Ditangguhkan').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.widgetWithText(FilledButton, 'Tangguhkan'));
+    await tester.pumpAndSettle();
 
     verify(() => mockApi.patch('/api/users/u2', data: {'status': 'SUSPENDED'}))
         .called(1);
@@ -381,6 +383,8 @@ void main() {
     await tester.tap(statusDropdowns.at(1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ditangguhkan').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Tangguhkan'));
     await tester.pumpAndSettle();
     expect(find.text('Terjadi kesalahan pada server.'), findsOneWidget);
   });

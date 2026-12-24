@@ -9,6 +9,7 @@ import '../../shared/format.dart';
 import '../../shared/share_origin.dart';
 import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/bag_qr_scanner.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/more_actions.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
@@ -111,113 +112,111 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
           final selected = tripCampaigns.cast<Map<String, dynamic>>().where((c) => c['id'] == campaignId).firstOrNull;
           final agentRequired = (selected?['campaignType'] as String?) == 'TOURISM_PROGRAM';
           final moneyReward = (selected?['rewardMode'] as String?) == 'MONEY_REWARD';
-          return AlertDialog(
+          return FormDialog(
             title: Text('Buat Trip Baru'),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: campaignId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Campaign',
-                      helperText: 'Hanya campaign ACTIVE Trash Bag / Wisata',
-                    ),
-                    items: [
-                      _ddNull('Pilih campaign...'),
-                      ...tripCampaigns.map(
-                        (c) {
-                          final item = c as Map<String, dynamic>;
-                          final type = item['campaignType'] as String? ?? '';
-                          return DropdownMenuItem(
-                            value: item['id'] as String? ?? '',
-                            child: Text(
-                              '${item['name'] ?? '-'}${type == 'TOURISM_PROGRAM' ? ' · Wisata' : ' · Trash Bag'}',
-                            ),
-                          );
-                        },
-                      ),
-                    ],
-                    onChanged: (v) => setSt(() {
-                      campaignId = v;
-                      travelAgentId = null;
-                    }),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: campaignId,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Campaign',
+                    helperText: 'Hanya campaign ACTIVE Trash Bag / Wisata',
                   ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    initialValue: travelAgentId,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: 'Travel Agent',
-                      helperText: agentRequired
-                          ? 'Wajib untuk Program Wisata'
-                          : 'Opsional untuk Trash Bag',
-                    ),
-                    items: [
-                      _ddNull(agentRequired ? 'Pilih travel agent...' : 'Tanpa travel agent'),
-                      ...invitedTravelAgents.map((agent) {
-                        final a = agent as Map<String, dynamic>;
+                  items: [
+                    _ddNull('Pilih campaign...'),
+                    ...tripCampaigns.map(
+                      (c) {
+                        final item = c as Map<String, dynamic>;
+                        final type = item['campaignType'] as String? ?? '';
                         return DropdownMenuItem(
-                          value: a['id'] as String? ?? '',
-                          child: Text('${a['name'] ?? '-'} (Terhubung)'),
-                        );
-                      }),
-                    ],
-                    onChanged: (v) => setSt(() => travelAgentId = v),
-                  ),
-                  if (agentRequired && invitedTravelAgents.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Belum ada travel agent berstatus invited.',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: context.reloopMutedSoft,
+                          value: item['id'] as String? ?? '',
+                          child: Text(
+                            '${item['name'] ?? '-'}${type == 'TOURISM_PROGRAM' ? ' · Wisata' : ' · Trash Bag'}',
                           ),
+                        );
+                      },
+                    ),
+                  ],
+                  onChanged: (v) => setSt(() {
+                    campaignId = v;
+                    travelAgentId = null;
+                  }),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String>(
+                  initialValue: travelAgentId,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: 'Travel Agent',
+                    helperText: agentRequired
+                        ? 'Wajib untuk Program Wisata'
+                        : 'Opsional untuk Trash Bag',
+                  ),
+                  items: [
+                    _ddNull(agentRequired ? 'Pilih travel agent...' : 'Tanpa travel agent'),
+                    ...invitedTravelAgents.map((agent) {
+                      final a = agent as Map<String, dynamic>;
+                      return DropdownMenuItem(
+                        value: a['id'] as String? ?? '',
+                        child: Text('${a['name'] ?? '-'} (Terhubung)'),
+                      );
+                    }),
+                  ],
+                  onChanged: (v) => setSt(() => travelAgentId = v),
+                ),
+                if (agentRequired && invitedTravelAgents.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Belum ada travel agent berstatus invited.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.reloopMutedSoft,
                         ),
                       ),
                     ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: groupCtrl,
-                    decoration: const InputDecoration(labelText: 'Nama Grup'),
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: leaderCtrl,
-                    decoration: const InputDecoration(labelText: 'Nama Ketua'),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: groupCtrl,
+                  decoration: const InputDecoration(labelText: 'Nama Grup'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: leaderCtrl,
+                  decoration: const InputDecoration(labelText: 'Nama Ketua'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: contactCtrl,
+                  decoration: const InputDecoration(labelText: 'Kontak Ketua'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: emailCtrl,
+                  decoration: InputDecoration(
+                    labelText: moneyReward
+                        ? 'Email User Penerima Reward'
+                        : 'Email User (opsional)',
+                    helperText: moneyReward
+                        ? 'Wajib untuk campaign reward uang'
+                        : 'Opsional (campaign compliance-only)',
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: contactCtrl,
-                    decoration: const InputDecoration(labelText: 'Kontak Ketua'),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: countCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Jumlah Peserta',
                   ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: emailCtrl,
-                    decoration: InputDecoration(
-                      labelText: moneyReward
-                          ? 'Email User Penerima Reward'
-                          : 'Email User (opsional)',
-                      helperText: moneyReward
-                          ? 'Wajib untuk campaign reward uang'
-                          : 'Opsional (campaign compliance-only)',
-                    ),
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: countCtrl,
-                    decoration: const InputDecoration(
-                      labelText: 'Jumlah Peserta',
-                    ),
-                    keyboardType: TextInputType.number,
-                  ),
-                ],
-              ),
+                  keyboardType: TextInputType.number,
+                ),
+              ],
             ),
             actions: [
               TextButton(
@@ -273,40 +272,38 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
+        builder: (ctx, setSt) => FormDialog(
           title: Text('Bagikan Kantong'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: countCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Jumlah kantong',
-                    helperText: 'Maksimal 200',
-                  ),
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: countCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Jumlah kantong',
+                  helperText: 'Maksimal 200',
                 ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: wasteTypeId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(labelText: 'Jenis Sampah'),
-                  items: [
-                    _ddNull('Semua jenis / belum ditentukan'),
-                    ..._wasteTypes.map((wt) {
-                      final item = wt as Map<String, dynamic>;
-                      return DropdownMenuItem(
-                        value: item['id'] as String? ?? '',
-                        child: Text(item['name'] as String? ?? ''),
-                      );
-                    }),
-                  ],
-                  onChanged: (v) => setSt(() => wasteTypeId = v),
-                ),
-              ],
-            ),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                initialValue: wasteTypeId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Jenis Sampah'),
+                items: [
+                  _ddNull('Semua jenis / belum ditentukan'),
+                  ..._wasteTypes.map((wt) {
+                    final item = wt as Map<String, dynamic>;
+                    return DropdownMenuItem(
+                      value: item['id'] as String? ?? '',
+                      child: Text(item['name'] as String? ?? ''),
+                    );
+                  }),
+                ],
+                onChanged: (v) => setSt(() => wasteTypeId = v),
+              ),
+            ],
           ),
           actions: [
             TextButton(
@@ -665,115 +662,113 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSt) => AlertDialog(
+        builder: (ctx, setSt) => FormDialog(
           title: Text('Validasi Trip'),
           content: SizedBox(
             width: double.maxFinite,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: stage,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Tahap Validasi'),
-                    items: const [
-                      DropdownMenuItem(value: 'CHECK_IN', child: Text('Check In')),
-                      DropdownMenuItem(value: 'CHECK_OUT', child: Text('Check Out')),
-                    ],
-                    onChanged: (v) => setSt(() => stage = v ?? 'CHECK_OUT'),
-                  ),
-                  const SizedBox(height: 10),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text('Proses aplikasi selesai'),
-                    value: appCompleted,
-                    onChanged: (value) => setSt(() => appCompleted = value),
-                  ),
-                  if (stage == 'CHECK_OUT') ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        bags.isEmpty
-                            ? 'Belum ada kantong. Terbitkan dulu sebelum check-out.'
-                            : 'Kondisi per kantong (${bags.length})',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: context.reloopForeground,
-                        ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: stage,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Tahap Validasi'),
+                  items: const [
+                    DropdownMenuItem(value: 'CHECK_IN', child: Text('Check In')),
+                    DropdownMenuItem(value: 'CHECK_OUT', child: Text('Check Out')),
+                  ],
+                  onChanged: (v) => setSt(() => stage = v ?? 'CHECK_OUT'),
+                ),
+                const SizedBox(height: 10),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text('Proses aplikasi selesai'),
+                  value: appCompleted,
+                  onChanged: (value) => setSt(() => appCompleted = value),
+                ),
+                if (stage == 'CHECK_OUT') ...[
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      bags.isEmpty
+                          ? 'Belum ada kantong. Terbitkan dulu sebelum check-out.'
+                          : 'Kondisi per kantong (${bags.length})',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: context.reloopForeground,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    ...bags.map((bag) {
-                      final id = bag['id'] as String;
-                      final code = (bag['bagQrCode'] as String?) ?? '-';
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                code,
-                                style: const TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                  ),
+                  const SizedBox(height: 8),
+                  ...bags.map((bag) {
+                    final id = bag['id'] as String;
+                    final code = (bag['bagQrCode'] as String?) ?? '-';
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              code,
+                              style: const TextStyle(
+                                fontFamily: 'monospace',
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            SizedBox(
-                              width: 140,
-                              child: DropdownButtonFormField<String>(
-                                initialValue: bagStatuses[id] ?? 'NOT_RETURNED',
-                                isExpanded: true,
-                                decoration: const InputDecoration(
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 8,
-                                  ),
-                                ),
-                                items: const [
-                                  DropdownMenuItem(value: 'GOOD', child: Text('Baik')),
-                                  DropdownMenuItem(value: 'PARTIAL', child: Text('Sebagian')),
-                                  DropdownMenuItem(value: 'POOR', child: Text('Rusak')),
-                                  DropdownMenuItem(
-                                    value: 'NOT_RETURNED',
-                                    child: Text('Hilang'),
-                                  ),
-                                ],
-                                onChanged: (v) => setSt(
-                                  () => bagStatuses[id] = v ?? 'NOT_RETURNED',
+                          ),
+                          const SizedBox(width: 8),
+                          SizedBox(
+                            width: 140,
+                            child: DropdownButtonFormField<String>(
+                              initialValue: bagStatuses[id] ?? 'NOT_RETURNED',
+                              isExpanded: true,
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 8,
                                 ),
                               ),
+                              items: const [
+                                DropdownMenuItem(value: 'GOOD', child: Text('Baik')),
+                                DropdownMenuItem(value: 'PARTIAL', child: Text('Sebagian')),
+                                DropdownMenuItem(value: 'POOR', child: Text('Rusak')),
+                                DropdownMenuItem(
+                                  value: 'NOT_RETURNED',
+                                  child: Text('Hilang'),
+                                ),
+                              ],
+                              onChanged: (v) => setSt(
+                                () => bagStatuses[id] = v ?? 'NOT_RETURNED',
+                              ),
                             ),
-                          ],
-                        ),
-                      );
-                    }),
-                  ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ],
+                const SizedBox(height: 10),
+                TextField(
+                  controller: noteCtrl,
+                  decoration: const InputDecoration(labelText: 'Catatan'),
+                  maxLines: 2,
+                ),
+                if (stage == 'CHECK_OUT') ...[
                   const SizedBox(height: 10),
                   TextField(
-                    controller: noteCtrl,
-                    decoration: const InputDecoration(labelText: 'Catatan'),
-                    maxLines: 2,
-                  ),
-                  if (stage == 'CHECK_OUT') ...[
-                    const SizedBox(height: 10),
-                    TextField(
-                      controller: weightCtrl,
-                      decoration: const InputDecoration(
-                        labelText: 'Berat aktual (kg, opsional)',
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
+                    controller: weightCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Berat aktual (kg, opsional)',
                     ),
-                  ],
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
           ),
           actions: [

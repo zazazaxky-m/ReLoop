@@ -127,7 +127,7 @@ void main() {
     await tester.ensureVisible(find.text('Keluar'));
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('yakin ingin keluar'), findsOneWidget);
+    expect(find.text('Keluar dari akun?'), findsOneWidget);
     await tester.tap(find.text('Batal').last);
     await tester.pumpAndSettle();
   });
@@ -215,9 +215,7 @@ void main() {
     await tester.tap(find.text('Keluar'));
     await tester.pumpAndSettle();
 
-    final confirm = find.widgetWithText(TextButton, 'Keluar');
-    expect(confirm, findsWidgets);
-    await tester.tap(confirm.last);
+    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
     await tester.pumpAndSettle();
     verify(() => mockAuth.logout()).called(1);
   });

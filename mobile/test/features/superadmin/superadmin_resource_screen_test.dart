@@ -371,6 +371,8 @@ void main() {
     expect(find.text('Aktifkan'), findsOneWidget);
     await tester.tap(find.text('Tangguhkan'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Tangguhkan'));
+    await tester.pumpAndSettle();
     verify(() => mockApi.patch('/api/partnerships/p2', data: {'action': 'suspend'}))
         .called(1);
   });
@@ -510,6 +512,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Nonaktifkan').first);
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Nonaktifkan'));
+    await tester.pumpAndSettle();
     expect(find.text('Terjadi kesalahan pada server.'), findsOneWidget);
 
     when(() => mockApi.get('/api/organizations')).thenAnswer(
@@ -540,6 +544,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tangguhkan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Tangguhkan'));
     await tester.pumpAndSettle();
     verify(() => mockApi.patch(
           '/api/organizations/o1',

@@ -33,6 +33,7 @@ class ReLoopSearchBar extends StatelessWidget {
           prefixIcon: Icon(ReLoopIcons.search, size: 20, color: context.reloopMutedSoft),
           suffixIcon: controller != null && controller!.text.isNotEmpty
               ? IconButton(
+                  tooltip: 'Hapus pencarian',
                   icon: Icon(ReLoopIcons.close, size: 18, color: context.reloopMutedSoft),
                   onPressed: () {
                     controller!.clear();

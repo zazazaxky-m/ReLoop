@@ -102,6 +102,8 @@ void main() {
 
     await tester.tap(find.text('Catat Pickup'));
     await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Catat'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Pickup wisata berhasil dicatat'), findsOneWidget);
     verify(() => mockApi.post('/api/manual-validations', data: any(named: 'data'))).called(1);
@@ -126,6 +128,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Catat Pickup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Catat'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Tidak dapat terhubung ke server'), findsOneWidget);

@@ -301,6 +301,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     width: 1.5),
                               ),
                               suffixIcon: IconButton(
+                                tooltip: _obscurePassword ? 'Tampilkan password' : 'Sembunyikan password',
                                 icon: Icon(
                                   _obscurePassword
                                       ? ReLoopIcons.hide
@@ -367,8 +368,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 24),
                     Align(
                       alignment: Alignment.center,
-                      child: GestureDetector(
-                        onTap: () => context.pop(),
+                      child: TextButton(
+                        onPressed: () => context.pop(),
                         child: Text.rich(
                           TextSpan(
                             text: 'Sudah punya akun? ',
@@ -395,10 +396,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: 24),
               Align(
                 alignment: Alignment.center,
-                child: GestureDetector(
-                  onTap: () {
-                    context.go('/onboarding');
-                  },
+                child: TextButton(
+                  onPressed: () => context.go('/onboarding'),
                   child: Text(
                     '← Kembali ke pengenalan',
                     style: TextStyle(

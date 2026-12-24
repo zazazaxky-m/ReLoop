@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../shared/widgets/side_navigation.dart';
@@ -35,6 +36,8 @@ class AdminShell extends StatelessWidget {
         final extended = constraints.maxWidth >= 1160;
 
         return Scaffold(
+          // The keyboard of a sheet is not for the page behind it.
+          resizeToAvoidBottomInset: ModalRoute.isCurrentOf(context) ?? true,
           appBar: AppBar(
             toolbarHeight: desktop ? 64 : 56,
             titleSpacing: 18,
@@ -80,11 +83,12 @@ class AdminShell extends StatelessWidget {
                 onPressed: () => context.push('/notifications'),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 14),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(22),
-                  onTap: () => context.push('/profile'),
-                  child: CircleAvatar(
+                padding: const EdgeInsets.only(right: 8),
+                child: IconButton(
+                  tooltip: 'Profil',
+                  padding: EdgeInsets.zero,
+                  onPressed: () => context.push('/profile'),
+                  icon: CircleAvatar(
                     radius: 18,
                     backgroundColor: context.reloopBrandSoftStrong,
                     child: Text(
@@ -106,7 +110,9 @@ class AdminShell extends StatelessWidget {
               if (desktop) ...[
                 SideNavigation(
                   extended: extended,
-                  onLogout: auth.logout,
+                  onLogout: () async {
+                    if (await confirmLogout(context)) await auth.logout();
+                  },
                   items: [
                     for (final item in desktopItems)
                       SideNavigationItem(
@@ -218,7 +224,10 @@ class _BottomItem extends StatelessWidget {
             item.shortLabel ?? item.label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            // The bar has a fixed height, so its labels grow only a little.
+            textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
             style: TextStyle(
+              height: 1.2,
               fontSize: 9.5,
               fontWeight: active ? FontWeight.w700 : FontWeight.w500,
               color: active ? context.reloopBrandText : context.reloopMuted,

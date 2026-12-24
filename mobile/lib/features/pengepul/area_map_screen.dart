@@ -7,7 +7,9 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/map_credit.dart';
+import '../../shared/widgets/map_pin.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -260,8 +262,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: context.reloopSurface,
+      builder: (ctx) => FormDialog(
         title: Text('Atur Area Layanan', style: TextStyle(color: context.reloopForeground)),
         content: Form(
           key: formKey,
@@ -424,10 +425,17 @@ class AreaMapScreenState extends State<AreaMapScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
+                      // A long status moves below the name instead of
+                      // squeezing it.
+                      SizedBox(
+                        width: double.infinity,
+                        child: Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 12,
+                          runSpacing: 6,
+                          children: [
+                            Text(
                               (org?['name'] as String?) ?? 'Organisasi',
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
@@ -435,9 +443,9 @@ class AreaMapScreenState extends State<AreaMapScreen>
                                 color: context.reloopForeground,
                               ),
                             ),
-                          ),
-                          StatusBadge(statusKey: status),
-                        ],
+                            StatusBadge(statusKey: status),
+                          ],
+                        ),
                       ),
                       if (regions.isNotEmpty) ...[
                         const SizedBox(height: 6),
@@ -551,33 +559,14 @@ class AreaMapScreenState extends State<AreaMapScreen>
                 }
                 return Marker(
                   point: LatLng(m.latitude!, m.longitude!),
-                  width: isSelected ? 44 : 36,
-                  height: isSelected ? 44 : 36,
-                  child: GestureDetector(
-                    onTap: () =>
-                        setState(() => _selectedMachine = m),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: markerColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white,
-                          width: isSelected ? 3 : 2,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        ReLoopIcons.machine,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ),
+                  width: MapPin.size,
+                  height: MapPin.size,
+                  child: MapPin(
+                    label: '${m.name}, ${StatusBadge.labelFor(m.status)}',
+                    icon: ReLoopIcons.machine,
+                    color: markerColor,
+                    selected: isSelected,
+                    onTap: () => setState(() => _selectedMachine = m),
                   ),
                 );
               }).toList(),
@@ -678,10 +667,10 @@ class AreaMapScreenState extends State<AreaMapScreen>
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () => setState(() => _selectedMachine = null),
-                child: Icon(ReLoopIcons.close,
-                    size: 20, color: context.reloopMutedSoft),
+              IconButton(
+                tooltip: 'Tutup',
+                onPressed: () => setState(() => _selectedMachine = null),
+                icon: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
               ),
             ],
           ),

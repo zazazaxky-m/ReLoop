@@ -186,6 +186,8 @@ void main() {
     await tester.tap(find.text('Tangguhkan'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.widgetWithText(FilledButton, 'Tangguhkan'));
+    await tester.pumpAndSettle();
 
     verify(() => mockApi.patch(
           '/api/organizations/o1',

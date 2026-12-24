@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import '../../shared/format.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/confirm_dialog.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/search_bar.dart';
@@ -287,7 +289,7 @@ class _ResourceCard extends StatelessWidget {
       final controller = TextEditingController();
       final reference = await showDialog<String>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) => FormDialog(
           title: const Text('Konfirmasi Pembayaran'),
           content: TextField(
             controller: controller,
@@ -336,7 +338,41 @@ class _ResourceCard extends StatelessWidget {
       await _runAction(context, value, extra: note.isEmpty ? null : {'note': note});
       return;
     }
+    final question = _question(value);
+    if (question != null) {
+      final ok = await confirmAction(
+        context,
+        title: question.title,
+        message: question.message,
+        action: question.action,
+      );
+      if (!ok || !context.mounted) return;
+    }
     await _runAction(context, value);
+  }
+
+  /// Asked before an action that stops someone's work.
+  ({String title, String message, String action})? _question(String value) {
+    return switch ((action, value)) {
+      (SuperadminResourceAction.partnership, 'suspend') => (
+          title: 'Tangguhkan mitra?',
+          message:
+              '${(row['collectorUser'] as Map?)?['name'] ?? 'Mitra ini'} tidak bisa mengerjakan tugas pickup sampai diaktifkan lagi.',
+          action: 'Tangguhkan',
+        ),
+      (SuperadminResourceAction.organization, 'SUSPENDED') => (
+          title: 'Tangguhkan organisasi?',
+          message:
+              'Mesin milik ${row['name'] ?? 'organisasi ini'} tidak menerima setoran sampai diaktifkan lagi.',
+          action: 'Tangguhkan',
+        ),
+      (SuperadminResourceAction.user, 'INACTIVE') => (
+          title: 'Nonaktifkan pengguna?',
+          message: '${row['name'] ?? 'Pengguna ini'} tidak bisa masuk sampai diaktifkan lagi.',
+          action: 'Nonaktifkan',
+        ),
+      _ => null,
+    };
   }
 
   /// Asks for an optional reason before failing a redemption (the user's
@@ -347,7 +383,7 @@ class _ResourceCard extends StatelessWidget {
     final controller = TextEditingController();
     final note = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => FormDialog(
         title: Text(beforeTransfer ? 'Tolak pencairan?' : 'Tandai pencairan gagal?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,

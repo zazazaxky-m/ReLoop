@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -11,6 +12,7 @@ import '../../shared/widgets/search_bar.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
+import '../../theme/dimens.dart';
 import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
@@ -109,6 +111,19 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
     await _update(user['id'], {'role': role});
   }
 
+  Future<void> _changeStatus(Map<String, dynamic> user, String status) async {
+    if (status != 'ACTIVE') {
+      final ok = await confirmAction(
+        context,
+        title: status == 'SUSPENDED' ? 'Tangguhkan pengguna?' : 'Nonaktifkan pengguna?',
+        message: '${user['name'] ?? 'Pengguna ini'} tidak bisa masuk sampai diaktifkan lagi.',
+        action: status == 'SUSPENDED' ? 'Tangguhkan' : 'Nonaktifkan',
+      );
+      if (!ok || !mounted) return;
+    }
+    await _update(user['id'], {'status': status});
+  }
+
   void _showForm() {
     showModalBottomSheet(
       context: context,
@@ -130,7 +145,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
 
     return AdminShell(
       title: 'Pengguna & Peran',
-      actions: [IconButton(icon: const Icon(ReLoopIcons.add), onPressed: _showForm)],
+      actions: [IconButton(tooltip: 'Tambah pengguna', icon: const Icon(ReLoopIcons.add), onPressed: _showForm)],
       child: RefreshIndicator(
         onRefresh: _load,
         child: _body(rows),
@@ -201,7 +216,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: _UserCard(
                       row: raw,
-                      onUpdate: (data) => _update(raw['id'], data),
+                      onStatusSelected: (status) => _changeStatus(raw, status),
                       onRoleSelected: (role) => _changeRole(raw, role),
                     ),
                   );
@@ -287,11 +302,11 @@ class _ErrorState extends StatelessWidget {
 class _UserCard extends StatelessWidget {
   const _UserCard({
     required this.row,
-    required this.onUpdate,
+    required this.onStatusSelected,
     required this.onRoleSelected,
   });
   final Map<String, dynamic> row;
-  final ValueChanged<Map<String, dynamic>> onUpdate;
+  final ValueChanged<String> onStatusSelected;
   final ValueChanged<String> onRoleSelected;
 
   @override
@@ -334,7 +349,7 @@ class _UserCard extends StatelessWidget {
                 value: row['status'] ?? 'ACTIVE',
                 options: _statuses,
                 itemBuilder: (status) => StatusBadge(statusKey: status),
-                onChanged: (status) => onUpdate({'status': status}),
+                onChanged: onStatusSelected,
               ),
             ],
           ),
@@ -372,8 +387,8 @@ class _Picker extends StatelessWidget {
         for (final option in options)
           PopupMenuItem(value: option, child: itemBuilder(option)),
       ],
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: ReLoopA11y.minTouchTarget),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -438,92 +453,92 @@ class _UserFormState extends State<_UserForm> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Tambah Pengguna',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'Nama',
-              border: OutlineInputBorder(),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Tambah Pengguna',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _password,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Password',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _role,
-            items: _roles
-                .map((r) => DropdownMenuItem(value: r, child: Text(_roleLabel(r))))
-                .toList(),
-            onChanged: (v) => setState(() => _role = v!),
-            decoration: const InputDecoration(
-              labelText: 'Peran',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String?>(
-            initialValue: _organizationId,
-            items: [
-              DropdownMenuItem(value: null, child: Text('- Tidak ada -')),
-              ...widget.organizations.map(
-                (o) => DropdownMenuItem(
-                  value: o['id'] as String,
-                  child: Text(o['name']),
-                ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(
+                labelText: 'Nama',
+                border: OutlineInputBorder(),
               ),
-            ],
-            onChanged: (v) => setState(() => _organizationId = v),
-            decoration: const InputDecoration(
-              labelText: 'Organisasi (wajib untuk Admin)',
-              border: OutlineInputBorder(),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            decoration: const InputDecoration(
-              labelText: 'Telepon',
-              border: OutlineInputBorder(),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
-          ),
-          const SizedBox(height: 24),
-        ],
+            const SizedBox(height: 12),
+            TextField(
+              controller: _password,
+              obscureText: true,
+              decoration: const InputDecoration(
+                labelText: 'Password',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _role,
+              items: _roles
+                  .map((r) => DropdownMenuItem(value: r, child: Text(_roleLabel(r))))
+                  .toList(),
+              onChanged: (v) => setState(() => _role = v!),
+              decoration: const InputDecoration(
+                labelText: 'Peran',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              isExpanded: true,
+              initialValue: _organizationId,
+              items: [
+                DropdownMenuItem(value: null, child: Text('- Tidak ada -')),
+                ...widget.organizations.map(
+                  (o) => DropdownMenuItem(
+                    value: o['id'] as String,
+                    child: Text(o['name']),
+                  ),
+                ),
+              ],
+              onChanged: (v) => setState(() => _organizationId = v),
+              decoration: const InputDecoration(
+                labelText: 'Organisasi (wajib untuk Admin)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Telepon',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }

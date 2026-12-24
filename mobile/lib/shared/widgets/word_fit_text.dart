@@ -16,16 +16,29 @@ double longestWordFit(
   final merged = DefaultTextStyle.of(context).style.merge(style).merge(
         MediaQuery.boldTextOf(context) ? const TextStyle(fontWeight: FontWeight.bold) : null,
       );
-  var longest = 0.0;
-  for (final text in texts) {
-    painter
-      ..text = TextSpan(text: text, style: merged)
-      ..layout();
-    if (painter.minIntrinsicWidth > longest) longest = painter.minIntrinsicWidth;
+  final size = merged.fontSize!;
+  final spacing = merged.letterSpacing;
+  var factor = 1.0;
+  // Android makes small letters grow more than large ones, so text shrinks less
+  // than its font size does. A few rounds settle that.
+  for (var round = 0; round < 5; round++) {
+    final shrunk = merged.copyWith(
+      fontSize: size * factor,
+      letterSpacing: spacing == null ? null : spacing * factor,
+    );
+    var longest = 0.0;
+    for (final text in texts) {
+      painter
+        ..text = TextSpan(text: text, style: shrunk)
+        ..layout();
+      if (painter.minIntrinsicWidth > longest) longest = painter.minIntrinsicWidth;
+    }
+    if (longest <= maxWidth) break;
+    // A little extra room for rounding.
+    factor *= maxWidth / longest * .98;
   }
   painter.dispose();
-  // A little extra room for rounding.
-  return longest > maxWidth ? maxWidth / longest * .98 : 1;
+  return factor;
 }
 
 /// Gives every [WordFitText] below it the same [factor], so labels that are

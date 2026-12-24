@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -76,9 +77,9 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => AlertDialog(
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => FormDialog(
         title: Text(isEdit ? 'Edit Jenis Sampah' : 'Jenis Sampah Baru'),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nama', hintText: 'wajib')),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(initialValue: unit, isExpanded: true, decoration: const InputDecoration(labelText: 'Unit'),
@@ -92,7 +93,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
           TextField(controller: rewardCtrl, decoration: const InputDecoration(labelText: 'Default reward (Rp)'), keyboardType: TextInputType.number),
           const SizedBox(height: 10),
           TextField(controller: descCtrl, decoration: const InputDecoration(labelText: 'Deskripsi'), maxLines: 2),
-        ])),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Batal')),
           TextButton(onPressed: () => Navigator.pop(ctx, {
@@ -156,9 +157,9 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
 
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => AlertDialog(
+      builder: (ctx) => StatefulBuilder(builder: (ctx, setSt) => FormDialog(
         title: Text('Tarif Baru'),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
           DropdownButtonFormField<String>(initialValue: wasteTypeId, isExpanded: true, decoration: const InputDecoration(labelText: 'Jenis Sampah'),
             items: _wasteTypes.where((w) => w['active'] == true).map((w) => DropdownMenuItem(value: (w['id'] as String?) ?? '', child: Text((w['name'] as String?) ?? ''))).toList(),
             onChanged: (v) => setSt(() => wasteTypeId = v ?? '')),
@@ -186,7 +187,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
             ],
             onChanged: (v) => setSt(() => campaignId = v),
           ),
-        ])),
+        ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Batal')),
           TextButton(onPressed: () {

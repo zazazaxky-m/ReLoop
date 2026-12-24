@@ -243,7 +243,10 @@ void main() {
 
     await tester.tap(find.text('Keluar').hitTestable());
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.widgetWithText(FilledButton, 'Keluar'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
     verify(() => mockAuth.logout()).called(1);
   });
 

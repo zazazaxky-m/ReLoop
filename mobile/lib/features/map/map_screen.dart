@@ -8,6 +8,7 @@ import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../shared/widgets/map_credit.dart';
+import '../../shared/widgets/map_pin.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
@@ -183,33 +184,17 @@ class MapScreenState extends State<MapScreen> {
                     }
                     return Marker(
                       point: LatLng(m.latitude!, m.longitude!),
-                      width: isSelected ? 44 : 36,
-                      height: isSelected ? 44 : 36,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedMachine = m;
-                            _selectedCampaign = null;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: markerColor,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: isSelected ? 3 : 2,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black26,
-                                blurRadius: 4,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(ReLoopIcons.machine, color: Colors.white, size: 18),
-                        ),
+                      width: MapPin.size,
+                      height: MapPin.size,
+                      child: MapPin(
+                        label: '${m.name}, ${StatusBadge.labelFor(m.status)}',
+                        icon: ReLoopIcons.machine,
+                        color: markerColor,
+                        selected: isSelected,
+                        onTap: () => setState(() {
+                          _selectedMachine = m;
+                          _selectedCampaign = null;
+                        }),
                       ),
                     );
                   }),
@@ -219,30 +204,18 @@ class MapScreenState extends State<MapScreen> {
                     final isSelected = _selectedCampaign?.id == c.id;
                     return Marker(
                       point: location,
-                      width: isSelected ? 44 : 36,
-                      height: isSelected ? 44 : 36,
-                      child: GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedCampaign = c;
-                            _selectedMachine = null;
-                          });
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: ReLoopColors.brand600,
-                            shape: BoxShape.rectangle,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: Colors.white,
-                              width: isSelected ? 3 : 2,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
-                            ],
-                          ),
-                          child: const Icon(ReLoopIcons.campaign, color: Colors.white, size: 18),
-                        ),
+                      width: MapPin.size,
+                      height: MapPin.size,
+                      child: MapPin(
+                        label: 'Program ${c.name}',
+                        icon: ReLoopIcons.campaign,
+                        color: ReLoopColors.brand600,
+                        selected: isSelected,
+                        square: true,
+                        onTap: () => setState(() {
+                          _selectedCampaign = c;
+                          _selectedMachine = null;
+                        }),
                       ),
                     );
                   }).whereType<Marker>(),
@@ -349,9 +322,10 @@ class _MachineInfoCard extends StatelessWidget {
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: onClose,
-                child: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
+              IconButton(
+                tooltip: 'Tutup',
+                onPressed: onClose,
+                icon: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
               ),
             ],
           ),
@@ -464,9 +438,10 @@ class _CampaignInfoCard extends StatelessWidget {
                   ],
                 ),
               ),
-              GestureDetector(
-                onTap: onClose,
-                child: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
+              IconButton(
+                tooltip: 'Tutup',
+                onPressed: onClose,
+                icon: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
               ),
             ],
           ),

@@ -170,7 +170,7 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
 
     return AdminShell(
       title: 'Wilayah',
-      actions: [IconButton(icon: const Icon(ReLoopIcons.add), onPressed: _showCreate)],
+      actions: [IconButton(tooltip: 'Tambah wilayah', icon: const Icon(ReLoopIcons.add), onPressed: _showCreate)],
       child: RefreshIndicator(
         onRefresh: _load,
         child: _body(rows),
@@ -402,65 +402,65 @@ class _RegionFormState extends State<_RegionForm> {
   Widget build(BuildContext context) {
     final isEdit = widget.initial != null;
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 16,
-        right: 16,
-        top: 24,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            isEdit ? 'Edit Wilayah' : 'Tambah Wilayah',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: _type,
-            items: _types
-                .map((t) => DropdownMenuItem(value: t, child: Text(regionTypeLabel(t))))
-                .toList(),
-            onChanged: (v) => setState(() => _type = v!),
-            decoration: const InputDecoration(
-              labelText: 'Tipe',
-              border: OutlineInputBorder(),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              isEdit ? 'Edit Wilayah' : 'Tambah Wilayah',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _name,
-            decoration: const InputDecoration(
-              labelText: 'Nama',
-              border: OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String?>(
-            initialValue: _parentId,
-            items: [
-              const DropdownMenuItem(value: null, child: Text('- Tidak ada -')),
-              ...widget.regions.map(
-                (r) => DropdownMenuItem(
-                  value: r['id'] as String,
-                  child: Text('${r['name']} (${regionTypeLabel('${r['type']}')})'),
-                ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: _type,
+              items: _types
+                  .map((t) => DropdownMenuItem(value: t, child: Text(regionTypeLabel(t))))
+                  .toList(),
+              onChanged: (v) => setState(() => _type = v!),
+              decoration: const InputDecoration(
+                labelText: 'Tipe',
+                border: OutlineInputBorder(),
               ),
-            ],
-            onChanged: (v) => setState(() => _parentId = v),
-            decoration: const InputDecoration(
-              labelText: 'Induk (Kosong untuk provinsi)',
-              border: OutlineInputBorder(),
             ),
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
-          ),
-          const SizedBox(height: 24),
-        ],
+            const SizedBox(height: 12),
+            TextField(
+              controller: _name,
+              decoration: const InputDecoration(
+                labelText: 'Nama',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String?>(
+              isExpanded: true,
+              initialValue: _parentId,
+              items: [
+                const DropdownMenuItem(value: null, child: Text('- Tidak ada -')),
+                ...widget.regions.map(
+                  (r) => DropdownMenuItem(
+                    value: r['id'] as String,
+                    child: Text('${r['name']} (${regionTypeLabel('${r['type']}')})'),
+                  ),
+                ),
+              ],
+              onChanged: (v) => setState(() => _parentId = v),
+              decoration: const InputDecoration(
+                labelText: 'Induk (Kosong untuk provinsi)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _saving ? null : _save,
+              child: Text(_saving ? 'Menyimpan...' : 'Simpan'),
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }

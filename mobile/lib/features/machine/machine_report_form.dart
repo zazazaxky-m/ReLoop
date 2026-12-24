@@ -131,6 +131,7 @@ class _MachineReportFormState extends State<MachineReportForm> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _issueType,
                 decoration: const InputDecoration(
                   hintText: 'Pilih jenis masalah',

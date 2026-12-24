@@ -131,6 +131,7 @@ class _PayoutAccountFormState extends State<PayoutAccountForm> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _selectedProvider,
                 decoration: const InputDecoration(
                   hintText: 'Pilih provider',

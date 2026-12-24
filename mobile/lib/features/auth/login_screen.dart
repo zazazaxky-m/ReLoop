@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/auth_provider.dart';
 import '../../services/biometric_service.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
@@ -238,6 +239,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: context.reloopMutedSoft,
                               ),
                               suffixIcon: IconButton(
+                                tooltip: _obscurePassword ? 'Tampilkan password' : 'Sembunyikan password',
                                 icon: Icon(
                                   _obscurePassword
                                       ? ReLoopIcons.hide
@@ -267,12 +269,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: TextButton(
                               onPressed: () => context.push('/forgot-password'),
                               style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 0,
-                                  vertical: ReLoopSpacing.sm,
-                                ),
+                                padding: EdgeInsets.zero,
                                 minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                               ),
                               child: Text(
                                 'Lupa kata sandi?',
@@ -373,8 +371,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: ReLoopSpacing.xxl),
                     Align(
                       alignment: Alignment.center,
-                      child: GestureDetector(
-                        onTap: () => context.push('/register'),
+                      child: TextButton(
+                        onPressed: () => context.push('/register'),
                         child: Text.rich(
                           TextSpan(
                             text: 'Belum punya akun? ',
@@ -401,10 +399,8 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: ReLoopSpacing.xxl),
               Align(
                 alignment: Alignment.center,
-                child: GestureDetector(
-                  onTap: () {
-                    context.go('/onboarding');
-                  },
+                child: TextButton(
+                  onPressed: () => context.go('/onboarding'),
                   child: Text(
                     '← Kembali ke pengenalan',
                     style: TextStyle(
@@ -475,7 +471,7 @@ class _MfaCodeDialogState extends State<_MfaCodeDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return FormDialog(
       title: const Text('Verifikasi MFA'),
       content: Column(
         mainAxisSize: MainAxisSize.min,

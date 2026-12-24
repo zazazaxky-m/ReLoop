@@ -741,6 +741,7 @@ class _SlideEditor extends StatelessWidget {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               IconButton(
+                tooltip: 'Hapus $title',
                 icon: const Icon(
                   ReLoopIcons.delete,
                   color: ReLoopColors.warning,

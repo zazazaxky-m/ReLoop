@@ -3,7 +3,9 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/filter_chips.dart';
+import '../../shared/widgets/form_dialog.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -52,6 +54,16 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
     }
   }
 
+  Future<void> _suspend(String id, String name) async {
+    final ok = await confirmAction(
+      context,
+      title: 'Tangguhkan mitra?',
+      message: '$name tidak bisa mengerjakan tugas pickup sampai diaktifkan lagi.',
+      action: 'Tangguhkan',
+    );
+    if (ok && mounted) await _act(id, 'suspend');
+  }
+
   Future<void> _remove(String id, String name) async {
     final ok = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
       title: Text('Hapus Kemitraan?'),
@@ -70,7 +82,7 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
     final notesCtrl = TextEditingController();
     final result = await showDialog<Map<String, String>>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => FormDialog(
         title: Text('Undang Pengepul'),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email pengepul', hintText: 'pengepul@reloop.id'), keyboardType: TextInputType.emailAddress),
@@ -194,7 +206,7 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
         break;
       case 'ACTIVE':
         buttons.addAll([
-          ReLoopButton(label: 'Tangguhkan', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'suspend')),
+          ReLoopButton(label: 'Tangguhkan', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _suspend(id, name)),
           const SizedBox(width: 8),
           ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)),
         ]);
