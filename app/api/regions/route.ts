@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     const [total, regions] = await Promise.all([
       prisma.region.count(),
       prisma.region.findMany({
-        orderBy: [{ type: "asc" }, { name: "asc" }],
+        orderBy: [{ type: "asc" }, { name: "asc" }, { id: "asc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

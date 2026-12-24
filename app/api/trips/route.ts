@@ -75,7 +75,7 @@ export async function GET(req: Request) {
       prisma.trip.count({ where }),
       prisma.trip.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

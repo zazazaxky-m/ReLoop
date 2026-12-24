@@ -54,7 +54,7 @@ export async function GET(req: Request) {
       prisma.pickupRequest.count({ where }),
       prisma.pickupRequest.findMany({
         where,
-        orderBy: [{ priority: "desc" }, { createdAt: "desc" }],
+        orderBy: [{ priority: "desc" }, { createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

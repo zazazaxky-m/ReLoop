@@ -63,7 +63,7 @@ export async function GET(req: Request) {
       prisma.campaign.count({ where }),
       prisma.campaign.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

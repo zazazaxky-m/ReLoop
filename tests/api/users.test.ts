@@ -60,7 +60,7 @@ describe('/api/users API', () => {
       expect(data.users).toHaveLength(1);
       expect(data.users[0].name).toBe('John');
       expect(prisma.user.findMany).toHaveBeenCalledWith(expect.objectContaining({
-        orderBy: { createdAt: 'desc' }
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }]
       }));
     });
 

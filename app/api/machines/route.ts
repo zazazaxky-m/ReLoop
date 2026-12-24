@@ -63,7 +63,7 @@ export async function GET(req: NextRequest) {
           region: { select: { id: true, name: true } },
           _count: { select: { wasteTypes: true } },
         },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
       }),

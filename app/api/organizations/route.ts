@@ -33,7 +33,7 @@ export async function GET(req: Request) {
     const [total, organizations] = await Promise.all([
       prisma.organization.count(),
       prisma.organization.findMany({
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

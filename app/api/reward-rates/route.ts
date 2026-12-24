@@ -48,7 +48,7 @@ export async function GET(req: Request) {
       prisma.rewardRate.count({ where }),
       prisma.rewardRate.findMany({
         where,
-        orderBy: [{ active: "desc" }, { effectiveFrom: "desc" }],
+        orderBy: [{ active: "desc" }, { effectiveFrom: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

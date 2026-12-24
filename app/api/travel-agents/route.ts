@@ -43,7 +43,7 @@ export async function GET(req: Request) {
     const [agents, total] = await Promise.all([
       prisma.travelAgent.findMany({
         where: agentWhere,
-        orderBy: { name: "asc" },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

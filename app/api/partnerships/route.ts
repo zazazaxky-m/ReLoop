@@ -44,7 +44,7 @@ export async function GET(req: Request) {
     const [partnerships, total] = await Promise.all([
       prisma.organizationCollectorPartner.findMany({
         where,
-        orderBy: { updatedAt: "desc" },
+        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

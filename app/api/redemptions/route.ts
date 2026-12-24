@@ -28,7 +28,7 @@ export async function GET(req: Request) {
       prisma.redemption.count({ where }),
       prisma.redemption.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {

@@ -35,7 +35,7 @@ export async function GET(req: Request) {
       prisma.user.count({ where }),
       prisma.user.findMany({
         where,
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         skip: pagination.skip,
         take: pagination.take,
         select: {

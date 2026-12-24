@@ -314,7 +314,7 @@ export async function getLedgerHistory(
 ) {
   return prisma.rewardLedger.findMany({
     where: { userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: options?.skip,
     take: options?.take ?? 50,
     include: {

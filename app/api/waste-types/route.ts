@@ -65,7 +65,7 @@ export async function GET(req: Request) {
     const [wasteTypes, total] = await Promise.all([
       prisma.wasteType.findMany({
         where,
-        orderBy: [{ organizationId: "asc" }, { name: "asc" }],
+        orderBy: [{ organizationId: "asc" }, { name: "asc" }, { id: "asc" }],
         skip: pagination.skip,
         take: pagination.take,
         include: {
