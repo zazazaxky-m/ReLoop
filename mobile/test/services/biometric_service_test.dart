@@ -43,6 +43,13 @@ void main() {
       expect(creds.password, equals('password123'));
     });
 
+    test('a password may contain the separator', () async {
+      await biometricService.saveCredentials('test@reloop.id', 'pass|word|123');
+      final creds = await biometricService.getCredentials();
+      expect(creds?.email, 'test@reloop.id');
+      expect(creds?.password, 'pass|word|123');
+    });
+
     test('clearCredentials removes the saved data', () async {
       await biometricService.saveCredentials('test@reloop.id', 'password123');
       await biometricService.clearCredentials();

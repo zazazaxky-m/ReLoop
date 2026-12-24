@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../services/secure_read.dart';
 
 class ThemeProvider extends ChangeNotifier {
   final FlutterSecureStorage _storage = const FlutterSecureStorage();
@@ -15,7 +16,7 @@ class ThemeProvider extends ChangeNotifier {
   }
 
   Future<void> _loadTheme() async {
-    final value = await _storage.read(key: _key);
+    final value = await _storage.readOrDrop(_key);
     if (value != null && mounted) {
       _themeMode = ThemeMode.values.firstWhere(
         (m) => m.name == value,

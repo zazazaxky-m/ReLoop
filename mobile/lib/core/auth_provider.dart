@@ -16,6 +16,11 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _error;
   String? _mfaChallengeToken;
+  bool _sessionUnconfirmed = false;
+
+  /// Lives in the encrypted offline cache, which is emptied on every change of
+  /// account.
+  static const _userCacheKey = 'session_user';
 
   AuthProvider(this._api);
 
@@ -31,6 +36,9 @@ class AuthProvider extends ChangeNotifier {
   bool hasRole(AppRole role) => _user?.role == role;
   bool hasAnyRole(List<AppRole> roles) => _user != null && roles.contains(_user!.role);
 
+  /// Asks the server who is signed in. Without an answer (no internet, server
+  /// down) the last known user stays signed in: the session is most likely
+  /// still valid, and the server checks it on every request anyway.
   Future<CurrentUser?> checkSession() async {
     _isLoading = true;
     notifyListeners();
@@ -38,15 +46,53 @@ class AuthProvider extends ChangeNotifier {
     try {
       final response = await _api.get('/api/auth/me');
       final data = response.data as Map<String, dynamic>;
-      _user = CurrentUser.fromJson(data['user'] as Map<String, dynamic>);
+      final user = data['user'] as Map<String, dynamic>;
+      _user = CurrentUser.fromJson(user);
       _error = null;
+      _sessionUnconfirmed = false;
+      await _rememberUser(user);
       return _user;
     } catch (e) {
-      _user = null;
-      return null;
+      final status = e is DioException ? e.response?.statusCode : null;
+      if (status != null && status < 500) {
+        _user = null;
+        _sessionUnconfirmed = false;
+        await _forgetUser();
+      } else {
+        _user = _rememberedUser();
+        _sessionUnconfirmed = _user != null;
+        if (_user == null) _error = ApiClient.getErrorMessage(e);
+      }
+      return _user;
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Back online: checks a session that [checkSession] had to take on trust.
+  Future<void> confirmSession() async {
+    if (_sessionUnconfirmed && !_isLoading) await checkSession();
+  }
+
+  Future<void> _rememberUser(Map<String, dynamic> user) async {
+    try {
+      await OfflineService().cache(_userCacheKey, user);
+    } catch (_) {}
+  }
+
+  Future<void> _forgetUser() async {
+    try {
+      await OfflineService().remove(_userCacheKey);
+    } catch (_) {}
+  }
+
+  CurrentUser? _rememberedUser() {
+    try {
+      final user = OfflineService().get(_userCacheKey);
+      return user is Map<String, dynamic> ? CurrentUser.fromJson(user) : null;
+    } catch (_) {
+      return null;
     }
   }
 
@@ -119,15 +165,19 @@ class AuthProvider extends ChangeNotifier {
   /// full profile (phone, organization, ...) is loaded from /api/auth/me.
   Future<void> _completeSignIn(Map<String, dynamic> data) async {
     await _clearOfflineCache();
+    _sessionUnconfirmed = false;
     if (data['user'] != null) {
-      _user = CurrentUser.fromJson(data['user'] as Map<String, dynamic>);
+      var user = data['user'] as Map<String, dynamic>;
+      _user = CurrentUser.fromJson(user);
       try {
         final me = await _api.get('/api/auth/me');
-        final meData = me.data as Map<String, dynamic>;
-        _user = CurrentUser.fromJson(meData['user'] as Map<String, dynamic>);
+        final full = (me.data as Map<String, dynamic>)['user'] as Map<String, dynamic>;
+        _user = CurrentUser.fromJson(full);
+        user = full;
       } catch (_) {
         // Keep the login payload; the next session check refreshes it.
       }
+      await _rememberUser(user);
       final analytics = AnalyticsService();
       analytics.setUserId(_user!.id);
       analytics.setUserProperties({
@@ -174,7 +224,10 @@ class AuthProvider extends ChangeNotifier {
       });
       final data = response.data as Map<String, dynamic>;
       await _clearOfflineCache();
-      _user = CurrentUser.fromJson(data['user'] as Map<String, dynamic>);
+      final user = data['user'] as Map<String, dynamic>;
+      _user = CurrentUser.fromJson(user);
+      _sessionUnconfirmed = false;
+      await _rememberUser(user);
       await _storage.write(key: 'user_email', value: email);
       AnalyticsService().logLogin();
       _registerDeviceToken();
@@ -209,6 +262,7 @@ class AuthProvider extends ChangeNotifier {
     _user = null;
     _error = null;
     _mfaChallengeToken = null;
+    _sessionUnconfirmed = false;
     notifyListeners();
   }
 

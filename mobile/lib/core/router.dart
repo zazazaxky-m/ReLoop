@@ -59,6 +59,7 @@ import '../shared/widgets/reloop_logo.dart';
 import '../shared/widgets/side_navigation.dart';
 import '../services/notification_service.dart';
 import '../services/analytics_service.dart';
+import '../services/secure_read.dart';
 import '../theme/colors.dart';
 import '../theme/dimens.dart';
 import '../theme/icons.dart';
@@ -643,7 +644,7 @@ class _SplashScreenState extends State<_SplashScreen> {
     await auth.checkSession();
 
     final storage = const FlutterSecureStorage();
-    final onboardingDone = await storage.read(key: 'onboarding_completed');
+    final onboardingDone = await storage.readOrDrop('onboarding_completed');
 
     if (!mounted) return;
     _slow?.cancel();
@@ -695,6 +696,17 @@ class _AppScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The keyboard of a dialog is not for the page behind it, which would
+    // squeeze itself into the little room that is left.
+    final media = MediaQuery.of(context);
+    final covered = !(ModalRoute.isCurrentOf(context) ?? true);
+    return MediaQuery(
+      data: covered ? media.removeViewInsets(removeBottom: true) : media,
+      child: Builder(builder: _buildShell),
+    );
+  }
+
+  Widget _buildShell(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final location = GoRouterState.of(context).matchedLocation;
     final user = auth.user;

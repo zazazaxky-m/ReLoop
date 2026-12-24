@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
+import 'secure_read.dart';
+
 class OfflineService {
   static final OfflineService _instance = OfflineService._();
   factory OfflineService() => _instance;
@@ -17,10 +19,19 @@ class OfflineService {
   @visibleForTesting
   static dynamic Function(String key)? debugGetOverride;
 
+  /// Never fails because of the key: the app starts without this cache rather
+  /// than not at all, and never writes it unencrypted instead.
   Future<void> init({bool encrypted = true}) async {
-    // coverage:ignore-start
-    final cipher = encrypted ? HiveAesCipher(await _encryptionKey()) : null;
-    // coverage:ignore-end
+    _box = null;
+    HiveAesCipher? cipher;
+    if (encrypted) {
+      try {
+        cipher = HiveAesCipher(await _encryptionKey());
+      } catch (error) {
+        debugPrint('Offline cache disabled: $error');
+        return;
+      }
+    }
     try {
       _box = await Hive.openBox(_boxName, encryptionCipher: cipher);
     } catch (_) {
@@ -32,15 +43,13 @@ class OfflineService {
     }
   }
 
-  // coverage:ignore-start
   Future<List<int>> _encryptionKey() async {
-    final existing = await _storage.read(key: _keyName);
+    final existing = await _storage.readOrDrop(_keyName);
     if (existing != null) return base64Decode(existing);
     final key = Hive.generateSecureKey();
     await _storage.write(key: _keyName, value: base64Encode(key));
     return key;
   }
-  // coverage:ignore-end
 
   Future<void> cache(String key, dynamic data) async {
     final json = jsonEncode(data);

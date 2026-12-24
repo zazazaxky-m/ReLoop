@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
@@ -52,13 +54,18 @@ Future<void> main({ApiClient? injectedApiClient}) async {
 
   final apiClient = injectedApiClient ?? ApiClient(baseUrl: Environment.apiBaseUrl);
   final authProvider = AuthProvider(apiClient);
+  connectivity.addListener(() {
+    if (connectivity.isOnline) authProvider.confirmSession();
+  });
   final themeProvider = ThemeProvider();
   final notifService = NotificationService();
   notifService.setApiClient(apiClient);
   // Safe no-op without Firebase config (see mobile/README.md "Setup
   // Firebase"); only sets up local channels/permissions/token, actual
-  // server registration happens post-login in AuthProvider.
-  await notifService.initialize();
+  // server registration happens post-login in AuthProvider. Not awaited: it
+  // asks for permission and needs internet, and the first screen waits for
+  // neither.
+  unawaited(notifService.initialize());
 
   final syncService = BackgroundSyncService();
   // Ticks every 15 min regardless of auth state; unauthenticated ticks just

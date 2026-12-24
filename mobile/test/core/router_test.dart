@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+// ignore: depend_on_referenced_packages
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
@@ -402,6 +404,34 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(router.state.uri.path, '/login');
+  });
+
+  // Android restores the app's files on a new phone, but not the key that they
+  // were encrypted with.
+  testWidgets('splash goes on when the secure storage cannot be read', (tester) async {
+    const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    FlutterSecureStoragePlatform.instance = MethodChannelFlutterSecureStorage();
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'read') throw PlatformException(code: 'Exception encountered');
+      return null;
+    });
+    addTearDown(() {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
+      FlutterSecureStorage.setMockInitialValues({'onboarding_completed': 'true'});
+    });
+
+    final router = createRouter().router;
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: mockAuth,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+
+    expect(router.state.uri.path, '/onboarding');
   });
 
   testWidgets('splash redirects to dashboard when authenticated', (tester) async {

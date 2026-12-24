@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'secure_read.dart';
+
 class BiometricService {
   static final BiometricService _instance = BiometricService._();
   factory BiometricService() => _instance;
@@ -55,7 +57,7 @@ class BiometricService {
   }
 
   Future<bool> get isEnabled async {
-    final value = await _storage.read(key: _keyEnabled);
+    final value = await _storage.readOrDrop(_keyEnabled);
     return value == 'true';
   }
 
@@ -89,11 +91,12 @@ class BiometricService {
   }
 
   Future<({String email, String password})?> getCredentials() async {
-    final value = await _storage.read(key: _keyCredentials);
+    final value = await _storage.readOrDrop(_keyCredentials);
     if (value == null) return null;
-    final parts = value.split('|');
-    if (parts.length != 2) return null;
-    return (email: parts[0], password: parts[1]);
+    // Only the first separator counts: a password may contain one too.
+    final separator = value.indexOf('|');
+    if (separator < 0) return null;
+    return (email: value.substring(0, separator), password: value.substring(separator + 1));
   }
 
   Future<void> clearCredentials() async {

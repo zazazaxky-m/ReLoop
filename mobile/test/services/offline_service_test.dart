@@ -1,4 +1,8 @@
 import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+// ignore: depend_on_referenced_packages
+import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:reloop_mobile/services/offline_service.dart';
@@ -65,6 +69,66 @@ void main() {
       expect(offlineService.get('nested'), {
         'a': {'b': true},
       });
+    });
+  });
+
+  // Android restores the app's files on a new phone, but not the key that they
+  // were encrypted with: every read of a restored value fails.
+  group('OfflineService after a restore from backup', () {
+    const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    late Directory tempDir;
+
+    setUp(() async {
+      FlutterSecureStoragePlatform.instance = MethodChannelFlutterSecureStorage();
+      tempDir = await Directory.systemTemp.createTemp('hive_restore_test');
+      Hive.init(tempDir.path);
+    });
+
+    tearDown(() async {
+      messenger.setMockMethodCallHandler(channel, null);
+      FlutterSecureStorage.setMockInitialValues({});
+      await Hive.close();
+      if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+    });
+
+    test('starts with a new key when the old one cannot be read', () async {
+      final values = <String, String>{'offline_cache_key': 'unreadable'};
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        final key = (call.arguments as Map)['key'] as String?;
+        switch (call.method) {
+          case 'read':
+            if (values[key] == 'unreadable') {
+              throw PlatformException(code: 'Exception encountered', message: 'read');
+            }
+            return values[key];
+          case 'write':
+            values[key!] = (call.arguments as Map)['value'] as String;
+          case 'delete':
+            values.remove(key);
+        }
+        return null;
+      });
+
+      await OfflineService().init();
+      await OfflineService().cache('wallet', {'available': 18500});
+
+      expect(OfflineService().get('wallet'), {'available': 18500});
+      expect(values['offline_cache_key'], isNot('unreadable'));
+    });
+
+    test('goes on without a cache when the secure storage does not work at all', () async {
+      messenger.setMockMethodCallHandler(
+        channel,
+        (call) async => throw PlatformException(code: 'Exception encountered'),
+      );
+
+      await OfflineService().init();
+      await OfflineService().cache('wallet', {'available': 18500});
+
+      expect(OfflineService().isInitialized, isFalse);
+      expect(OfflineService().get('wallet'), isNull);
     });
   });
 }

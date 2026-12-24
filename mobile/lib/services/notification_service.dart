@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -70,6 +71,9 @@ class NotificationService {
   Future<void> _getToken() async {
     _deviceToken = await _fcm!.getToken();
     if (kDebugMode) debugPrint('FCM Token: $_deviceToken');
+    // The user may have signed in before the token was there. The server
+    // refuses this without a session, which is fine.
+    unawaited(_registerDeviceToken());
     _fcm!.onTokenRefresh.listen((token) {
       _deviceToken = token;
       _registerDeviceToken();
