@@ -42,14 +42,14 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
     try {
       final api = context.read<ApiClient>();
       final results = await Future.wait([
-        api.get('/api/waste-types'),
-        api.get('/api/reward-rates'),
-        api.get('/api/campaigns'),
+        api.getAll('/api/waste-types', 'wasteTypes'),
+        api.getAll('/api/reward-rates', 'rates'),
+        api.getAll('/api/campaigns', 'campaigns'),
       ]);
       setState(() {
-        _wasteTypes = ((results[0].data as Map)['wasteTypes'] as List?)?.cast<dynamic>() ?? [];
-        _rates = ((results[1].data as Map)['rates'] as List?)?.cast<dynamic>() ?? [];
-        _campaigns = ((results[2].data as Map)['campaigns'] as List?)?.cast<dynamic>() ?? [];
+        _wasteTypes = results[0];
+        _rates = results[1];
+        _campaigns = results[2];
         _isLoading = false;
       });
     } catch (e) {

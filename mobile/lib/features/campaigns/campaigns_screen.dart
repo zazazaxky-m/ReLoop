@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/share_origin.dart';
 import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -182,16 +183,17 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: 'Bagikan program',
-              icon: Icon(ReLoopIcons.share, size: 20, color: context.reloopMuted),
-              onPressed: () {
-                Share.share(
+            Builder(
+              builder: (button) => IconButton(
+                tooltip: 'Bagikan program',
+                icon: Icon(ReLoopIcons.share, size: 20, color: context.reloopMuted),
+                onPressed: () => Share.share(
                   'Yuk ikutan program ${c.name} di ReLoop! '
                   '${c.description ?? ''} '
                   'Download ReLoop sekarang.',
-                );
-              },
+                  sharePositionOrigin: shareOrigin(button),
+                ),
+              ),
             ),
           ],
         ),

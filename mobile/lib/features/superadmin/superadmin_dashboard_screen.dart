@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/share_origin.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -152,7 +153,7 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
     );
   }
 
-  Future<void> _downloadCsv(String type) async {
+  Future<void> _downloadCsv(String type, Rect origin) async {
     final api = context.read<ApiClient>();
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -176,6 +177,7 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'text/csv')],
         subject: 'ReLoop $type CSV',
+        sharePositionOrigin: origin,
       );
       // coverage:ignore-end
     } catch (error) {
@@ -278,7 +280,7 @@ class _ErrorState extends StatelessWidget {
 
 class _EksporLaporanCard extends StatelessWidget {
   const _EksporLaporanCard({required this.onDownload});
-  final ValueChanged<String> onDownload;
+  final void Function(String type, Rect origin) onDownload;
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +306,7 @@ class _EksporLaporanCard extends StatelessWidget {
             children: [
               for (int i = 0; i < reports.length; i++) ...[
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: Builder(builder: (button) => OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: context.reloopBrandText,
                       side: BorderSide(
@@ -312,7 +314,7 @@ class _EksporLaporanCard extends StatelessWidget {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                     ),
-                    onPressed: () => onDownload(reports[i].type),
+                    onPressed: () => onDownload(reports[i].type, shareOrigin(button)),
                     icon: Icon(reports[i].icon, size: 16),
                     label: Text(
                       reports[i].label,
@@ -321,7 +323,7 @@ class _EksporLaporanCard extends StatelessWidget {
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
+                  )),
                 ),
                 if (i < reports.length - 1) const SizedBox(width: 8),
               ],

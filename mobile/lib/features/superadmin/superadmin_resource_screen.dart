@@ -61,16 +61,14 @@ class _SuperadminResourceScreenState extends State<SuperadminResourceScreen> {
     setState(() => _error = null);
     try {
       final uri = Uri.parse(widget.endpoint);
-      final response = await context.read<ApiClient>().get(
+      final rows = await context.read<ApiClient>().getAll(
         uri.path,
+        widget.rootKey,
         queryParameters: uri.queryParameters.isEmpty
             ? null
             : uri.queryParameters,
       );
-      final data = response.data as Map<String, dynamic>;
-      if (mounted) {
-        setState(() => _rows = (data[widget.rootKey] as List?) ?? []);
-      }
+      if (mounted) setState(() => _rows = rows);
     } catch (error) {
       if (mounted) setState(() => _error = ApiClient.getErrorMessage(error));
     }

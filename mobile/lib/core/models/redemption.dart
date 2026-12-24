@@ -1,6 +1,9 @@
 import '../../shared/format.dart';
 
 class Redemption {
+  /// The most withdrawals `/api/wallet` sends along; `/api/redemptions` has all.
+  static const int inWallet = 20;
+
   final String id;
   final int amount;
   final String provider;

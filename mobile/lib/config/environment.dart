@@ -33,7 +33,8 @@ class Environment {
         await dotenv.load(fileName: '.env.production');
         break;
       case BuildEnvironment.test:
-        await dotenv.load(fileName: '.env.test');
+        // Not a file: every file listed as an asset also ends up in the release.
+        dotenv.testLoad(fileInput: 'API_BASE_URL=http://127.0.0.1:3000');
         break;
     }
   }

@@ -36,7 +36,6 @@ void main() {
   void stubDashboardApis({
     bool empty = false,
     bool throwError = false,
-    Object? partnershipsData,
     List<Map<String, dynamic>>? pickups,
     List<Map<String, dynamic>>? machines,
   }) {
@@ -113,15 +112,14 @@ void main() {
         .thenAnswer(
       (_) async => Response(
         requestOptions: RequestOptions(path: '/api/partnerships'),
-        data: partnershipsData ??
-            {
-              'partnerships': empty
-                  ? []
-                  : [
-                      {'id': 'ps1', 'status': 'ACTIVE'},
-                      {'id': 'ps2', 'status': 'ACTIVE'},
-                    ],
-            },
+        data: {
+          'partnerships': empty
+              ? []
+              : [
+                  {'id': 'ps1', 'status': 'ACTIVE'},
+                  {'id': 'ps2', 'status': 'ACTIVE'},
+                ],
+        },
       ),
     );
     when(() => mockApi.get('/api/notifications')).thenAnswer(
@@ -253,10 +251,9 @@ void main() {
     expect(emphasizedMetrics(tester), isEmpty);
   });
 
-  testWidgets('handles non-map partnerships and fallback task labels', (tester) async {
+  testWidgets('fallback task labels', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2000));
     stubDashboardApis(
-      partnershipsData: <dynamic>[],
       pickups: [
         {
           'id': 'pk-org',
@@ -283,7 +280,6 @@ void main() {
 
     expect(find.text('Org Fallback'), findsWidgets);
     expect(find.text('Mesin'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
   });
 
   testWidgets('shows error and retry', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -528,6 +529,32 @@ void main() {
     await tester.pump();
     final card = find.ancestor(of: find.text('Detail'), matching: find.byType(Container));
     expect(tester.getSize(card.last).width, lessThanOrEqualTo(480));
+  });
+
+  testWidgets('names the maker of the map, also below an open card', (tester) async {
+    stubMap(campaigns: const []);
+    await tester.binding.setSurfaceSize(const Size(590, 760));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final opened = <String>[];
+    const launcher = MethodChannel('plugins.flutter.io/url_launcher');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(launcher, (call) async {
+      if (call.method == 'launch') opened.add((call.arguments as Map)['url'] as String);
+      return true;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(launcher, null));
+    await tester.pumpWidget(buildScreen());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.byIcon(ReLoopIcons.machine).first);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Detail'), findsOneWidget);
+
+    final credit = find.text('© OpenStreetMap').hitTestable();
+    expect(credit, findsOneWidget);
+    await tester.tap(credit);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(opened, ['https://www.openstreetmap.org/copyright']);
+    expect(find.text('Detail'), findsOneWidget, reason: 'the tap is not one on the map');
   });
 }
 

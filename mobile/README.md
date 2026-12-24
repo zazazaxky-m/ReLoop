@@ -27,7 +27,6 @@ Aplikasi menggunakan paket `flutter_dotenv` untuk memuat URL backend sesuai *env
 - `.env.development`
 - `.env.staging`
 - `.env.production`
-- `.env.test`
 
 Secara *default*, menjalankan `flutter run` tanpa argumen akan membaca `.env.development`.
 Untuk build *production*, **wajib** menyertakan flag `--dart-define=BUILD_ENV=production`

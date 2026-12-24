@@ -11,6 +11,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/state_views.dart';
 import '../../shared/widgets/status_badge.dart';
+import '../../shared/widgets/show_more_button.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
@@ -30,8 +31,11 @@ class _WalletScreenState extends State<WalletScreen> {
 
   WalletBalance? _balance;
   List<RewardLedgerEntry> _history = [];
+  int _historyPage = 1;
+  int _historyPages = 1;
   List<PayoutAccount> _accounts = [];
   List<Redemption> _redemptions = [];
+  bool _moreRedemptions = false;
   bool _isLoading = true;
   bool _isOffline = false;
   String? _error;
@@ -44,19 +48,45 @@ class _WalletScreenState extends State<WalletScreen> {
     _loadWallet();
   }
 
+  static List<RewardLedgerEntry> _historyOf(Map<String, dynamic> data) => (data['history'] as List? ?? [])
+      .map((e) => RewardLedgerEntry.fromJson(e as Map<String, dynamic>))
+      .toList();
+
   void _applyData(Map<String, dynamic> data) {
     _balance = WalletBalance.fromJson(data['balance'] as Map<String, dynamic>);
-    _history = (data['history'] as List? ?? [])
-        .map((e) => RewardLedgerEntry.fromJson(e as Map<String, dynamic>))
-        .toList();
+    _history = _historyOf(data);
+    _historyPage = 1;
+    _historyPages = (data['historyPagination'] as Map?)?['totalPages'] as int? ?? 1;
     _accounts = (data['payoutAccounts'] as List? ?? [])
         .map((e) => PayoutAccount.fromJson(e as Map<String, dynamic>))
         .toList();
     _redemptions = (data['redemptions'] as List? ?? [])
         .map((e) => Redemption.fromJson(e as Map<String, dynamic>))
         .toList();
+    _moreRedemptions = _redemptions.length >= Redemption.inWallet;
     _showPoints = data['isTravelAgent'] as bool? ?? false;
     _pointsToRupiah = (data['pointsToRupiah'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<void> _loadOlderHistory() async {
+    final page = _historyPage + 1;
+    final response = await context.read<ApiClient>().get('/api/wallet', queryParameters: {'page': page});
+    if (!mounted) return;
+    // A new transaction pushes older ones onto the next page.
+    final shown = {for (final entry in _history) entry.id};
+    setState(() {
+      _history = [..._history, ..._historyOf(response.data as Map<String, dynamic>).where((e) => shown.add(e.id))];
+      _historyPage = page;
+    });
+  }
+
+  Future<void> _loadAllRedemptions() async {
+    final rows = await context.read<ApiClient>().getAll('/api/redemptions', 'redemptions');
+    if (!mounted) return;
+    setState(() {
+      _redemptions = [for (final row in rows) Redemption.fromJson(row as Map<String, dynamic>)];
+      _moreRedemptions = false;
+    });
   }
 
   Future<void> _loadWallet() async {
@@ -398,6 +428,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         ],
                       ),
                     )),
+                if (_moreRedemptions && !_isOffline) ShowMoreButton(onMore: _loadAllRedemptions),
                 const SizedBox(height: 8),
               ],
             ),
@@ -492,6 +523,7 @@ class _WalletScreenState extends State<WalletScreen> {
                         },
                       ),
               ),
+              if (_historyPage < _historyPages && !_isOffline) ShowMoreButton(onMore: _loadOlderHistory),
             ],
           ),
         ),

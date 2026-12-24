@@ -61,16 +61,13 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
       }
 
       final results = await Future.wait([
-        api.get('/api/pickups', queryParameters: queryParams),
-        api.get('/api/waste-types'),
+        api.getAll('/api/pickups', 'pickups', queryParameters: queryParams),
+        api.getAll('/api/waste-types', 'wasteTypes'),
       ]);
 
-      final pickupsData = results[0].data as Map<String, dynamic>;
-      final wasteData = results[1].data as Map<String, dynamic>;
-
       setState(() {
-        _pickups = (pickupsData['pickups'] as List? ?? []).cast<dynamic>();
-        _wasteTypes = (wasteData['wasteTypes'] as List? ?? []).cast<dynamic>();
+        _pickups = results[0];
+        _wasteTypes = results[1];
         _isLoading = false;
       });
     } catch (e) {

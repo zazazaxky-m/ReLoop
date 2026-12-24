@@ -50,13 +50,15 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
     setState(() => _error = null);
     try {
       final api = context.read<ApiClient>();
-      final resUser = await api.get('/api/users');
-      final resOrg = await api.get('/api/organizations');
+      final results = await Future.wait([
+        api.getAll('/api/users', 'users'),
+        api.getAll('/api/organizations', 'organizations'),
+      ]);
 
       if (mounted) {
         setState(() {
-          _rows = (resUser.data['users'] as List?) ?? [];
-          _organizations = (resOrg.data['organizations'] as List?) ?? [];
+          _rows = results[0];
+          _organizations = results[1];
         });
       }
     } catch (error) {

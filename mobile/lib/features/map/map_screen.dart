@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
+import '../../shared/widgets/map_credit.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
@@ -247,11 +248,12 @@ class MapScreenState extends State<MapScreen> {
                   }).whereType<Marker>(),
                 ],
               ),
+              const MapCredit(),
             ],
           ),
           if (_selectedMachine != null)
             Positioned(
-              bottom: 16,
+              bottom: MapCredit.height,
               left: 16,
               right: 16,
               child: _SmallCard(child: _MachineInfoCard(
@@ -261,7 +263,7 @@ class MapScreenState extends State<MapScreen> {
             ),
           if (_selectedCampaign != null)
             Positioned(
-              bottom: 16,
+              bottom: MapCredit.height,
               left: 16,
               right: 16,
               child: _SmallCard(child: _CampaignInfoCard(

@@ -101,6 +101,27 @@ void main() {
     expect(find.textContaining('DANA'), findsWidgets);
   });
 
+  testWidgets('withdrawals beyond the 20 of the wallet follow on request', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 6000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    List<Map<String, dynamic>> withdrawals(int count) => [
+          for (var i = 0; i < count; i++)
+            {'id': 'r$i', 'amount': 20000 + i, 'provider': 'DANA', 'status': 'SUCCESS', 'createdAt': '2026-07-10T06:00:00Z'},
+        ];
+    when(() => mockApi.get('/api/wallet')).thenAnswer((_) async => Response(
+        requestOptions: RequestOptions(path: '/api/wallet'), data: walletData()..['redemptions'] = withdrawals(20)));
+    when(() => mockApi.get('/api/redemptions')).thenAnswer((_) async => Response(
+        requestOptions: RequestOptions(path: '/api/redemptions'), data: {'redemptions': withdrawals(23)}));
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    expect(find.text('Rp20.022'), findsNothing);
+
+    await tester.tap(find.text('Tampilkan lebih banyak'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp20.022'), findsOneWidget);
+    expect(find.text('Tampilkan lebih banyak'), findsNothing);
+  });
+
   testWidgets('shows empty redemption history and add-account CTA', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     when(() => mockApi.get('/api/wallet')).thenAnswer(

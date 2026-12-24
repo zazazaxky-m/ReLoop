@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/widgets/adaptive_layout.dart';
+import '../../shared/widgets/map_credit.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -88,23 +89,16 @@ class AreaMapScreenState extends State<AreaMapScreen>
 
     try {
       final api = context.read<ApiClient>();
-      final results = await Future.wait([
-        api.get('/api/partnerships'),
-        api.get('/api/organizations'),
-        api.get('/api/public/machines',
-            queryParameters: {'scope': 'partners'}),
+      final [partnerships, organizations, machines] = await Future.wait([
+        api.getAll('/api/partnerships', 'partnerships'),
+        api.getAll('/api/organizations', 'organizations'),
+        api.getAll('/api/public/machines', 'machines', queryParameters: {'scope': 'partners'}),
       ]);
 
-      final partnershipsData = results[0].data as Map<String, dynamic>;
-      final orgsData = results[1].data as Map<String, dynamic>;
-      final machinesData = results[2].data as Map<String, dynamic>;
-
       setState(() {
-        _partnerships =
-            (partnershipsData['partnerships'] as List? ?? []).cast<dynamic>();
-        _organizations =
-            (orgsData['organizations'] as List? ?? []).cast<dynamic>();
-        _machines = (machinesData['machines'] as List? ?? [])
+        _partnerships = partnerships;
+        _organizations = organizations;
+        _machines = machines
             .map((e) => MachineInfo.fromJson(e as Map<String, dynamic>))
             .where((m) => m.latitude != null && m.longitude != null)
             .toList();
@@ -588,6 +582,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
                 );
               }).toList(),
             ),
+            const MapCredit(),
           ],
         ),
         Positioned(
@@ -598,7 +593,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
         ),
         if (_selectedMachine != null)
           Positioned(
-            bottom: 16,
+            bottom: MapCredit.height,
             left: 16,
             right: 16,
             child: _buildMachineCard(),

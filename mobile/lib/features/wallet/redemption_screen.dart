@@ -7,6 +7,7 @@ import '../../shared/format.dart';
 import '../../core/models/redemption.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
+import '../../shared/widgets/show_more_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
@@ -23,6 +24,7 @@ class RedemptionScreen extends StatefulWidget {
 
 class RedemptionScreenState extends State<RedemptionScreen> {
   List<Redemption> _redemptions = [];
+  bool _moreRedemptions = false;
   List<PayoutAccountModel> _accounts = [];
   int _available = 0;
   int _minRedemption = 0;
@@ -58,6 +60,15 @@ class RedemptionScreenState extends State<RedemptionScreen> {
     super.dispose();
   }
 
+  Future<void> _loadAllRedemptions() async {
+    final rows = await context.read<ApiClient>().getAll('/api/redemptions', 'redemptions');
+    if (!mounted) return;
+    setState(() {
+      _redemptions = [for (final row in rows) Redemption.fromJson(row as Map<String, dynamic>)];
+      _moreRedemptions = false;
+    });
+  }
+
   Future<void> _loadData() async {
     setState(() {
       _isLoading = true;
@@ -82,6 +93,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
         _redemptions = (data['redemptions'] as List? ?? [])
             .map((e) => Redemption.fromJson(e as Map<String, dynamic>))
             .toList();
+        _moreRedemptions = _redemptions.length >= Redemption.inWallet;
         _isLoading = false;
         if (_accounts.isNotEmpty && _selectedAccountId == null) {
           _selectedAccountId = _accounts.first.id;
@@ -394,6 +406,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                               ),
                             ),
                           )),
+                    if (_moreRedemptions) ShowMoreButton(onMore: _loadAllRedemptions),
                     const SizedBox(height: 80),
                   ],
                 ),

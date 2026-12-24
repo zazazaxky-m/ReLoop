@@ -33,9 +33,9 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final res = await context.read<ApiClient>().get('/api/partnerships');
+      final rows = await context.read<ApiClient>().getAll('/api/partnerships', 'partnerships');
       setState(() {
-        _partners = ((res.data as Map)['partnerships'] as List?)?.cast<dynamic>() ?? [];
+        _partners = rows;
         _isLoading = false;
       });
     } catch (e) {

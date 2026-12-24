@@ -38,9 +38,9 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
       _error = null;
     });
     try {
-      final res = await context.read<ApiClient>().get('/api/travel-agents');
+      final rows = await context.read<ApiClient>().getAll('/api/travel-agents', 'agents');
       setState(() {
-        _agents = ((res.data as Map)['agents'] as List?)?.cast<dynamic>() ?? [];
+        _agents = rows;
         _isLoading = false;
       });
     } catch (e) {

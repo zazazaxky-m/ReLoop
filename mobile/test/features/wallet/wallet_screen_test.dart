@@ -146,6 +146,77 @@ void main() {
       expect(find.byIcon(ReLoopIcons.bank), findsNothing);
     });
 
+    Map<String, dynamic> entry(int i) => {
+          'id': 'h$i',
+          'userId': 'u1',
+          'entryType': 'EARN',
+          'amount': 1000 + i,
+          'status': 'AVAILABLE',
+          'createdAt': '2026-07-10T08:00:00Z',
+        };
+
+    Response wallet(Map<String, dynamic> data) =>
+        Response(requestOptions: RequestOptions(path: '/api/wallet'), data: data);
+
+    testWidgets('older transactions follow on request, each one once', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 6000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      Map<String, dynamic> page(int number, List<int> ids) => walletData()
+        ..['history'] = [for (final id in ids) entry(id)]
+        ..['historyPagination'] = {'page': number, 'limit': 3, 'total': 5, 'totalPages': 2};
+      when(() => mockApi.get('/api/wallet')).thenAnswer((_) async => wallet(page(1, [1, 2, 3])));
+      // A transaction came in meanwhile, so number 3 moved to the next page.
+      when(() => mockApi.get('/api/wallet', queryParameters: {'page': 2}))
+          .thenAnswer((_) async => wallet(page(2, [3, 4, 5])));
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      expect(find.text('+Rp1.004'), findsNothing);
+
+      await tester.tap(find.text('Tampilkan lebih banyak'));
+      await tester.pumpAndSettle();
+      for (final id in [1, 2, 3, 4, 5]) {
+        expect(find.text('+Rp1.00$id'), findsOneWidget);
+      }
+      expect(find.text('Tampilkan lebih banyak'), findsNothing);
+    });
+
+    testWidgets('a failed request for more keeps the list and can be repeated', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 3000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      when(() => mockApi.get('/api/wallet')).thenAnswer((_) async => wallet(walletData()
+        ..['historyPagination'] = {'page': 1, 'limit': 50, 'total': 60, 'totalPages': 2}));
+      when(() => mockApi.get('/api/wallet', queryParameters: {'page': 2})).thenThrow(
+        DioException(requestOptions: RequestOptions(path: '/api/wallet'), type: DioExceptionType.connectionError),
+      );
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tampilkan lebih banyak'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Tidak dapat terhubung'), findsOneWidget);
+      expect(find.text('Plastik'), findsOneWidget);
+      expect(find.text('Tampilkan lebih banyak'), findsOneWidget);
+    });
+
+    testWidgets('withdrawals beyond the 20 of the wallet follow on request', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 6000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      List<Map<String, dynamic>> withdrawals(int count) => [
+            for (var i = 0; i < count; i++)
+              {'id': 'r$i', 'amount': 20000 + i, 'provider': 'GOPAY', 'status': 'SUCCESS', 'createdAt': '2026-07-10T06:00:00Z'},
+          ];
+      when(() => mockApi.get('/api/wallet'))
+          .thenAnswer((_) async => wallet(walletData()..['redemptions'] = withdrawals(20)));
+      when(() => mockApi.get('/api/redemptions')).thenAnswer((_) async => wallet({'redemptions': withdrawals(23)}));
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+      expect(find.text('Rp20.022'), findsNothing);
+
+      await tester.tap(find.text('Tampilkan lebih banyak'));
+      await tester.pumpAndSettle();
+      expect(find.text('Rp20.022'), findsOneWidget);
+      expect(find.text('Tampilkan lebih banyak'), findsNothing);
+    });
+
     testWidgets('money in and money out carry their own sign', (tester) async {
       await tester.binding.setSurfaceSize(const Size(400, 1600));
       addTearDown(() => tester.binding.setSurfaceSize(null));

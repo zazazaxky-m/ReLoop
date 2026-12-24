@@ -49,6 +49,7 @@ void main() {
       await Environment.load(BuildEnvironment.test);
       expect(Environment.current, BuildEnvironment.test);
       expect(Environment.isTest, isTrue);
+      expect(Environment.apiBaseUrl, 'http://127.0.0.1:3000');
 
       await Environment.load(BuildEnvironment.development);
       expect(Environment.current, BuildEnvironment.development);

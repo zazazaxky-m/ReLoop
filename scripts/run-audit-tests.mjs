@@ -100,7 +100,6 @@ function createRun(mode, args) {
     children: new Set(),
     processGroups: new WeakSet(),
     composeStarted: false,
-    createdFiles: [],
   };
 }
 
@@ -401,12 +400,6 @@ async function runFlutter(run) {
     throw new DependencyError("Flutter SDK", `\`${flutter}\` not found on PATH; requires ${FLUTTER_VERSION_HINT}. Flutter gate NOT RUN.`);
   }
   const mobile = path.join(ROOT, "mobile");
-  const envFile = path.join(mobile, ".env.test");
-  if (!existsSync(envFile)) {
-    // Declared asset in pubspec.yaml; test-only loopback value, removed after the run.
-    writeFileSync(envFile, "API_BASE_URL=http://127.0.0.1:3000\n");
-    run.createdFiles.push(envFile);
-  }
   const env = { ...pickEnv(PASSTHROUGH_ENV) };
   const pub = await runToCompletion(run, flutter, ["pub", "get"], { env, cwd: mobile, logName: "flutter.log", echo: false });
   if (pub.code !== 0) throw new DependencyError("Flutter packages", `\`flutter pub get\` failed:\n${pub.tail.slice(-10).join("\n")}`);
@@ -445,7 +438,6 @@ async function cleanup(run) {
       log(run, `removed compose project ${run.project} (containers and volumes)`);
     }
   }
-  for (const file of run.createdFiles) rmSync(file, { force: true });
   rmSync(run.tmp, { recursive: true, force: true });
   const findings = sanitizeArtifacts(run.artifactDir, { secrets: Object.values(run.secrets) });
   for (const finding of findings) {

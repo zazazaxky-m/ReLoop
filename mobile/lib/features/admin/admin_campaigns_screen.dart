@@ -34,9 +34,9 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final res = await context.read<ApiClient>().get('/api/campaigns');
+      final rows = await context.read<ApiClient>().getAll('/api/campaigns', 'campaigns');
       setState(() {
-        _campaigns = ((res.data as Map)['campaigns'] as List?)?.cast<dynamic>() ?? [];
+        _campaigns = rows;
         _isLoading = false;
       });
     } catch (e) {

@@ -47,10 +47,10 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
   Future<void> _load() async {
     setState(() => _error = null);
     try {
-      final res = await context.read<ApiClient>().get('/api/regions');
+      final rows = await context.read<ApiClient>().getAll('/api/regions', 'regions');
       if (mounted) {
         setState(() {
-          _rows = (res.data['regions'] as List?) ?? [];
+          _rows = rows;
         });
       }
     } catch (error) {

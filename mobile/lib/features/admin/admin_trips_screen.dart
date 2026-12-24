@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_client.dart';
 import '../../services/analytics_service.dart';
 import '../../shared/format.dart';
+import '../../shared/share_origin.dart';
 import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/bag_qr_scanner.dart';
 import '../../shared/widgets/more_actions.dart';
@@ -45,24 +46,16 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
     try {
       final api = context.read<ApiClient>();
       final results = await Future.wait([
-        api.get('/api/trips'),
-        api.get('/api/campaigns'),
-        api.get('/api/travel-agents'),
-        api.get('/api/waste-types'),
+        api.getAll('/api/trips', 'trips'),
+        api.getAll('/api/campaigns', 'campaigns'),
+        api.getAll('/api/travel-agents', 'agents'),
+        api.getAll('/api/waste-types', 'wasteTypes'),
       ]);
       setState(() {
-        _trips =
-            ((results[0].data as Map)['trips'] as List?)?.cast<dynamic>() ?? [];
-        _campaigns =
-            ((results[1].data as Map)['campaigns'] as List?)?.cast<dynamic>() ??
-            [];
-        _travelAgents =
-            ((results[2].data as Map)['agents'] as List?)?.cast<dynamic>() ??
-            [];
-        _wasteTypes =
-            ((results[3].data as Map)['wasteTypes'] as List?)
-                ?.cast<dynamic>() ??
-            [];
+        _trips = results[0];
+        _campaigns = results[1];
+        _travelAgents = results[2];
+        _wasteTypes = results[3];
         _isLoading = false;
       });
     } catch (e) {
@@ -512,16 +505,15 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
             // coverage:ignore-end
             child: Text('Salin Semua'),
           ),
-          TextButton(
-            // coverage:ignore-start
-            onPressed: () async {
-              await Share.share(
+          Builder(
+            builder: (button) => TextButton(
+              onPressed: () => Share.share(
                 'Kode QR Trash Bag ReLoop:\n${codes.join('\n')}',
                 subject: 'Kode QR Trash Bag',
-              );
-            },
-            // coverage:ignore-end
-            child: Text('Bagikan'),
+                sharePositionOrigin: shareOrigin(button),
+              ),
+              child: Text('Bagikan'),
+            ),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),

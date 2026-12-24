@@ -37,9 +37,9 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
     try {
       final params = <String, String>{};
       if (_statusFilter != null) params['status'] = _statusFilter!;
-      final res = await context.read<ApiClient>().get('/api/machines', queryParameters: params);
+      final rows = await context.read<ApiClient>().getAll('/api/machines', 'machines', queryParameters: params);
       setState(() {
-        _machines = ((res.data as Map)['machines'] as List?)?.cast<dynamic>() ?? [];
+        _machines = rows;
         _isLoading = false;
       });
     } catch (e) {
@@ -271,18 +271,10 @@ class _AddMachineSheetState extends State<_AddMachineSheet> {
   Future<void> _loadLists() async {
     try {
       final api = context.read<ApiClient>();
-      final orgsRes = await api.get('/api/organizations');
-      final orgsList = (orgsRes.data is Map && (orgsRes.data as Map)['organizations'] is List)
-          ? List<Map<String, dynamic>>.from((orgsRes.data as Map)['organizations'] as List)
-          : <Map<String, dynamic>>[];
+      final orgsList = (await api.getAll('/api/organizations', 'organizations')).cast<Map<String, dynamic>>();
       List<Map<String, dynamic>> regionsList = const [];
       try {
-        final regRes = await api.get('/api/regions');
-        if (regRes.data is Map && (regRes.data as Map)['regions'] is List) {
-          regionsList = List<Map<String, dynamic>>.from(
-            (regRes.data as Map)['regions'] as List,
-          );
-        }
+        regionsList = (await api.getAll('/api/regions', 'regions')).cast<Map<String, dynamic>>();
       } catch (_) {
         // Region list is optional; superadmin screens may not need it.
       }

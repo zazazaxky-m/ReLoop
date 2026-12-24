@@ -478,6 +478,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('MAC-MAP'), findsWidgets);
+    expect(find.text('© OpenStreetMap').hitTestable(), findsOneWidget);
 
     await tester.tap(find.text('Detail'));
     await tester.pump();

@@ -47,24 +47,11 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
     try {
       final api = context.read<ApiClient>();
 
-      final results = await Future.wait([
-        api.get('/api/pickups', queryParameters: {'scope': 'collector'}),
-        api.get('/api/public/machines', queryParameters: {'scope': 'partners'}),
-        api.get('/api/partnerships', queryParameters: {'status': 'ACTIVE'}),
+      final [pickups, machines, partnerships] = await Future.wait([
+        api.getAll('/api/pickups', 'pickups', queryParameters: {'scope': 'collector'}),
+        api.getAll('/api/public/machines', 'machines', queryParameters: {'scope': 'partners'}),
+        api.getAll('/api/partnerships', 'partnerships', queryParameters: {'status': 'ACTIVE'}),
       ]);
-
-      final pickupsData = results[0].data as Map<String, dynamic>;
-      final machinesData = results[1].data as Map<String, dynamic>;
-      final partnershipsData = results[2].data;
-
-      final pickups = (pickupsData['pickups'] as List? ?? []).cast<dynamic>();
-      final machines = (machinesData['machines'] as List? ?? [])
-          .cast<dynamic>();
-      final partnerships =
-          (partnershipsData is Map
-                  ? (partnershipsData['partnerships'] as List? ?? [])
-                  : [])
-              .cast<dynamic>();
 
       if (mounted) {
         setState(() {

@@ -37,10 +37,9 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
 
     try {
       final api = context.read<ApiClient>();
-      final response = await api.get('/api/trips');
-      final data = response.data as Map<String, dynamic>;
+      final rows = await api.getAll('/api/trips', 'trips');
       setState(() {
-        _trips = (data['trips'] as List? ?? [])
+        _trips = rows
             .map((e) => Trip.fromJson(e as Map<String, dynamic>))
             .toList();
         _isLoading = false;

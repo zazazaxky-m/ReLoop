@@ -50,15 +50,14 @@ class _SuperadminOrganizationsScreenState
     });
     try {
       final api = context.read<ApiClient>();
-      final res = await api.get('/api/organizations');
+      final rows = await api.getAll('/api/organizations', 'organizations');
       List<dynamic> regions = const [];
       try {
-        final r = await api.get('/api/regions');
-        regions = (r.data['regions'] as List?) ?? [];
+        regions = await api.getAll('/api/regions', 'regions');
       } catch (_) {}
       if (mounted) {
         setState(() {
-          _rows = (res.data['organizations'] as List?) ?? [];
+          _rows = rows;
           _regions = regions;
           _loading = false;
         });

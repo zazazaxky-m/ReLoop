@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/api_client.dart';
+import '../../shared/share_origin.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -77,7 +78,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     }
   }
 
-  Future<void> _download(String type, String filename) async {
+  Future<void> _download(String type, String filename, Rect origin) async {
     try {
       final api = context.read<ApiClient>();
       // coverage:ignore-start
@@ -91,6 +92,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       await Share.shareXFiles(
         [XFile(file.path, mimeType: 'text/csv')],
         subject: filename,
+        sharePositionOrigin: origin,
       );
       // coverage:ignore-end
     } catch (e) {
@@ -149,23 +151,29 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
 
   Widget _reportCard(BuildContext context, String title, String desc, IconData icon, String type, String filename) {
     return ReLoopCard(
-      child: ListTile(
-        leading: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(color: context.reloopBrandSoft, borderRadius: BorderRadius.circular(10)),
-          child: Icon(icon, color: context.reloopBrandText, size: 22),
+      // Without its own Material the ripple stays hidden behind the card.
+      child: Material(
+        type: MaterialType.transparency,
+        child: Builder(
+          builder: (card) => ListTile(
+            leading: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: context.reloopBrandSoft, borderRadius: BorderRadius.circular(10)),
+              child: Icon(icon, color: context.reloopBrandText, size: 22),
+            ),
+            title: Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.reloopForeground),
+            ),
+            subtitle: Text(
+              desc,
+              style: TextStyle(fontSize: 12, color: context.reloopMutedSoft),
+            ),
+            trailing: Icon(ReLoopIcons.download, color: context.reloopBrandText),
+            onTap: () => _download(type, filename, shareOrigin(card)),
+          ),
         ),
-        title: Text(
-          title,
-          style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.reloopForeground),
-        ),
-        subtitle: Text(
-          desc,
-          style: TextStyle(fontSize: 12, color: context.reloopMutedSoft),
-        ),
-        trailing: Icon(ReLoopIcons.download, color: context.reloopBrandText),
-        onTap: () => _download(type, filename),
       ),
     );
   }

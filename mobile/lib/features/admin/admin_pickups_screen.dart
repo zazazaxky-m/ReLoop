@@ -41,14 +41,14 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
     try {
       final api = context.read<ApiClient>();
       final results = await Future.wait([
-        api.get('/api/pickups'),
-        api.get('/api/machines'),
-        api.get('/api/partnerships', queryParameters: {'status': 'ACTIVE'}),
+        api.getAll('/api/pickups', 'pickups'),
+        api.getAll('/api/machines', 'machines'),
+        api.getAll('/api/partnerships', 'partnerships', queryParameters: {'status': 'ACTIVE'}),
       ]);
       setState(() {
-        _pickups = ((results[0].data as Map)['pickups'] as List?)?.cast<dynamic>() ?? [];
-        _machines = ((results[1].data as Map)['machines'] as List?)?.cast<dynamic>() ?? [];
-        _partners = ((results[2].data as Map)['partnerships'] as List?)?.cast<dynamic>() ?? [];
+        _pickups = results[0];
+        _machines = results[1];
+        _partners = results[2];
         _isLoading = false;
       });
     } catch (e) {

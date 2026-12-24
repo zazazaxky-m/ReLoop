@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dio/dio.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
@@ -134,5 +136,44 @@ class ApiClient {
     }
     if (includeDetails) return 'Terjadi kesalahan: $error';
     return 'Terjadi kesalahan yang tidak terduga.';
+  }
+}
+
+/// Reads whole lists. The server answers with one page at a time, and a list
+/// that stops there hides rows without telling anyone.
+extension WholeLists on ApiClient {
+  /// The most rows the server puts on a page.
+  static const _pageSize = 100;
+  static const _pagesAtOnce = 4;
+
+  /// Every row under [key] in the answer of [path]. Fails when a page fails.
+  Future<List<dynamic>> getAll(
+    String path,
+    String key, {
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    List<dynamic> rowsOf(Response response) => (response.data as Map)[key] as List? ?? const [];
+    int pagesOf(Response response) =>
+        ((response.data as Map)['pagination'] as Map?)?['totalPages'] as int? ?? 1;
+    Future<Response> page(int number) =>
+        get(path, queryParameters: {...?queryParameters, 'limit': _pageSize, 'page': number});
+
+    // Most lists fit in the page the server sends by itself.
+    final short = await get(path, queryParameters: queryParameters);
+    if (pagesOf(short) <= 1) return rowsOf(short);
+
+    final first = await page(1);
+    final pages = [first];
+    for (var next = 2; next <= pagesOf(first); next += _pagesAtOnce) {
+      final last = math.min(pagesOf(first), next + _pagesAtOnce - 1);
+      pages.addAll(await Future.wait([for (var number = next; number <= last; number++) page(number)]));
+    }
+    // A row added meanwhile pushes others onto the next page, where they come
+    // back a second time.
+    final seen = <Object?>{};
+    return [
+      for (final row in pages.expand(rowsOf))
+        if (seen.add(row['id'])) row,
+    ];
   }
 }
