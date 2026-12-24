@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +15,7 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/core/router.dart';
 import 'package:reloop_mobile/services/analytics_service.dart';
 import 'package:reloop_mobile/services/notification_service.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_logo.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -312,6 +316,68 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(router.state.uri.path, '/onboarding');
+  });
+
+  testWidgets('a slow session check shows a spinner below the logo after a second',
+      (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'onboarding_completed': 'true'});
+    final session = Completer<CurrentUser?>();
+    when(() => mockAuth.isAuthenticated).thenReturn(false);
+    when(() => mockAuth.checkSession()).thenAnswer((_) => session.future);
+
+    // As on a real start, where the system's splash screen shows until the
+    // first frame.
+    RendererBinding.instance.resetFirstFrameSent();
+    final router = createRouter().router;
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: mockAuth,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 900));
+
+    expect(RendererBinding.instance.sendFramesToEngine, isFalse);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    // The same place and size as the logo on the system's splash screen.
+    final logo = tester.getRect(find.byType(ReLoopLogo));
+    expect(logo.center, tester.getCenter(find.byType(Scaffold)));
+    expect(logo.height, 96);
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(RendererBinding.instance.sendFramesToEngine, isTrue);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(tester.getRect(find.byType(ReLoopLogo)), logo);
+    expect(
+      tester.getRect(find.byType(CircularProgressIndicator)).top,
+      greaterThan(logo.bottom),
+    );
+
+    session.complete(null);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(router.state.uri.path, '/login');
+  });
+
+  testWidgets('a quick session check goes on without a spinner', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'onboarding_completed': 'true'});
+    when(() => mockAuth.isAuthenticated).thenReturn(false);
+    when(() => mockAuth.checkSession()).thenAnswer((_) async => null);
+
+    RendererBinding.instance.resetFirstFrameSent();
+    final router = createRouter().router;
+    await tester.pumpWidget(
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: mockAuth,
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(router.state.uri.path, '/login');
+    expect(RendererBinding.instance.sendFramesToEngine, isTrue);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('splash redirects to login when onboarding done', (tester) async {

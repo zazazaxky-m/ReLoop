@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -55,6 +58,7 @@ import '../shared/widgets/reloop_logo.dart';
 import '../services/notification_service.dart';
 import '../services/analytics_service.dart';
 import '../theme/colors.dart';
+import '../theme/dimens.dart';
 import '../theme/icons.dart';
 
 class AppRouter {
@@ -592,6 +596,10 @@ class AppRouter {
   );
 }
 
+/// Shown while the session is checked. The system's own splash screen looks the
+/// same (`launch_background.xml`, `values-v31/styles.xml` and
+/// `LaunchScreen.storyboard`), so it simply stays until there is something new
+/// to show: the first real screen, or a spinner when the check is slow.
 class _SplashScreen extends StatefulWidget {
   const _SplashScreen();
 
@@ -600,12 +608,32 @@ class _SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<_SplashScreen> {
+  static const _logoHeight = 96.0;
+
+  Timer? _slow;
+  bool _systemSplash = true;
+
   @override
   void initState() {
     super.initState();
+    RendererBinding.instance.deferFirstFrame();
+    _slow = Timer(const Duration(seconds: 1), () => setState(_leaveSystemSplash));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAuth();
     });
+  }
+
+  @override
+  void dispose() {
+    _slow?.cancel();
+    _leaveSystemSplash();
+    super.dispose();
+  }
+
+  void _leaveSystemSplash() {
+    if (!_systemSplash) return;
+    _systemSplash = false;
+    RendererBinding.instance.allowFirstFrame();
   }
 
   Future<void> _checkAuth() async {
@@ -616,6 +644,7 @@ class _SplashScreenState extends State<_SplashScreen> {
     final onboardingDone = await storage.read(key: 'onboarding_completed');
 
     if (!mounted) return;
+    _slow?.cancel();
     if (onboardingDone != 'true') {
       context.go('/onboarding');
     } else if (auth.isAuthenticated) {
@@ -623,6 +652,7 @@ class _SplashScreenState extends State<_SplashScreen> {
     } else {
       context.go('/login');
     }
+    _leaveSystemSplash();
   }
 
   @override
@@ -630,12 +660,26 @@ class _SplashScreenState extends State<_SplashScreen> {
     return Scaffold(
       backgroundColor: context.reloopBackground,
       body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
+          clipBehavior: Clip.none,
           children: [
-            const ReLoopLogo(compact: true, height: 64),
-            const SizedBox(height: 24),
-            const CircularProgressIndicator(color: ReLoopColors.brand500),
+            const ReLoopLogo(compact: true, height: _logoHeight),
+            // Outside the logo's box, so the logo stays in the middle.
+            if (!_systemSplash)
+              const Positioned(
+                left: 0,
+                right: 0,
+                top: _logoHeight + ReLoopSpacing.xxxl,
+                child: Center(
+                  child: SizedBox.square(
+                    dimension: 28,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: ReLoopColors.brand500,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
