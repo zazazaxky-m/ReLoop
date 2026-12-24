@@ -30,6 +30,21 @@ async function seedAuditLog(input: {
 
 async function wipe() {
   // Delete in FK-safe order (children first).
+  // Tables that point at users, organizations, campaigns or invites, cleared
+  // first so the deletes below never hit a foreign key (children before parents).
+  await prisma.rewardBudgetCommit.deleteMany();
+  await prisma.rewardBudgetRelease.deleteMany();
+  await prisma.rewardBudgetReservation.deleteMany();
+  await prisma.fundingEntry.deleteMany();
+  await prisma.rewardFundingAccount.deleteMany();
+  await prisma.rewardReconciliationCase.deleteMany();
+  await prisma.erasureJobStep.deleteMany();
+  await prisma.deletionRequest.deleteMany();
+  await prisma.notification.deleteMany();
+  await prisma.deviceToken.deleteMany();
+  await prisma.passwordResetToken.deleteMany();
+  await prisma.emailVerificationToken.deleteMany();
+  await prisma.emailOutbox.deleteMany();
   await prisma.rewardLedger.deleteMany();
   await prisma.machineEvent.deleteMany();
   await prisma.machineCapture.deleteMany();
