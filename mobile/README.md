@@ -48,7 +48,8 @@ Untuk mengaktifkannya:
    dan tambahkan app Android (`id.reloop.reloop_mobile`) serta iOS
    (`id.reloop.reloopMobile`).
 2. Android: unduh `google-services.json`, letakkan di
-   `mobile/android/app/google-services.json`.
+   `mobile/android/app/google-services.json`. Plugin Gradle-nya sudah
+   terpasang dan aktif sendiri begitu berkas itu ada.
 3. iOS: unduh `GoogleService-Info.plist`, letakkan di
    `mobile/ios/Runner/GoogleService-Info.plist`, lalu tambahkan ke target
    Runner melalui Xcode.
@@ -68,12 +69,17 @@ flutter pub get
 flutter run
 ```
 
-Alamat default Android Emulator adalah `http://10.0.2.2:3000`. Tekan tombol
-server di layar login untuk menggantinya dengan URL deployment HTTPS. Untuk
-iOS Simulator yang menjalankan backend di Mac yang sama, gunakan
-`http://localhost:3000`.
+Alamat server development diambil dari `API_BASE_URL` di
+`.env.development`. Isi dengan alamat yang bisa dijangkau perangkatnya:
+
+- HP atau tablet lewat Wi-Fi yang sama: `http://<IP komputer>:3000`
+- Android Emulator: `http://10.0.2.2:3000`
+- iOS Simulator di Mac yang sama: `http://localhost:3000`
 
 ## Build
+
+Android memakai Gradle 9.1 dan butuh Java 17 sampai 25. Java bawaan Android
+Studio cukup.
 
 Sertakan `--dart-define=BUILD_ENV=production` agar aplikasi memuat `.env.production`
 alih-alih default development:
