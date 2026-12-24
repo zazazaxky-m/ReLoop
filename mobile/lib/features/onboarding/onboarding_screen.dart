@@ -1,11 +1,30 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:go_router/go_router.dart';
+import 'package:smooth_page_indicator/smooth_page_indicator.dart';
+
+import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
-import '../../theme/icons.dart';
+import 'onboarding_art.dart';
+
+const _pages = [
+  (
+    title: 'Botol bekasmu ada nilainya',
+    description: 'Setor botol dan kaleng bekas di mesin ReLoop, saldonya masuk ke dompetmu.',
+  ),
+  (
+    title: 'Scan, lalu masukkan',
+    description: 'Pindai QR di layar mesin terdekat, lalu masukkan sampahmu ke lubangnya.',
+  ),
+  (
+    title: 'Cairkan ke e-wallet',
+    description: 'Kumpulkan saldo dari setiap setoran, lalu kirim ke e-wallet atau rekening bankmu.',
+  ),
+];
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -17,7 +36,18 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final _controller = PageController();
   final _storage = const FlutterSecureStorage();
-  bool _isLastPage = false;
+  int _page = 0;
+
+  bool get _isLastPage => _page == _pages.length - 1;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Load the later pages' images now, so they are there on the first swipe.
+    for (final image in OnboardingArt.images) {
+      precacheImage(AssetImage(image), context);
+    }
+  }
 
   @override
   void dispose() {
@@ -30,112 +60,75 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (mounted) context.go('/login');
   }
 
+  void _goTo(int page) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(page);
+    } else {
+      _controller.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 650),
+        curve: Curves.easeInOutCubic,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: context.isDarkMode ? ReLoopColors.backgroundDark : ReLoopColors.paper,
       body: SafeArea(
         child: Column(
           children: [
-            Expanded(
-              child: PageView(
-                controller: _controller,
-                onPageChanged: (index) {
-                  setState(() => _isLastPage = index == 2);
-                },
-                children: const [
-                  _OnboardingPage(
-                    logo: true,
-                    title: 'Selamat Datang di ReLoop',
-                    description: 'Aplikasi pengelolaan sampah digital.\nSetor sampah, dapatkan reward!',
-                    color: ReLoopColors.brand500,
-                  ),
-                  _OnboardingPage(
-                    icon: ReLoopIcons.scan,
-                    title: 'Scan & Setor',
-                    description: 'Scan QR code di mesin terdekat, masukkan sampah, dan otomatis dapatkan poin reward.',
-                    color: ReLoopColors.statusOnline,
-                  ),
-                  _OnboardingPage(
-                    icon: ReLoopIcons.wallet,
-                    title: 'Kumpulkan & Cairkan',
-                    description: 'Kumpulkan reward dari setiap setoran dan cairkan kapan saja ke rekening atau e-wallet kamu.',
-                    color: ReLoopColors.statusFull,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(ReLoopSpacing.xxl, ReLoopSpacing.sm, ReLoopSpacing.md, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const ReLoopLogo(height: 32),
+                  Visibility(
+                    visible: !_isLastPage,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: TextButton(
+                      onPressed: _isLastPage ? null : () => _goTo(_pages.length - 1),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(72, ReLoopA11y.minTouchTarget),
+                        foregroundColor: context.reloopForeground,
+                      ),
+                      child: const Text('Lewati'),
+                    ),
                   ),
                 ],
               ),
             ),
+            Expanded(child: LayoutBuilder(builder: _buildPages)),
             Padding(
-              padding: const EdgeInsets.all(ReLoopSpacing.xxl),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              padding: const EdgeInsets.fromLTRB(
+                ReLoopSpacing.xxl,
+                ReLoopSpacing.lg,
+                ReLoopSpacing.xxl,
+                ReLoopSpacing.xl,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!_isLastPage)
-                    TextButton(
-                      onPressed: () {
-                        _controller.animateToPage(
-                          2,
-                          duration: const Duration(milliseconds: 400),
-                          curve: Curves.easeInOut,
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(80, ReLoopA11y.minTouchTarget),
-                      ),
-                      child: Text(
-                        'Lewati',
-                        style: TextStyle(color: context.reloopMuted),
-                      ),
-                    )
-                  else
-                    const SizedBox(width: 80),
                   SmoothPageIndicator(
                     controller: _controller,
-                    count: 3,
+                    count: _pages.length,
                     effect: ExpandingDotsEffect(
                       activeDotColor: context.reloopBrandText,
-                      dotColor: context.reloopBorder,
-                      dotHeight: 8,
-                      dotWidth: 8,
-                      expansionFactor: 3,
+                      dotColor: context.reloopForeground.withValues(alpha: .2),
+                      dotHeight: 6,
+                      dotWidth: 6,
+                      expansionFactor: 4,
                     ),
                   ),
-                  SizedBox(
-                    width: 80,
-                    child: _isLastPage
-                        ? TextButton(
-                            onPressed: _complete,
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(
-                                  80, ReLoopA11y.minTouchTarget),
-                            ),
-                            child: Text(
-                              'Mulai',
-                              style: TextStyle(
-                                color: context.reloopBrandText,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 15,
-                              ),
-                            ),
-                          )
-                        : TextButton(
-                            onPressed: () {
-                              _controller.nextPage(
-                                duration: const Duration(milliseconds: 400),
-                                curve: Curves.easeInOut,
-                              );
-                            },
-                            style: TextButton.styleFrom(
-                              minimumSize: const Size(
-                                  80, ReLoopA11y.minTouchTarget),
-                            ),
-                            child: Text(
-                              'Lanjut',
-                              style: TextStyle(
-                                color: context.reloopBrandText,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
+                  const SizedBox(height: ReLoopSpacing.xl),
+                  ReLoopButton(
+                    label: _isLastPage ? 'Mulai' : 'Lanjut',
+                    size: ReLoopButtonSize.lg,
+                    onPressed: _isLastPage ? _complete : () => _goTo(_page + 1),
                   ),
                 ],
               ),
@@ -145,69 +138,99 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ),
     );
   }
-}
 
-class _OnboardingPage extends StatelessWidget {
-  final IconData? icon;
-  final bool logo;
-  final String title;
-  final String description;
-  final Color color;
+  /// The artwork stays in place behind the pages, which only hold the text. It
+  /// gets the height that the longest text leaves.
+  Widget _buildPages(BuildContext context, BoxConstraints constraints) {
+    final titleStyle = Theme.of(context).textTheme.headlineLarge!.copyWith(
+          fontSize: 32,
+          height: 1.08,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -1,
+          color: context.isDarkMode ? ReLoopColors.foregroundDark : ReLoopColors.ink,
+        );
+    final descriptionStyle = Theme.of(context).textTheme.bodyLarge!.copyWith(
+          fontSize: 16,
+          height: 1.45,
+          // The usual muted grey is too light on the cream paper.
+          color: context.isDarkMode
+              ? ReLoopColors.mutedDark
+              : ReLoopColors.foreground.withValues(alpha: .78),
+        );
+    final height = constraints.maxHeight;
+    final textHeight = _longestText(
+      context,
+      constraints.maxWidth - 2 * ReLoopSpacing.xxl,
+      titleStyle,
+      descriptionStyle,
+    );
+    final artHeight = math.max(height - textHeight, height * .35);
 
-  const _OnboardingPage({
-    this.icon,
-    this.logo = false,
-    required this.title,
-    required this.description,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ReLoopSpacing.xxxl,
-          vertical: ReLoopSpacing.lg,
+    return Stack(
+      children: [
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: artHeight,
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final page = _controller.hasClients && _controller.position.haveDimensions
+                  ? _controller.page!
+                  : _page.toDouble();
+              return OnboardingArt(
+                page: MediaQuery.disableAnimationsOf(context) ? page.roundToDouble() : page,
+              );
+            },
+          ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
+        PageView(
+          controller: _controller,
+          onPageChanged: (page) => setState(() => _page = page),
           children: [
-            if (logo)
-              const ReLoopLogo(compact: true, height: 80)
-            else
-              Container(
-                width: 120,
-                height: 120,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
+            for (final page in _pages)
+              Padding(
+                padding: EdgeInsets.only(top: artHeight),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: ReLoopSpacing.xxl),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: ReLoopSpacing.lg),
+                      Semantics(header: true, child: Text(page.title, style: titleStyle)),
+                      const SizedBox(height: ReLoopSpacing.md),
+                      Text(page.description, style: descriptionStyle),
+                    ],
+                  ),
                 ),
-                child: Icon(icon, color: color, size: 56),
               ),
-            const SizedBox(height: ReLoopSpacing.xxxl),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: textTheme.headlineLarge?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: context.reloopForeground,
-              ),
-            ),
-            const SizedBox(height: ReLoopSpacing.lg),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: textTheme.bodyLarge?.copyWith(
-                color: context.reloopMuted,
-                height: 1.5,
-              ),
-            ),
           ],
         ),
-      ),
+      ],
     );
+  }
+
+  double _longestText(BuildContext context, double width, TextStyle title, TextStyle description) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    double heightOf(String text, TextStyle style) {
+      painter
+        ..text = TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style))
+        ..layout(maxWidth: width);
+      return painter.height;
+    }
+
+    var longest = 0.0;
+    for (final page in _pages) {
+      longest = math.max(
+        longest,
+        heightOf(page.title, title) + heightOf(page.description, description),
+      );
+    }
+    painter.dispose();
+    return (longest + ReLoopSpacing.lg + ReLoopSpacing.md).ceilToDouble();
   }
 }

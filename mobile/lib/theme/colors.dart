@@ -32,6 +32,9 @@ class ReLoopColors {
   static const lime = Color(0xFFD2F437);
   static const onInkMuted = Color(0xFFBFC6B8);
 
+  /// Cream paper from the web's landing page, for full-screen artwork.
+  static const paper = Color(0xFFF0EEE5);
+
   // Surfaces (dark)
   static const backgroundDark = Color(0xFF111814);
   static const surfaceDark = Color(0xFF19221C);

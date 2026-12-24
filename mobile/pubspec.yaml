@@ -68,3 +68,4 @@ flutter:
     - .env.test
     - assets/icon/
     - assets/images/
+    - assets/images/onboarding/
