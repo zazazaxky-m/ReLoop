@@ -3,13 +3,11 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../core/api_client.dart';
-import '../../core/auth_provider.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -17,6 +15,8 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../admin/admin_shell.dart';
 import '../../shared/format.dart';
+import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 
 class SuperadminDashboardScreen extends StatefulWidget {
   const SuperadminDashboardScreen({super.key});
@@ -27,11 +27,6 @@ class SuperadminDashboardScreen extends StatefulWidget {
 }
 
 class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
-  final _money = NumberFormat.currency(
-    symbol: 'Rp',
-    decimalDigits: 0,
-    locale: 'id_ID',
-  );
 
   Map<String, dynamic>? _data;
   String? _error;
@@ -75,115 +70,78 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
     final data = _data!;
     final security =
         data['securitySummary'] as Map<String, dynamic>? ?? const {};
-    final auth = context.watch<AuthProvider>();
-    final firstName =
-        (auth.user?.name ?? 'Superadmin').split(' ').first;
+    final alerts24h = (security['alerts24h'] as num?)?.toInt() ?? 0;
+    final pendingPartners = (data['pendingPartners'] as num?)?.toInt() ?? 0;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
       children: [
-        const SizedBox(height: 16),
-        _SuperadminSummaryCard(
-          organizationCount:
-              (data['organizationCount'] as num?)?.toInt() ?? 0,
-          machineCount: (data['machineCount'] as num?)?.toInt() ?? 0,
-          userCount: (data['userCount'] as num?)?.toInt() ?? 0,
-          rewardAvailable:
-              (data['rewardAvailable'] as num?)?.toInt() ?? 0,
-          alerts24h: (security['alerts24h'] as num?)?.toInt() ?? 0,
-          firstName: firstName,
-        ),
-        const SizedBox(height: 22),
-        const _SectionTitle(title: 'Layanan ReLoop'),
+        if (alerts24h > 0) ...[
+          _AlertNotice(
+            count: alerts24h,
+            onTap: () => context.push('/superadmin/security'),
+          ),
+          const SizedBox(height: ReLoopSpacing.md),
+        ],
+        MetricRows(children: [
+          MetricCard(
+            label: 'Organisasi',
+            value: '${data['organizationCount'] ?? 0}',
+            icon: ReLoopIcons.organization,
+          ),
+          MetricCard(
+            label: 'Mesin',
+            value: '${data['machineCount'] ?? 0}',
+            icon: ReLoopIcons.machine,
+          ),
+          MetricCard(
+            label: 'Pengguna',
+            value: '${data['userCount'] ?? 0}',
+            icon: ReLoopIcons.users,
+          ),
+          MetricCard(
+            label: 'Item diterima',
+            value: '${data['depositCount'] ?? 0}',
+            icon: ReLoopIcons.item,
+          ),
+          MetricCard(
+            label: 'Reward tersedia',
+            value: formatRupiah((data['rewardAvailable'] as num?) ?? 0),
+            icon: ReLoopIcons.reward,
+          ),
+          MetricCard(
+            label: 'Mitra menunggu',
+            value: '$pendingPartners',
+            emphasis: pendingPartners > 0,
+            icon: ReLoopIcons.partner,
+          ),
+        ]),
+        const SizedBox(height: 24),
+        const _SectionTitle(title: 'Akses cepat'),
         const SizedBox(height: 12),
         QuickActionGrid(
-          spacing: 8,
           children: [
             QuickAction(
-              icon: Icons.people_outline,
+              icon: ReLoopIcons.users,
               title: 'Pengguna',
-              description: 'Akun & role',
-              tone: QuickActionTone.blue,
               onTap: () => context.push('/superadmin/users'),
             ),
             QuickAction(
-              icon: Icons.handshake_outlined,
+              icon: ReLoopIcons.partner,
               title: 'Kemitraan',
-              description: 'Approval mitra',
-              tone: QuickActionTone.green,
               onTap: () => context.push('/superadmin/partnerships'),
             ),
             QuickAction(
-              icon: Icons.account_balance_wallet_outlined,
-              title: 'Redemption',
-              description: 'Pencairan',
-              tone: QuickActionTone.amber,
+              icon: ReLoopIcons.redemption,
+              title: 'Pencairan',
               onTap: () => context.push('/superadmin/redemptions'),
             ),
             QuickAction(
-              icon: Icons.rule_folder_outlined,
+              icon: ReLoopIcons.reconciliation,
               title: 'Rekonsiliasi',
-              description: 'Cek keuangan',
-              tone: QuickActionTone.teal,
               onTap: () => context.push('/superadmin/reconciliation'),
             ),
-            QuickAction(
-              icon: Icons.public_outlined,
-              title: 'Wilayah',
-              description: 'Struktur area',
-              tone: QuickActionTone.teal,
-              onTap: () => context.push('/superadmin/regions'),
-            ),
-            QuickAction(
-              icon: Icons.delete_outline,
-              title: 'Jenis & Tarif',
-              description: 'Sampah & poin',
-              onTap: () => context.push('/superadmin/waste-types'),
-            ),
-            QuickAction(
-              icon: Icons.recycling_outlined,
-              title: 'Mesin',
-              description: 'Semua unit',
-              tone: QuickActionTone.blue,
-              onTap: () => context.push('/superadmin/machines'),
-            ),
-            QuickAction(
-              icon: Icons.history_rounded,
-              title: 'Audit',
-              description: 'Jejak aktivitas',
-              tone: QuickActionTone.teal,
-              onTap: () => context.push('/superadmin/audit'),
-            ),
-            QuickAction(
-              icon: Icons.description_outlined,
-              title: 'Laporan',
-              description: 'Ekspor global',
-              tone: QuickActionTone.amber,
-              onTap: () => context.push('/superadmin/reports'),
-            ),
-            QuickAction(
-              icon: Icons.settings_outlined,
-              title: 'Konfigurasi',
-              description: 'Atur slider',
-              tone: QuickActionTone.blue,
-              onTap: () => context.push('/superadmin/config'),
-            ),
-            QuickAction(
-              icon: Icons.shield_outlined,
-              title: 'Keamanan',
-              description: 'Log fraud',
-              tone: QuickActionTone.amber,
-              onTap: () => context.push('/superadmin/security'),
-            ),
           ],
-        ),
-        const SizedBox(height: 24),
-        const _SectionTitle(title: 'Operasional'),
-        const SizedBox(height: 12),
-        _OperasionalMetricsRow(
-          depositCount: '${data['depositCount'] ?? 0}',
-          pendingPartners: '${data['pendingPartners'] ?? 0}',
-          minRedemption: _money.format(data['minRedemption'] ?? 0),
         ),
         const SizedBox(height: 24),
         const _SectionTitle(title: 'Ekspor Laporan'),
@@ -228,249 +186,40 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
   }
 }
 
-class _SuperadminSummaryCard extends StatelessWidget {
-  const _SuperadminSummaryCard({
-    required this.organizationCount,
-    required this.machineCount,
-    required this.userCount,
-    required this.rewardAvailable,
-    required this.alerts24h,
-    required this.firstName,
-  });
+class _AlertNotice extends StatelessWidget {
+  const _AlertNotice({required this.count, required this.onTap});
 
-  final int organizationCount;
-  final int machineCount;
-  final int userCount;
-  final int rewardAvailable;
-  final int alerts24h;
-  final String firstName;
+  final int count;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return ReLoopCard(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final tone = context.reloopTone('warning');
+    return Material(
+      color: tone.bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: ReLoopRadius.brLg,
+        side: BorderSide(color: tone.border),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: ReLoopRadius.brLg,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Row(
             children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: context.reloopBrandSoftStrong,
+              Icon(ReLoopIcons.securityAlert, size: 20, color: tone.text),
+              const SizedBox(width: ReLoopSpacing.md),
+              Expanded(
                 child: Text(
-                  firstName.isEmpty ? 'S' : firstName[0].toUpperCase(),
-                  style: TextStyle(
-                    color: context.reloopBrandText,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  '$count alert keamanan dalam 24 jam terakhir',
+                  style: TextStyle(color: tone.text, fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Halo, $firstName',
-                      style: TextStyle(
-                        color: context.reloopForeground,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -.3,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Pantau operasional, pengguna, organisasi, dan reward dalam satu ringkasan.',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.reloopMuted,
-                        fontSize: 11.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              Icon(ReLoopIcons.next, size: 18, color: tone.text),
             ],
           ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: _SummaryStat(
-                  icon: Icons.business_outlined,
-                  label: 'Organisasi',
-                  value: '$organizationCount',
-                  tone: QuickActionTone.green,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _SummaryStat(
-                  icon: Icons.recycling_rounded,
-                  label: 'Mesin',
-                  value: '$machineCount',
-                  tone: QuickActionTone.teal,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _SummaryStat(
-                  icon: Icons.people_outline,
-                  label: 'Pengguna',
-                  value: '$userCount',
-                  tone: QuickActionTone.blue,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: alerts24h > 0
-                  ? ReLoopColors.warning.withValues(alpha: .1)
-                  : context.reloopBrandSoft,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: alerts24h > 0
-                    ? ReLoopColors.warning.withValues(alpha: .35)
-                    : context.reloopBorder,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: alerts24h > 0
-                        ? ReLoopColors.warning.withValues(alpha: .2)
-                        : ReLoopColors.brand500,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    alerts24h > 0
-                        ? Icons.warning_amber_rounded
-                        : Icons.account_balance_wallet_outlined,
-                    color: alerts24h > 0
-                        ? ReLoopColors.warning
-                        : Colors.white,
-                    size: 18,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        alerts24h > 0
-                            ? 'Peringatan Fraud & Vandalisme'
-                            : 'Reward Tersedia',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 12.5,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        alerts24h > 0
-                            ? '$alerts24h alert dalam 24 jam terakhir.'
-                            : formatRupiah(rewardAvailable),
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: context.reloopMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => context.push(
-                    alerts24h > 0
-                        ? '/superadmin/security'
-                        : '/superadmin/redemptions',
-                  ),
-                  child: Text(
-                    alerts24h > 0 ? 'Buka log' : 'Detail',
-                    style: const TextStyle(fontSize: 11.5),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SummaryStat extends StatelessWidget {
-  const _SummaryStat({
-    required this.icon,
-    required this.label,
-    required this.value,
-    required this.tone,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final QuickActionTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = switch (tone) {
-      QuickActionTone.green => ReLoopColors.brand600,
-      QuickActionTone.blue => ReLoopColors.info,
-      QuickActionTone.amber => ReLoopColors.warning,
-      QuickActionTone.teal => ReLoopColors.accent,
-    };
-    // Icon above the numbers: a three-up row on a phone leaves too little
-    // width beside the icon for labels like "Organisasi".
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: context.reloopSurface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.reloopBorder),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 30,
-            height: 30,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Icon(icon, color: color, size: 16),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: context.reloopForeground,
-            ),
-          ),
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 11,
-              color: context.reloopMuted,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -507,7 +256,7 @@ class _ErrorState extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Icon(
-          Icons.cloud_off_rounded,
+          ReLoopIcons.offline,
           size: 48,
           color: context.reloopMutedSoft,
         ),
@@ -533,9 +282,9 @@ class _EksporLaporanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reports = const [
-      _ReportItem(type: 'deposits', label: 'Deposit', icon: Icons.inventory_2_outlined),
-      _ReportItem(type: 'rewards', label: 'Reward', icon: Icons.account_balance_wallet_outlined),
-      _ReportItem(type: 'pickups', label: 'Pickup', icon: Icons.local_shipping_outlined),
+      _ReportItem(type: 'deposits', label: 'Deposit', icon: ReLoopIcons.item),
+      _ReportItem(type: 'rewards', label: 'Reward', icon: ReLoopIcons.reward),
+      _ReportItem(type: 'pickups', label: 'Pickup', icon: ReLoopIcons.pickup),
     ];
     return ReLoopCard(
       padding: const EdgeInsets.all(14),
@@ -593,56 +342,3 @@ class _ReportItem {
     required this.icon,
   });
 }
-
-class _OperasionalMetricsRow extends StatelessWidget {
-  const _OperasionalMetricsRow({
-    required this.depositCount,
-    required this.pendingPartners,
-    required this.minRedemption,
-  });
-
-  final String depositCount;
-  final String pendingPartners;
-  final String minRedemption;
-
-  @override
-  Widget build(BuildContext context) {
-    final pendingValue = int.tryParse(pendingPartners) ?? 0;
-    return Column(
-      children: [
-        MetricCard(
-          label: 'Item diterima',
-          value: depositCount,
-          hint: 'Total deposit dari semua pengguna',
-          icon: Icons.inventory_2_outlined,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Mitra pending',
-                value: pendingPartners,
-                emphasis: pendingValue > 0,
-                hint: pendingValue == 0
-                    ? 'Tidak ada antrian'
-                    : 'Menunggu approval',
-                icon: Icons.handshake_outlined,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Min. pencairan',
-                value: minRedemption,
-                hint: 'Batas minimum redeem',
-                icon: Icons.payments_outlined,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-

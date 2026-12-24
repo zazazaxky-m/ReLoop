@@ -12,6 +12,7 @@ import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import 'package:go_router/go_router.dart';
 import '../../shared/widgets/tab_app_bar.dart';
+import '../../theme/icons.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -273,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 decoration: InputDecoration(
                   hintText: 'Password Anda',
                   suffixIcon: IconButton(
-                    icon: Icon(obscure ? Icons.visibility_off : Icons.visibility),
+                    icon: Icon(obscure ? ReLoopIcons.hide : ReLoopIcons.show),
                     onPressed: () => setDialogState(() => obscure = !obscure),
                   ),
                 ),
@@ -393,7 +394,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const SizedBox(height: 12),
                   TextButton.icon(
                     onPressed: () => setState(() => _isEditing = true),
-                    icon: Icon(Icons.edit_outlined, size: 16),
+                    icon: Icon(ReLoopIcons.edit, size: 16),
                     label: Text('Edit Profil'),
                     style: TextButton.styleFrom(
                       foregroundColor: ReLoopColors.brand600,
@@ -412,7 +413,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _newPasswordCtrl.clear();
                       });
                     },
-                    icon: Icon(Icons.close, size: 16),
+                    icon: Icon(ReLoopIcons.close, size: 16),
                     label: Text('Batal'),
                     style: TextButton.styleFrom(
                       foregroundColor: context.reloopMuted,
@@ -441,7 +442,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   TextFormField(
                     controller: _nameCtrl,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.person_outline),
+                      prefixIcon: Icon(ReLoopIcons.user),
                     ),
                     validator: (v) {
                       if (v == null || v.trim().length < 2) {
@@ -464,7 +465,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _emailCtrl,
                     keyboardType: TextInputType.emailAddress,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.email_outlined),
+                      prefixIcon: Icon(ReLoopIcons.email),
                       helperText:
                           'Perubahan email memerlukan password saat ini.',
                     ),
@@ -486,7 +487,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _phoneCtrl,
                     keyboardType: TextInputType.phone,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.phone_outlined),
+                      prefixIcon: Icon(ReLoopIcons.phone),
                     ),
                     validator: (v) {
                       if (v != null && v.trim().isNotEmpty) {
@@ -512,7 +513,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _currentPasswordCtrl,
                     obscureText: true,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.lock_outline_rounded),
+                      prefixIcon: Icon(ReLoopIcons.lock),
                       hintText: 'Wajib untuk ganti email atau password',
                     ),
                   ),
@@ -530,7 +531,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     controller: _newPasswordCtrl,
                     obscureText: true,
                     decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.password_rounded),
+                      prefixIcon: Icon(ReLoopIcons.password),
                       hintText: 'Kosongkan jika tidak ingin mengganti',
                     ),
                     validator: (value) {
@@ -556,32 +557,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: Column(
                 children: [
                   _InfoRow(
-                    icon: Icons.person_outline,
+                    icon: ReLoopIcons.user,
                     label: 'Nama',
                     value: user.name,
                   ),
                   const Divider(height: 24),
                   _InfoRow(
-                    icon: Icons.email_outlined,
+                    icon: ReLoopIcons.email,
                     label: 'Email',
                     value: user.email,
                   ),
                   const Divider(height: 24),
                   _InfoRow(
-                    icon: Icons.phone_outlined,
+                    icon: ReLoopIcons.phone,
                     label: 'No. Telepon',
                     value: user.phone ?? '-',
                   ),
                   const Divider(height: 24),
                   _InfoRow(
-                    icon: Icons.badge_outlined,
-                    label: 'Role',
+                    icon: ReLoopIcons.role,
+                    label: 'Peran',
                     value: user.role.label,
                   ),
                   if (user.organizationName != null) ...[
                     const Divider(height: 24),
                     _InfoRow(
-                      icon: Icons.business_outlined,
+                      icon: ReLoopIcons.organization,
                       label: 'Organisasi',
                       value: user.organizationName!,
                     ),
@@ -598,7 +599,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const ReLoopCardTitle(title: 'Pengaturan'),
                 const SizedBox(height: 16),
                 _SettingsRow(
-                  icon: Icons.brightness_6,
+                  icon: ReLoopIcons.theme,
                   label: 'Tema Gelap',
                   trailing: Switch.adaptive(
                     value: context.watch<ThemeProvider>().isDark,
@@ -611,8 +612,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   const Divider(height: 24),
                   _SettingsRow(
                     icon: _biometricType == 'Face ID'
-                        ? Icons.face
-                        : Icons.fingerprint,
+                        ? ReLoopIcons.face
+                        : ReLoopIcons.fingerprint,
                     label: 'Login dengan $_biometricType',
                     trailing: Switch.adaptive(
                       value: _biometricEnabled,
@@ -635,7 +636,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 32),
           ReLoopButton(
             label: 'Keluar',
-            icon: Icons.logout,
+            icon: ReLoopIcons.logOut,
             variant: ReLoopButtonVariant.danger,
             onPressed: _logout,
           ),
@@ -702,7 +703,7 @@ class _AccountDeletionCard extends StatelessWidget {
           const SizedBox(height: 12),
           ReLoopButton(
             label: pending ? 'Periksa Ulang Status Penghapusan' : 'Hapus Akun',
-            icon: Icons.delete_outline,
+            icon: ReLoopIcons.delete,
             variant: ReLoopButtonVariant.outline,
             isLoading: isLoading,
             onPressed: isLoading ? null : onDelete,
@@ -806,7 +807,7 @@ class _LegalLink extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              Icons.chevron_right,
+              ReLoopIcons.next,
               size: 18,
               color: context.reloopMutedSoft,
             ),

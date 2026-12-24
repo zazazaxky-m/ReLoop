@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +8,7 @@ import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/features/machine/machine_detail_screen.dart';
 import 'package:reloop_mobile/shared/format.dart';
 import 'package:reloop_mobile/features/machine/machine_report_form.dart';
+import 'package:reloop_mobile/shared/widgets/status_badge.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -25,6 +27,42 @@ void main() {
       ),
     );
   }
+
+  testWidgets('a long machine name is not broken inside a word', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(393, 852));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    when(() => mockApi.get('/api/public/machines/MAC-123')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/public/machines/MAC-123'),
+        data: {
+          'machine': {
+            'id': 'm1',
+            'machineCode': 'MAC-123',
+            'name': 'Mesin Pantai Pangandaran',
+            'status': 'ONLINE',
+            'fillLevelPercent': 35,
+            'latitude': -6.2088,
+            'longitude': 106.8456,
+          },
+          'recentSessions': <Map<String, dynamic>>[],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(buildScreen());
+    await tester.pumpAndSettle();
+
+    final name = tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.text('Mesin Pantai Pangandaran'),
+        matching: find.byType(RichText),
+      ),
+    );
+    expect(
+      name.getMinIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(name.constraints.maxWidth),
+    );
+  });
 
   testWidgets('renders full machine detail data', (tester) async {
     when(() => mockApi.get('/api/public/machines/MAC-123')).thenAnswer(
@@ -64,16 +102,16 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Mesin A'), findsWidgets);
-    await tester.scrollUntilVisible(
-      find.text('Laporkan Masalah', skipOffstage: false),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Plastik', skipOffstage: false), findsOneWidget);
-    expect(find.text('Kertas', skipOffstage: false), findsOneWidget);
+    // Each fact is shown once: no second card repeating name, status and fill.
+    expect(find.text('Mesin A'), findsOneWidget);
+    expect(find.text('MAC-123 · Org A'), findsOneWidget);
+    expect(find.byType(StatusBadge), findsNWidgets(2)); // the machine and its session
+    expect(find.text('Terisi 72%'), findsOneWidget);
+    expect(find.textContaining('106.8456'), findsNothing);
+    expect(find.text('Plastik'), findsOneWidget);
+    expect(find.text('Kertas'), findsOneWidget);
     expect(find.text(formatDateTimeIso('2026-07-10T08:00:00Z')), findsOneWidget);
-    expect(find.text('Laporkan Masalah', skipOffstage: false), findsOneWidget);
+    expect(find.text('Laporkan Masalah'), findsOneWidget);
   });
 
   testWidgets('hides optional sections when data is minimal', (tester) async {
@@ -96,10 +134,10 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pumpAndSettle();
 
-    expect(find.text('Mesin Minimal'), findsWidgets);
+    expect(find.text('Mesin Minimal'), findsOneWidget);
     expect(find.text('Jenis Sampah Didukung'), findsNothing);
     expect(find.text('Sesi Terakhir'), findsNothing);
-    expect(find.text('Kapasitas: 0%'), findsNothing);
+    expect(find.text('Terisi 0%'), findsOneWidget);
   });
 
   testWidgets('shows retry state on error', (tester) async {

@@ -10,6 +10,7 @@ import '../../core/models.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -129,7 +130,7 @@ class MapScreenState extends State<MapScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off, size: 48, color: ReLoopColors.mutedSoft),
+              const Icon(ReLoopIcons.offline, size: 48, color: ReLoopColors.mutedSoft),
               const SizedBox(height: 12),
               Text(_error!, textAlign: TextAlign.center,
                   style: TextStyle(color: context.reloopMuted)),
@@ -206,7 +207,7 @@ class MapScreenState extends State<MapScreen> {
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.recycling, color: Colors.white, size: 18),
+                          child: const Icon(ReLoopIcons.machine, color: Colors.white, size: 18),
                         ),
                       ),
                     );
@@ -239,7 +240,7 @@ class MapScreenState extends State<MapScreen> {
                               BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
                             ],
                           ),
-                          child: const Icon(Icons.campaign, color: Colors.white, size: 18),
+                          child: const Icon(ReLoopIcons.campaign, color: Colors.white, size: 18),
                         ),
                       ),
                     );
@@ -333,7 +334,7 @@ class _MachineInfoCard extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: onClose,
-                child: Icon(Icons.close, size: 20, color: context.reloopMutedSoft),
+                child: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
               ),
             ],
           ),
@@ -359,7 +360,7 @@ class _MachineInfoCard extends StatelessWidget {
               const Spacer(),
               TextButton.icon(
                 onPressed: () => context.push('/machine/${machine.machineCode}/detail'),
-                icon: const Icon(Icons.info_outline, size: 16),
+                icon: const Icon(ReLoopIcons.info, size: 16),
                 label: const Text('Detail', style: TextStyle(fontSize: 12)),
               ),
             ],
@@ -423,7 +424,7 @@ class _CampaignInfoCard extends StatelessWidget {
                   color: context.reloopBrandSoft,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(Icons.campaign, color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand600, size: 16),
+                child: Icon(ReLoopIcons.campaign, color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand600, size: 16),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -448,7 +449,7 @@ class _CampaignInfoCard extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: onClose,
-                child: Icon(Icons.close, size: 20, color: context.reloopMutedSoft),
+                child: Icon(ReLoopIcons.close, size: 20, color: context.reloopMutedSoft),
               ),
             ],
           ),

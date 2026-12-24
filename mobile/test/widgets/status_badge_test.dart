@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/status_badge.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_badge.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   Widget wrapInMaterial(Widget child) {
@@ -20,17 +21,17 @@ void main() {
       
       final badge = tester.widget<ReLoopBadge>(find.byType(ReLoopBadge));
       expect(badge.tone, BadgeTone.success);
-      expect(badge.icon, Icons.check_circle);
+      expect(badge.icon, ReLoopIcons.done);
     });
 
     testWidgets('T2: Status PENDING', (tester) async {
       await tester.pumpWidget(wrapInMaterial(const StatusBadge(statusKey: 'PENDING')));
 
-      expect(find.text('Pending'), findsOneWidget);
+      expect(find.text('Menunggu'), findsOneWidget);
       
       final badge = tester.widget<ReLoopBadge>(find.byType(ReLoopBadge));
       expect(badge.tone, BadgeTone.warning);
-      expect(badge.icon, Icons.schedule);
+      expect(badge.icon, ReLoopIcons.pending);
     });
 
     testWidgets('T3: Status DANGER / FAILED', (tester) async {
@@ -40,7 +41,7 @@ void main() {
       
       final badge = tester.widget<ReLoopBadge>(find.byType(ReLoopBadge));
       expect(badge.tone, BadgeTone.danger);
-      expect(badge.icon, Icons.cancel);
+      expect(badge.icon, ReLoopIcons.cancel);
     });
 
     testWidgets('T4: Fallback untuk status tidak dikenal', (tester) async {

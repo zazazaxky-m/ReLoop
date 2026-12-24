@@ -34,12 +34,16 @@ class ReLoopBadge extends StatelessWidget {
             Icon(icon, size: 14, color: colors.text),
             const SizedBox(width: 6),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: fontSize ?? 12,
-              fontWeight: FontWeight.w600,
-              color: colors.text,
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: fontSize ?? 12,
+                fontWeight: FontWeight.w600,
+                color: colors.text,
+              ),
             ),
           ),
         ],

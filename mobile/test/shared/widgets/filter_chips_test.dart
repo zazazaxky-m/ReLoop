@@ -11,12 +11,11 @@ void main() {
     );
   }
 
-  testWidgets('ReLoopFilterChips renders options and label', (WidgetTester tester) async {
+  testWidgets('ReLoopFilterChips renders its options', (WidgetTester tester) async {
     String? selectedOption;
     
     await tester.pumpWidget(buildTestWidget(
       ReLoopFilterChips(
-        label: 'Kategori',
         options: const ['A', 'B', 'C'],
         selected: selectedOption,
         onSelected: (val) {
@@ -25,7 +24,6 @@ void main() {
       )
     ));
 
-    expect(find.text('Kategori'), findsOneWidget);
     expect(find.text('Semua'), findsOneWidget);
     expect(find.text('A'), findsOneWidget);
     expect(find.text('B'), findsOneWidget);
@@ -50,5 +48,22 @@ void main() {
     expect(find.text('ACTIVE'), findsNothing);
     await tester.tap(find.text('Ditangguhkan'));
     expect(picked, 'SUSPENDED');
+  });
+
+  testWidgets('many options stay on one scrolling row', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(buildTestWidget(
+      ReLoopFilterChips(
+        allLabel: 'Semua peran',
+        options: const ['Superadmin', 'Admin', 'Pengepul', 'Warga'],
+        onSelected: (_) {},
+      ),
+    ));
+
+    final first = tester.getCenter(find.text('Semua peran'));
+    final last = tester.getCenter(find.text('Warga', skipOffstage: false));
+    expect(last.dy, first.dy);
+    expect(tester.takeException(), isNull);
   });
 }

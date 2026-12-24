@@ -8,10 +8,11 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 /// Pickup reasons as labelled on the web (components/pickup/PickupManager.tsx).
-const _reasonLabels = {'FULL': 'Penuh', 'SCHEDULED': 'Terjadwal', 'MANUAL': 'Manual', 'ERROR': 'Error'};
+const _reasonLabels = {'FULL': 'Penuh', 'SCHEDULED': 'Terjadwal', 'MANUAL': 'Manual', 'ERROR': 'Gangguan mesin'};
 String _reasonLabel(String reason) => _reasonLabels[reason] ?? reason;
 
 class AdminPickupsScreen extends StatefulWidget {
@@ -151,7 +152,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
                   DropdownMenuItem(value: 'FULL', child: Text('Penuh')),
                   DropdownMenuItem(value: 'SCHEDULED', child: Text('Terjadwal')),
                   DropdownMenuItem(value: 'MANUAL', child: Text('Manual')),
-                  DropdownMenuItem(value: 'ERROR', child: Text('Error')),
+                  DropdownMenuItem(value: 'ERROR', child: Text('Gangguan mesin')),
                 ],
                 onChanged: (v) => setSt(() => reason = v ?? 'MANUAL'),
               ),
@@ -220,7 +221,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
             const SizedBox(height: 12),
             // B05: the start deadline is chosen by the admin; there is no default.
             TextButton.icon(
-              icon: const Icon(Icons.schedule),
+              icon: const Icon(ReLoopIcons.pending),
               label: Text(deadline == null
                   ? 'Tenggat mulai (opsional)'
                   : 'Tenggat mulai: ${formatDateTime(deadline!)}'),
@@ -276,7 +277,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
     if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+        Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
         const SizedBox(height: 12),
         Text(_error ?? '', style: TextStyle(color: context.reloopMuted)),
         TextButton(onPressed: _load, child: Text('Coba Lagi')),
@@ -285,7 +286,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ReLoopButton(label: 'Buat Pickup', icon: Icons.add, variant: ReLoopButtonVariant.primary, onPressed: _createPickup),
+        ReLoopButton(label: 'Buat Pickup', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: _createPickup),
         const SizedBox(height: 16),
         if (_pickups.isEmpty)
           SizedBox(height: 120, child: Center(child: Text('Tidak ada pickup.', style: TextStyle(color: context.reloopMutedSoft))))
@@ -319,8 +320,15 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
           Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(machine?['name'] as String? ?? 'Pickup #$id', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.reloopForeground)),
-              if (machine?['machineCode'] != null)
-                Text(machine!['machineCode'] as String, style: TextStyle(fontSize: 11, color: context.reloopMutedSoft)),
+              const SizedBox(height: 2),
+              Text(
+                joinFacts([
+                  machine?['machineCode'] as String?,
+                  _reasonLabel(reason),
+                  if (itemCount > 0) '$itemCount material',
+                ]),
+                style: TextStyle(fontSize: 13, color: context.reloopMuted),
+              ),
             ])),
             if (priority > 0)
               Container(
@@ -331,39 +339,27 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
               ),
             StatusBadge(statusKey: status),
           ]),
-          const SizedBox(height: 4),
-          Row(children: [
-            _chip('Alasan: ${_reasonLabel(reason)}', context),
-            const SizedBox(width: 8),
-            _chip('$itemCount material', context),
-            if (collector != null) ...[
-              const SizedBox(width: 8),
-              _chip('${collector['name']}', context),
-            ],
-          ]),
-          // B05: who acts next (PIC), when they were dispatched and the admin's deadline.
-          if (nextLabel != null) ...[
-            const SizedBox(height: 6),
-            Text('Langkah berikutnya: $nextLabel',
+          // B05: who acts next, who was dispatched and the admin's deadline.
+          if (nextLabel != null && nextLabel != StatusBadge.labelFor(status)) ...[
+            const SizedBox(height: 10),
+            Text(nextLabel,
                 style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: overdue ? FontWeight.w700 : FontWeight.w500,
-                    color: overdue ? ReLoopColors.statusError : context.reloopForeground)),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: overdue ? context.reloopTone('danger').text : context.reloopForeground)),
           ],
           if (collector != null)
-            Text('PIC: ${collector['name']}${assignedAt != null ? ' · ditugaskan ${formatDateTimeIso(assignedAt)}' : ''}',
-                style: TextStyle(fontSize: 11, color: context.reloopMuted)),
-          if (deadline != null || status == 'ASSIGNED')
-            Text(deadline != null
-                    ? 'Tenggat mulai: ${formatDateTimeIso(deadline)}${overdue ? ' (terlambat)' : ''}'
-                    : 'Tenggat mulai: tanpa tenggat',
-                style: TextStyle(fontSize: 11, color: overdue ? ReLoopColors.statusError : context.reloopMuted)),
+            Text('${collector['name']}${assignedAt != null ? ', ditugaskan ${formatDateTimeIso(assignedAt)}' : ''}',
+                style: TextStyle(fontSize: 13, color: context.reloopMuted)),
+          if (deadline != null)
+            Text('Tenggat mulai: ${formatDateTimeIso(deadline)}${overdue ? ' (terlambat)' : ''}',
+                style: TextStyle(fontSize: 13, color: overdue ? context.reloopTone('danger').text : context.reloopMuted)),
           if (closedReason != null)
-            Text('Alasan: $closedReason', style: TextStyle(fontSize: 11, color: context.reloopMuted)),
+            Text('Alasan ditutup: $closedReason', style: TextStyle(fontSize: 13, color: context.reloopMuted)),
           if (pickup['notes'] != null) ...[
             const SizedBox(height: 4),
             Text(pickup['notes'] as String, maxLines: 2, overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 11, color: context.reloopMutedSoft, fontStyle: FontStyle.italic)),
+                style: TextStyle(fontSize: 13, color: context.reloopMuted)),
           ],
           if (['REQUESTED', 'ASSIGNED', 'ON_THE_WAY', 'ARRIVED'].contains(status)) ...[
             const SizedBox(height: 8),
@@ -374,7 +370,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
                     onPressed: () => _assignCollector(pickup)),
                 const SizedBox(width: 8),
               ],
-              ReLoopButton(label: 'Batalkan', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false,
+              ReLoopButton(label: 'Batalkan', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false,
                   onPressed: () => _cancelPickup(pickup)),
             ]),
           ],
@@ -387,14 +383,6 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
           ],
         ]),
       ),
-    );
-  }
-
-  Widget _chip(String label, BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: context.reloopBackground, borderRadius: BorderRadius.circular(6)),
-      child: Text(label, style: TextStyle(fontSize: 10, color: context.reloopMuted, fontWeight: FontWeight.w500)),
     );
   }
 }

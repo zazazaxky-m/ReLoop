@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/features/pengepul/area_map_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -659,8 +660,8 @@ void main() {
     expect(find.textContaining('Total'), findsWidgets);
     state.debugSelectMachine(state.debugMachines.first);
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsWidgets);
-    await tester.tap(find.byIcon(Icons.close).first);
+    expect(find.byIcon(ReLoopIcons.close), findsWidgets);
+    await tester.tap(find.byIcon(ReLoopIcons.close).first);
     await tester.pump();
   });
 
@@ -784,7 +785,7 @@ void main() {
     state.debugClearMachine();
     await tester.pump();
     // After clearing, the close button on the info card is no longer present.
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(ReLoopIcons.close), findsNothing);
   });
 
   testWidgets('tapping a machine marker selects it', (tester) async {
@@ -802,9 +803,9 @@ void main() {
 
     // Tap the recycling icon inside the machine marker to fire the
     // GestureDetector onTap callback.
-    await tester.tap(find.byIcon(Icons.recycling).first);
+    await tester.tap(find.byIcon(ReLoopIcons.machine).first);
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsWidgets);
+    expect(find.byIcon(ReLoopIcons.close), findsWidgets);
   });
 
   testWidgets('tapping the map clears machine selection', (tester) async {
@@ -822,13 +823,13 @@ void main() {
 
     state.debugSelectMachine(state.debugMachines.first);
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsWidgets);
+    expect(find.byIcon(ReLoopIcons.close), findsWidgets);
 
     // Trigger the map's onTap directly to cover the deselect path.
     final mapWidget = tester.widget<FlutterMap>(find.byType(FlutterMap));
     mapWidget.options.onTap!(_FakeTapPosition(), const LatLng(-6.21, 106.84));
     await tester.pump();
-    expect(find.byIcon(Icons.close), findsNothing);
+    expect(find.byIcon(ReLoopIcons.close), findsNothing);
   });
 
   testWidgets('partnership create dialog Batal dismisses without posting',

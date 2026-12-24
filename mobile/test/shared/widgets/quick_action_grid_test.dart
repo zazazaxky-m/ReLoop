@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/quick_action.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 QuickAction _action(String title) => QuickAction(
-      icon: Icons.campaign_outlined,
+      icon: ReLoopIcons.campaign,
       title: title,
-      description: 'Kelola program campaign.',
       onTap: () {},
     );
 
@@ -48,5 +48,45 @@ void main() {
     expect(fourth.dy, first.dy);
     expect(fifth.dy, greaterThan(first.dy));
     expect(tester.takeException(), isNull);
+  });
+
+  double? sizeOf(WidgetTester tester, String title) =>
+      tester.widget<Text>(find.text(title)).style?.fontSize;
+
+  testWidgets('titles shrink together, so they all have the same size', (tester) async {
+    await _pump(tester, width: 320, textScale: 1.3);
+    final sizes = {
+      for (final t in ['Campaign', 'Mitra', 'Jenis & Tarif', 'Trip', 'Audit']) sizeOf(tester, t),
+    };
+    expect(sizes, hasLength(1));
+    expect(sizes.single, lessThan(13));
+  });
+
+  testWidgets('grids that belong together share one title size', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: SizedBox(
+            width: 320,
+            child: Column(
+              children: [
+                for (final titles in [
+                  ['Rekonsiliasi', 'Laporan'],
+                  ['Profil'],
+                ])
+                  QuickActionGrid(
+                    fitTitles: const ['Rekonsiliasi', 'Laporan', 'Profil'],
+                    children: [for (final t in titles) _action(t)],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(sizeOf(tester, 'Profil'), sizeOf(tester, 'Rekonsiliasi'));
+    expect(sizeOf(tester, 'Profil'), lessThan(13));
   });
 }

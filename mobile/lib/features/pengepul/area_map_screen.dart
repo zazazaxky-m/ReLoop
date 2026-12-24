@@ -11,6 +11,7 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import '../../shared/widgets/tab_app_bar.dart';
+import '../../theme/icons.dart';
 
 class AreaMapScreen extends StatefulWidget {
   // coverage:ignore-start
@@ -354,7 +355,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.cloud_off,
+                            Icon(ReLoopIcons.offline,
                                 size: 48, color: context.reloopMutedSoft),
                             const SizedBox(height: 12),
                             Text(_error ?? '',
@@ -389,7 +390,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
         children: [
           ReLoopButton(
             label: 'Ajukan Kemitraan',
-            icon: Icons.add,
+            icon: ReLoopIcons.add,
             variant: ReLoopButtonVariant.primary,
             onPressed: _showCreatePartnership,
           ),
@@ -494,7 +495,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
                                 variant: ReLoopButtonVariant.outline,
                                 size: ReLoopButtonSize.sm,
                                 expanded: false,
-                                icon: Icons.edit_location_outlined,
+                                icon: ReLoopIcons.editLocation,
                                 onPressed: () =>
                                     _showAreaEditor(partnership),
                               ),
@@ -577,7 +578,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
                         ],
                       ),
                       child: const Icon(
-                        Icons.recycling,
+                        ReLoopIcons.machine,
                         color: Colors.white,
                         size: 18,
                       ),
@@ -683,7 +684,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
               ),
               GestureDetector(
                 onTap: () => setState(() => _selectedMachine = null),
-                child: Icon(Icons.close,
+                child: Icon(ReLoopIcons.close,
                     size: 20, color: context.reloopMutedSoft),
               ),
             ],
@@ -721,7 +722,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
                 onPressed: () =>
                     context.push('/machine/${m.machineCode}/detail'),
                 icon:
-                    const Icon(Icons.info_outline, size: 16),
+                    const Icon(ReLoopIcons.info, size: 16),
                 label: const Text('Detail',
                     style: TextStyle(fontSize: 12)),
               ),

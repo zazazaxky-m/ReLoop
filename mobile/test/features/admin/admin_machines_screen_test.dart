@@ -120,7 +120,7 @@ void main() {
     await tester.pumpWidget(buildApp(AppRole.SUPERADMIN));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Anda memiliki akses penuh'), findsOneWidget);
+    expect(find.textContaining('akses penuh'), findsNothing);
     expect(find.text('Tambah Mesin'), findsOneWidget);
     expect(find.text('Mesin A'), findsWidgets);
 
@@ -177,9 +177,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('90% terisi'), findsOneWidget);
-    expect(find.textContaining('Heartbeat'), findsOneWidget);
-    expect(find.text('Org A'), findsOneWidget);
-    expect(find.text('MAC-123'), findsOneWidget);
+    expect(find.textContaining('Terakhir aktif'), findsOneWidget);
+    expect(find.textContaining('Org A'), findsOneWidget);
+    expect(find.textContaining('MAC-123'), findsOneWidget);
   });
 
   testWidgets('heartbeat from 3 hours ago shows "3j lalu"', (tester) async {

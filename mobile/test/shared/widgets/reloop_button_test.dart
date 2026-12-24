@@ -3,6 +3,7 @@ import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_button.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   group('ReLoopButton', () {
@@ -23,13 +24,13 @@ void main() {
           home: Scaffold(
             body: ReLoopButton(
               label: 'With Icon',
-              icon: Icons.check,
+              icon: ReLoopIcons.check,
               onPressed: () {},
             ),
           ),
         ),
       );
-      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.byIcon(ReLoopIcons.check), findsOneWidget);
     });
 
     testWidgets('shows loading indicator', (tester) async {
@@ -115,7 +116,7 @@ void main() {
                 ReLoopButton(
                   label: 'Icon',
                   size: ReLoopButtonSize.icon,
-                  icon: Icons.add,
+                  icon: ReLoopIcons.add,
                   onPressed: () {},
                 ),
               ],
@@ -127,7 +128,7 @@ void main() {
       expect(find.text('Ghost'), findsOneWidget);
       expect(find.text('Secondary'), findsOneWidget);
       expect(find.text('Icon'), findsOneWidget);
-      expect(find.byIcon(Icons.add), findsOneWidget);
+      expect(find.byIcon(ReLoopIcons.add), findsOneWidget);
     });
 
     testWidgets('danger loading uses white indicator', (tester) async {
@@ -165,5 +166,68 @@ void main() {
         expect(material.color?.a ?? 0, 0);
       });
     }
+
+    for (final size in ReLoopButtonSize.values) {
+      testWidgets('${size.name} fits its label, also with large text', (tester) async {
+        for (final scale in [1.0, 1.6]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              home: MediaQuery(
+                data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+                child: Scaffold(
+                  body: Align(
+                    alignment: Alignment.topLeft,
+                    child: ReLoopButton(label: 'Buat Pickup', size: size, onPressed: () {}),
+                  ),
+                ),
+              ),
+            ),
+          );
+          final label = tester.renderObject<RenderBox>(find.text('Buat Pickup'));
+          final needed = label.getMaxIntrinsicHeight(label.size.width);
+          expect(label.size.height, greaterThanOrEqualTo(needed), reason: 'scale $scale');
+        }
+      });
+    }
+
+    testWidgets('sizes keep their height under the app theme', (tester) async {
+      for (final (size, height) in [
+        (ReLoopButtonSize.sm, 36.0),
+        (ReLoopButtonSize.md, 44.0),
+        (ReLoopButtonSize.lg, 50.0),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: Center(
+                child: ReLoopButton(label: 'Edit', size: size, expanded: false, onPressed: () {}),
+              ),
+            ),
+          ),
+        );
+        final surface = find.descendant(of: find.byType(ReLoopButton), matching: find.byType(Material));
+        expect(tester.getSize(surface).height, height, reason: size.name);
+      }
+    });
+
+    testWidgets('dangerText is red text without a fill', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: ReLoopButton(
+              label: 'Hapus',
+              variant: ReLoopButtonVariant.dangerText,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      final style = tester.widget<ElevatedButton>(find.byType(ElevatedButton)).style!;
+      expect(style.backgroundColor!.resolve({}), Colors.transparent);
+      final context = tester.element(find.byType(ReLoopButton));
+      expect(style.foregroundColor!.resolve({}), context.reloopTone('danger').text);
+    });
   });
 }

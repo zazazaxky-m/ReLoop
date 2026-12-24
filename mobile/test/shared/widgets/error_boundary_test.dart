@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/error_boundary.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   Widget buildTestWidget(Widget child) {
@@ -32,7 +33,7 @@ void main() {
 
     expect(find.text('Error Test'), findsOneWidget);
     expect(find.text('Coba Lagi'), findsOneWidget);
-    expect(find.byIcon(Icons.refresh), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.refresh), findsOneWidget);
 
     await tester.tap(find.text('Coba Lagi'));
     expect(retried, isTrue);

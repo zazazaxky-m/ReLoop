@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/shared/widgets/promo_carousel.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 import '../helpers/mocks.dart';
 
@@ -73,7 +74,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.byIcon(Icons.recycling_rounded), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.machine), findsOneWidget);
   });
 
   testWidgets('renders slides from API and opens internal href', (tester) async {

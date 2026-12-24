@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/features/pickup/tourism_pickups_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/colors.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -67,7 +68,14 @@ void main() {
     expect(find.text('Grup Nusantara'), findsOneWidget);
     expect(find.text('Catat Pickup'), findsOneWidget);
     expect(find.text('Sudah dijemput'), findsOneWidget);
-    expect(find.textContaining('Tas: 8'), findsOneWidget);
+    expect(find.text('8 kantong · Skor kepatuhan 92/100'), findsOneWidget);
+    expect(find.text('Bank Sampah A · Travel X'), findsOneWidget);
+    expect(find.text('Bank Sampah A · Tanpa agent'), findsOneWidget);
+    // The campaign is a plain fact, not a green link.
+    final campaign = tester.widget<Text>(find.text('Wisata Hijau').first);
+    final context = tester.element(find.text('Wisata Hijau').first);
+    expect(campaign.style?.color, context.reloopMuted);
+    expect(campaign.style?.fontWeight, isNull);
     // Compliance as a labelled badge, not the raw enum.
     expect(find.text('Tidak Patuh'), findsOneWidget);
     expect(find.text('Patuh'), findsOneWidget);

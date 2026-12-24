@@ -4,8 +4,11 @@ import 'package:provider/provider.dart';
 
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
+import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
+import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 
 class AdminShell extends StatelessWidget {
   const AdminShell({super.key, required this.child, required this.title, this.actions, this.floatingActionButton});
@@ -77,7 +80,7 @@ class AdminShell extends StatelessWidget {
               ...?actions,
               IconButton(
                 tooltip: 'Notifikasi',
-                icon: const Icon(Icons.notifications_none_rounded),
+                icon: const Icon(ReLoopIcons.notification),
                 onPressed: () => context.push('/notifications'),
               ),
               Padding(
@@ -287,7 +290,7 @@ class _DesktopNavigation extends StatelessWidget {
               child: ListTile(
                 minTileHeight: 48,
                 leading: Icon(
-                  Icons.logout_rounded,
+                  ReLoopIcons.logOut,
                   color: ReLoopColors.danger,
                   size: 20,
                 ),
@@ -373,376 +376,122 @@ class _AdminNavItem {
 const _adminMobile = [
   _AdminNavItem(
     'Dashboard',
-    Icons.home_outlined,
+    ReLoopIcons.dashboard,
     '/admin',
     shortLabel: 'Beranda',
   ),
-  _AdminNavItem('Mesin', Icons.recycling_outlined, '/admin/machines'),
-  _AdminNavItem('Pickup', Icons.local_shipping_outlined, '/admin/pickups'),
-  _AdminNavItem('Lainnya', Icons.grid_view_outlined, '__more__'),
+  _AdminNavItem('Mesin', ReLoopIcons.machine, '/admin/machines'),
+  _AdminNavItem('Pickup', ReLoopIcons.pickup, '/admin/pickups'),
+  _AdminNavItem('Lainnya', ReLoopIcons.menu, '__more__'),
 ];
 
 const _superadminMobile = [
   _AdminNavItem(
     'Dashboard',
-    Icons.home_outlined,
+    ReLoopIcons.dashboard,
     '/superadmin',
     shortLabel: 'Beranda',
   ),
   _AdminNavItem(
     'Organisasi',
-    Icons.business_outlined,
+    ReLoopIcons.organization,
     '/superadmin/organizations',
     shortLabel: 'Org',
   ),
-  _AdminNavItem('Mesin', Icons.recycling_outlined, '/superadmin/machines'),
-  _AdminNavItem('Lainnya', Icons.grid_view_outlined, '__more__'),
+  _AdminNavItem('Mesin', ReLoopIcons.machine, '/superadmin/machines'),
+  _AdminNavItem('Lainnya', ReLoopIcons.menu, '__more__'),
+];
+
+/// Every screen the bottom bar does not already show, grouped by what it is for.
+const _adminMenu = [
+  _AdminMenuSection('Operasional', [
+    _AdminNavItem('Campaign', ReLoopIcons.campaign, '/admin/campaigns'),
+    _AdminNavItem('Trip & Trash Bag', ReLoopIcons.trip, '/admin/trips'),
+    _AdminNavItem('Jenis & Tarif', ReLoopIcons.wasteType, '/admin/waste-types'),
+    _AdminNavItem('Laporan', ReLoopIcons.report, '/admin/reports'),
+  ]),
+  _AdminMenuSection('Mitra', [
+    _AdminNavItem('Mitra Pengepul', ReLoopIcons.partner, '/admin/partners'),
+    _AdminNavItem('Travel Agent', ReLoopIcons.travelAgent, '/admin/travel-agents'),
+    _AdminNavItem('Kepatuhan', ReLoopIcons.compliance, '/admin/compliance'),
+  ]),
+  _AdminMenuSection('Akun', _accountItems),
+];
+
+const _superadminMenu = [
+  _AdminMenuSection('Pengelolaan', [
+    _AdminNavItem('Pengguna', ReLoopIcons.users, '/superadmin/users'),
+    _AdminNavItem('Kemitraan', ReLoopIcons.partner, '/superadmin/partnerships'),
+    _AdminNavItem('Wilayah', ReLoopIcons.region, '/superadmin/regions'),
+    _AdminNavItem('Jenis & Tarif', ReLoopIcons.wasteType, '/superadmin/waste-types'),
+  ]),
+  _AdminMenuSection('Keuangan', [
+    _AdminNavItem('Pencairan', ReLoopIcons.redemption, '/superadmin/redemptions'),
+    _AdminNavItem('Rekonsiliasi', ReLoopIcons.reconciliation, '/superadmin/reconciliation'),
+    _AdminNavItem('Laporan', ReLoopIcons.report, '/superadmin/reports'),
+  ]),
+  _AdminMenuSection('Sistem', [
+    _AdminNavItem('Log Keamanan', ReLoopIcons.securityAlert, '/superadmin/security'),
+    _AdminNavItem('Audit Log', ReLoopIcons.audit, '/superadmin/audit'),
+    _AdminNavItem('Konfigurasi', ReLoopIcons.settings, '/superadmin/config'),
+  ]),
+  _AdminMenuSection('Akun', _accountItems),
+];
+
+const _accountItems = [
+  _AdminNavItem('Keamanan Akun', ReLoopIcons.accountSecurity, '/admin/account-security'),
+  _AdminNavItem('Profil', ReLoopIcons.user, '/profile'),
 ];
 
 void showAdminMoreBottomSheet(BuildContext context, bool isSuper) {
   final location = GoRouterState.of(context).matchedLocation;
+  final menu = isSuper ? _superadminMenu : _adminMenu;
+  final titles = [
+    for (final section in menu)
+      for (final item in section.items) item.label,
+  ];
 
-  final topItems = isSuper
-      ? const [
-          _AdminNavItem('Pengguna', Icons.people_outline, '/superadmin/users'),
-          _AdminNavItem(
-            'Kemitraan',
-            Icons.handshake_outlined,
-            '/superadmin/partnerships',
-          ),
-          _AdminNavItem(
-            'Redemption',
-            Icons.account_balance_wallet_outlined,
-            '/superadmin/redemptions',
-          ),
-          _AdminNavItem(
-            'Rekonsiliasi',
-            Icons.rule_folder_outlined,
-            '/superadmin/reconciliation',
-          ),
-          _AdminNavItem(
-            'Wilayah',
-            Icons.public_outlined,
-            '/superadmin/regions',
-          ),
-          _AdminNavItem(
-            'Jenis & Tarif',
-            Icons.delete_outline,
-            '/superadmin/waste-types',
-          ),
-          _AdminNavItem(
-            'Konfigurasi',
-            Icons.settings_outlined,
-            '/superadmin/config',
-          ),
-          _AdminNavItem(
-            'Audit Log',
-            Icons.history_rounded,
-            '/superadmin/audit',
-          ),
-          _AdminNavItem(
-            'Laporan',
-            Icons.description_outlined,
-            '/superadmin/reports',
-          ),
-          _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
-        ]
-      : const [
-          _AdminNavItem(
-            'Campaign',
-            Icons.campaign_outlined,
-            '/admin/campaigns',
-          ),
-          _AdminNavItem(
-            'Jenis & Tarif',
-            Icons.delete_outline,
-            '/admin/waste-types',
-          ),
-          _AdminNavItem(
-            'Mitra Pengepul',
-            Icons.handshake_outlined,
-            '/admin/partners',
-          ),
-          _AdminNavItem(
-            'Trip / Trash Bag',
-            Icons.luggage_outlined,
-            '/admin/trips',
-          ),
-          _AdminNavItem(
-            'Travel Agent',
-            Icons.badge_outlined,
-            '/admin/travel-agents',
-          ),
-          _AdminNavItem(
-            'Compliance',
-            Icons.fact_check_outlined,
-            '/admin/compliance',
-          ),
-          _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
-        ];
-  final sections = isSuper
-      ? const [
-          _AdminMenuSection('Pengelolaan', [
-            _AdminNavItem(
-              'Organisasi',
-              Icons.business_outlined,
-              '/superadmin/organizations',
-            ),
-            _AdminNavItem(
-              'Pengguna',
-              Icons.people_outline,
-              '/superadmin/users',
-            ),
-            _AdminNavItem(
-              'Wilayah',
-              Icons.public_outlined,
-              '/superadmin/regions',
-            ),
-          ]),
-          _AdminMenuSection('Operasional', [
-            _AdminNavItem(
-              'Mesin',
-              Icons.recycling_outlined,
-              '/superadmin/machines',
-            ),
-            _AdminNavItem(
-              'Jenis & Tarif',
-              Icons.delete_outline,
-              '/superadmin/waste-types',
-            ),
-            _AdminNavItem(
-              'Kemitraan',
-              Icons.handshake_outlined,
-              '/superadmin/partnerships',
-            ),
-          ]),
-          _AdminMenuSection('Monitoring', [
-            _AdminNavItem(
-              'Keamanan',
-              Icons.shield_outlined,
-              '/superadmin/security',
-            ),
-            _AdminNavItem(
-              'Audit Log',
-              Icons.history_rounded,
-              '/superadmin/audit',
-            ),
-            _AdminNavItem(
-              'Laporan',
-              Icons.description_outlined,
-              '/superadmin/reports',
-            ),
-            _AdminNavItem(
-              'Konfigurasi',
-              Icons.settings_outlined,
-              '/superadmin/config',
-            ),
-          ]),
-          _AdminMenuSection('Akun', [
-            _AdminNavItem(
-              'Keamanan Akun',
-              Icons.verified_user_outlined,
-              '/admin/account-security',
-            ),
-          ]),
-        ]
-      : const [
-          _AdminMenuSection('Operasional', [
-            _AdminNavItem('Mesin', Icons.recycling_outlined, '/admin/machines'),
-            _AdminNavItem(
-              'Pickup',
-              Icons.local_shipping_outlined,
-              '/admin/pickups',
-            ),
-            _AdminNavItem(
-              'Campaign',
-              Icons.campaign_outlined,
-              '/admin/campaigns',
-            ),
-            _AdminNavItem(
-              'Trip / Trash Bag',
-              Icons.luggage_outlined,
-              '/admin/trips',
-            ),
-          ]),
-          _AdminMenuSection('Relasi & Data', [
-            _AdminNavItem(
-              'Jenis & Tarif',
-              Icons.delete_outline,
-              '/admin/waste-types',
-            ),
-            _AdminNavItem(
-              'Mitra Pengepul',
-              Icons.handshake_outlined,
-              '/admin/partners',
-            ),
-            _AdminNavItem(
-              'Travel Agent',
-              Icons.badge_outlined,
-              '/admin/travel-agents',
-            ),
-          ]),
-          _AdminMenuSection('Monitoring', [
-            _AdminNavItem(
-              'Compliance',
-              Icons.fact_check_outlined,
-              '/admin/compliance',
-            ),
-            _AdminNavItem(
-              'Laporan',
-              Icons.description_outlined,
-              '/admin/reports',
-            ),
-          ]),
-          _AdminMenuSection('Akun', [
-            _AdminNavItem(
-              'Keamanan Akun',
-              Icons.verified_user_outlined,
-              '/admin/account-security',
-            ),
-            _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
-          ]),
-        ];
-
-  showModalBottomSheet(
+  showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: context.reloopSurfaceRaised,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (ctx) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              Align(
-                alignment: Alignment.center,
-                child: Container(
-                  width: 38,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: ctx.reloopBorder,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+    builder: (sheetContext) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (index, section) in menu.indexed) ...[
+              if (index > 0) const SizedBox(height: ReLoopSpacing.lg),
               Text(
-                'Layanan teratas',
+                section.title,
                 style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: ctx.reloopForeground,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: sheetContext.reloopForeground,
                 ),
               ),
-              const SizedBox(height: 16),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 4,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: .82,
-                ),
-                itemCount: topItems.length,
-                itemBuilder: (context, index) {
-                  final item = topItems[index];
-                  final active =
-                      location == item.route ||
-                      (item.route != '/profile' &&
-                          item.route != '/admin' &&
-                          item.route != '/superadmin' &&
-                          location.startsWith(item.route));
-                  final color = active ? ctx.reloopBrandText : ctx.reloopMuted;
-
-                  return InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      ctx.go(item.route);
-                    },
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 58,
-                          height: 58,
-                          decoration: BoxDecoration(
-                            color: active
-                                ? ctx.reloopBrandSoft
-                                : ctx.reloopSurface,
-                            borderRadius: BorderRadius.circular(18),
-                            border: Border.all(color: ctx.reloopBorder),
-                          ),
-                          child: Icon(item.icon, size: 27, color: color),
-                        ),
-                        const SizedBox(height: 7),
-                        Text(
-                          item.shortLabel ?? item.label,
-                          textAlign: TextAlign.center,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 11,
-                            height: 1.1,
-                            fontWeight: active
-                                ? FontWeight.w800
-                                : FontWeight.w600,
-                            color: active
-                                ? ctx.reloopBrandText
-                                : ctx.reloopForeground,
-                          ),
-                        ),
-                      ],
+              const SizedBox(height: ReLoopSpacing.sm),
+              QuickActionGrid(
+                fitTitles: titles,
+                children: [
+                  for (final item in section.items)
+                    QuickAction(
+                      icon: item.icon,
+                      title: item.label,
+                      selected: location.startsWith(item.route),
+                      onTap: () {
+                        Navigator.pop(sheetContext);
+                        sheetContext.go(item.route);
+                      },
                     ),
-                  );
-                },
+                ],
               ),
-              const SizedBox(height: 22),
-              Text(
-                'Layanan lainnya',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: ctx.reloopForeground,
-                ),
-              ),
-              const SizedBox(height: 14),
-              for (final section in sections) ...[
-                Text(
-                  section.title,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: ctx.reloopForeground,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                for (final item in section.items)
-                  _MoreServiceTile(
-                    item: item,
-                    active:
-                        location == item.route ||
-                        (item.route != '/profile' &&
-                            item.route != '/admin' &&
-                            item.route != '/superadmin' &&
-                            location.startsWith(item.route)),
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      ctx.go(item.route);
-                    },
-                  ),
-                const SizedBox(height: 14),
-              ],
             ],
-          ),
+          ],
         ),
-      );
-    },
+      ),
+    ),
   );
 }
 
@@ -752,150 +501,59 @@ class _AdminMenuSection {
   final List<_AdminNavItem> items;
 }
 
-class _MoreServiceTile extends StatelessWidget {
-  const _MoreServiceTile({
-    required this.item,
-    required this.active,
-    required this.onTap,
-  });
-
-  final _AdminNavItem item;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? context.reloopBrandText : context.reloopMuted;
-    return InkWell(
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: active ? context.reloopBrandSoft : context.reloopSurface,
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Icon(item.icon, color: color, size: 23),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: context.reloopForeground,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _serviceDescription(item.route),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: context.reloopMuted,
-                      fontSize: 11.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right_rounded, color: context.reloopMutedSoft),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-String _serviceDescription(String route) {
-  if (route.contains('machines')) return 'Pantau mesin dan kapasitas';
-  if (route.contains('pickups')) return 'Kelola permintaan pengambilan';
-  if (route.contains('campaigns')) return 'Atur program dan reward';
-  if (route.contains('waste-types')) {
-    return 'Kelola organik, anorganik, dan tarif';
-  }
-  if (route.contains('partners') || route.contains('partnerships')) {
-    return 'Kelola mitra pengepul';
-  }
-  if (route.contains('trips')) return 'Kelola trip dan QR trash bag';
-  if (route.contains('travel-agents')) return 'Invite dan pantau travel agent';
-  if (route.contains('compliance')) return 'Pantau kepatuhan rombongan';
-  if (route.contains('reports')) return 'Unduh dan cek laporan';
-  if (route.contains('users')) return 'Kelola akun pengguna';
-  if (route.contains('organizations')) return 'Kelola organisasi tenant';
-  if (route.contains('regions')) return 'Kelola wilayah layanan';
-  if (route.contains('account-security')) return 'MFA dan keamanan login';
-  if (route.contains('security')) return 'Pantau keamanan sistem';
-  if (route.contains('config')) return 'Atur konfigurasi global';
-  if (route.contains('audit')) return 'Lihat jejak audit';
-  if (route == '/profile') return 'Pengaturan akun';
-  return 'Buka layanan administrasi';
-}
-
 const _adminDesktop = [
-  _AdminNavItem('Dashboard', Icons.space_dashboard_outlined, '/admin'),
-  _AdminNavItem('Mesin', Icons.recycling_outlined, '/admin/machines'),
-  _AdminNavItem('Pickup', Icons.local_shipping_outlined, '/admin/pickups'),
-  _AdminNavItem('Campaign', Icons.campaign_outlined, '/admin/campaigns'),
+  _AdminNavItem('Dashboard', ReLoopIcons.dashboard, '/admin'),
+  _AdminNavItem('Mesin', ReLoopIcons.machine, '/admin/machines'),
+  _AdminNavItem('Pickup', ReLoopIcons.pickup, '/admin/pickups'),
+  _AdminNavItem('Campaign', ReLoopIcons.campaign, '/admin/campaigns'),
   _AdminNavItem(
     'Jenis Sampah & Tarif',
-    Icons.delete_outline,
+    ReLoopIcons.wasteType,
     '/admin/waste-types',
   ),
-  _AdminNavItem('Mitra Pengepul', Icons.handshake_outlined, '/admin/partners'),
-  _AdminNavItem('Trip / Trash Bag', Icons.luggage_outlined, '/admin/trips'),
-  _AdminNavItem('Travel Agent', Icons.badge_outlined, '/admin/travel-agents'),
-  _AdminNavItem('Compliance', Icons.fact_check_outlined, '/admin/compliance'),
-  _AdminNavItem('Laporan', Icons.description_outlined, '/admin/reports'),
-  _AdminNavItem('Keamanan Akun', Icons.verified_user_outlined, '/admin/account-security'),
-  _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
+  _AdminNavItem('Mitra Pengepul', ReLoopIcons.partner, '/admin/partners'),
+  _AdminNavItem('Trip & Trash Bag', ReLoopIcons.trip, '/admin/trips'),
+  _AdminNavItem('Travel Agent', ReLoopIcons.travelAgent, '/admin/travel-agents'),
+  _AdminNavItem('Kepatuhan', ReLoopIcons.compliance, '/admin/compliance'),
+  _AdminNavItem('Laporan', ReLoopIcons.report, '/admin/reports'),
+  _AdminNavItem('Keamanan Akun', ReLoopIcons.accountSecurity, '/admin/account-security'),
+  _AdminNavItem('Profil', ReLoopIcons.user, '/profile'),
 ];
 
 const _superadminDesktop = [
-  _AdminNavItem('Dashboard', Icons.space_dashboard_outlined, '/superadmin'),
+  _AdminNavItem('Dashboard', ReLoopIcons.dashboard, '/superadmin'),
   _AdminNavItem(
     'Organisasi',
-    Icons.business_outlined,
+    ReLoopIcons.organization,
     '/superadmin/organizations',
   ),
-  _AdminNavItem('Mesin', Icons.recycling_outlined, '/superadmin/machines'),
-  _AdminNavItem('Pengguna', Icons.people_outline, '/superadmin/users'),
+  _AdminNavItem('Mesin', ReLoopIcons.machine, '/superadmin/machines'),
+  _AdminNavItem('Pengguna', ReLoopIcons.users, '/superadmin/users'),
   _AdminNavItem(
     'Kemitraan',
-    Icons.handshake_outlined,
+    ReLoopIcons.partner,
     '/superadmin/partnerships',
   ),
   _AdminNavItem(
-    'Redemption',
-    Icons.account_balance_wallet_outlined,
+    'Pencairan',
+    ReLoopIcons.redemption,
     '/superadmin/redemptions',
   ),
   _AdminNavItem(
     'Rekonsiliasi',
-    Icons.rule_folder_outlined,
+    ReLoopIcons.reconciliation,
     '/superadmin/reconciliation',
   ),
-  _AdminNavItem('Log Keamanan', Icons.shield_outlined, '/superadmin/security'),
-  _AdminNavItem('Wilayah', Icons.public_outlined, '/superadmin/regions'),
+  _AdminNavItem('Log Keamanan', ReLoopIcons.securityAlert, '/superadmin/security'),
+  _AdminNavItem('Wilayah', ReLoopIcons.region, '/superadmin/regions'),
   _AdminNavItem(
     'Jenis Sampah & Tarif',
-    Icons.delete_outline,
+    ReLoopIcons.wasteType,
     '/superadmin/waste-types',
   ),
-  _AdminNavItem('Konfigurasi', Icons.settings_outlined, '/superadmin/config'),
-  _AdminNavItem('Audit Log', Icons.history_rounded, '/superadmin/audit'),
-  _AdminNavItem('Laporan', Icons.description_outlined, '/superadmin/reports'),
-  _AdminNavItem('Keamanan Akun', Icons.verified_user_outlined, '/admin/account-security'),
-  _AdminNavItem('Profil', Icons.person_outline_rounded, '/profile'),
+  _AdminNavItem('Konfigurasi', ReLoopIcons.settings, '/superadmin/config'),
+  _AdminNavItem('Audit Log', ReLoopIcons.audit, '/superadmin/audit'),
+  _AdminNavItem('Laporan', ReLoopIcons.report, '/superadmin/reports'),
+  _AdminNavItem('Keamanan Akun', ReLoopIcons.accountSecurity, '/admin/account-security'),
+  _AdminNavItem('Profil', ReLoopIcons.user, '/profile'),
 ];

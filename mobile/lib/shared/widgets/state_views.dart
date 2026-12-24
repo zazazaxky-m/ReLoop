@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 import 'reloop_button.dart';
 
 /// A consistent full-width empty state (icon + title + optional description)
@@ -59,7 +60,7 @@ class ReLoopErrorState extends StatelessWidget {
     super.key,
     required this.message,
     this.onRetry,
-    this.icon = Icons.cloud_off_rounded,
+    this.icon = ReLoopIcons.offline,
     this.retryLabel = 'Coba lagi',
   });
 
@@ -87,7 +88,7 @@ class ReLoopErrorState extends StatelessWidget {
               const SizedBox(height: ReLoopSpacing.xl),
               ReLoopButton(
                 label: retryLabel,
-                icon: Icons.refresh_rounded,
+                icon: ReLoopIcons.refresh,
                 variant: ReLoopButtonVariant.outline,
                 expanded: false,
                 onPressed: onRetry,

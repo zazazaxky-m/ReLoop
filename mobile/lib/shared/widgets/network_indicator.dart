@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/connectivity_provider.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class NetworkAwareWidget extends StatelessWidget {
   final Widget child;
@@ -29,7 +30,7 @@ class NetworkAwareWidget extends StatelessWidget {
         bottom: false,
         child: Row(
           children: [
-            Icon(Icons.wifi_off, color: Colors.white, size: 16),
+            Icon(ReLoopIcons.noNetwork, color: Colors.white, size: 16),
             SizedBox(width: 8),
             Expanded(
               child: Text(

@@ -2,159 +2,59 @@ import 'package:flutter/material.dart';
 
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import 'word_fit_text.dart';
 
-enum QuickActionTone { green, blue, amber, teal }
-
+/// A shortcut to a screen: a flat tile with the screen's icon and its name
+/// below. All tiles look alike, so the icon and name do the telling apart.
 class QuickAction extends StatelessWidget {
   const QuickAction({
     super.key,
     required this.icon,
     required this.title,
-    required this.description,
     this.onTap,
-    this.color,
-    this.tone,
-    this.badge,
+    this.selected = false,
   });
 
   final IconData icon;
   final String title;
-  final String description;
   final VoidCallback? onTap;
-  final Color? color;
-  final QuickActionTone? tone;
-  final String? badge;
 
-  QuickActionTone get _resolvedTone {
-    if (tone != null) return tone!;
-    if (color == ReLoopColors.info) return QuickActionTone.blue;
-    if (color == ReLoopColors.statusFull || color == ReLoopColors.warning) {
-      return QuickActionTone.amber;
-    }
-    if (color == ReLoopColors.accent) return QuickActionTone.teal;
-    return QuickActionTone.green;
-  }
+  /// Marks the screen that is open now.
+  final bool selected;
 
-  ({Color background, Color icon, Color soft}) _colors(BuildContext context) {
-    return switch (_resolvedTone) {
-      QuickActionTone.green => (
-        background: ReLoopColors.brand600,
-        icon: Colors.white,
-        soft: context.isDarkMode ? const Color(0xFF173D26) : ReLoopColors.brand50,
-      ),
-      QuickActionTone.blue => (
-        background: const Color(0xFF2877D5),
-        icon: Colors.white,
-        soft: context.isDarkMode ? const Color(0xFF172D49) : const Color(0xFFEDF5FF),
-      ),
-      QuickActionTone.amber => (
-        background: const Color(0xFFE48B19),
-        icon: Colors.white,
-        soft: context.isDarkMode ? const Color(0xFF3E2B18) : const Color(0xFFFFF5E7),
-      ),
-      QuickActionTone.teal => (
-        background: const Color(0xFF159A91),
-        icon: Colors.white,
-        soft: context.isDarkMode ? const Color(0xFF173936) : const Color(0xFFEAF9F7),
-      ),
-    };
-  }
+  static const _titleStyle = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.2);
 
   @override
   Widget build(BuildContext context) {
-    final palette = _colors(context);
-    return Semantics(
-      button: true,
-      label: '$title. $description',
-      child: Material(
-        color: Colors.transparent,
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        selected: selected ? true : null,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: ReLoopRadius.brLg,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: palette.soft,
-                        borderRadius: BorderRadius.circular(21),
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: 50,
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: palette.background,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: palette.background.withValues(alpha: .2),
-                                blurRadius: 12,
-                                offset: const Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: Icon(icon, color: palette.icon, size: 27),
-                        ),
-                      ),
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: selected ? context.reloopBrandSoft : context.reloopSurfaceRaised,
+                    borderRadius: ReLoopRadius.brLg,
+                    border: Border.all(
+                      color: selected ? context.reloopBrandText : context.reloopBorder,
                     ),
-                    if (badge != null)
-                      Positioned(
-                        top: -5,
-                        right: -7,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1D211E),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: context.reloopBackground, width: 2),
-                          ),
-                          child: Text(
-                            badge!,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                  ),
+                  child: Icon(icon, color: context.reloopBrandText, size: 24),
                 ),
                 const SizedBox(height: ReLoopSpacing.sm),
-                Text(
+                WordFitText(
                   title,
                   textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: context.reloopForeground,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    height: 1.15,
-                  ),
-                ),
-                const SizedBox(height: ReLoopSpacing.xs),
-                Text(
-                  description,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: context.reloopMuted,
-                    fontSize: 12,
-                    height: 1.2,
-                  ),
+                  maxLines: 2,
+                  style: _titleStyle.copyWith(color: context.reloopForeground),
                 ),
               ],
             ),
@@ -167,7 +67,8 @@ class QuickAction extends StatelessWidget {
 
 /// Lays [children] out in rows of [columns]. Unlike a fixed-ratio GridView,
 /// each row is as tall as its content, so tiles never overflow on narrow
-/// screens or with a larger system font.
+/// screens or with a larger system font. When a title does not fit its tile,
+/// all titles shrink together.
 class QuickActionGrid extends StatelessWidget {
   const QuickActionGrid({
     super.key,
@@ -175,12 +76,17 @@ class QuickActionGrid extends StatelessWidget {
     this.columns = 4,
     this.spacing = 8,
     this.runSpacing = ReLoopSpacing.md,
+    this.fitTitles,
   });
 
   final List<Widget> children;
   final int columns;
   final double spacing;
   final double runSpacing;
+
+  /// Titles of all tiles that are shown together, when they are spread over
+  /// several grids: every grid then uses the same text size.
+  final List<String>? fitTitles;
 
   @override
   Widget build(BuildContext context) {
@@ -194,6 +100,18 @@ class QuickActionGrid extends StatelessWidget {
       if (rows.isNotEmpty) rows.add(SizedBox(height: runSpacing));
       rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: cells));
     }
-    return Column(mainAxisSize: MainAxisSize.min, children: rows);
+    final titles =
+        fitTitles ?? [for (final action in children.whereType<QuickAction>()) action.title];
+    return LayoutBuilder(
+      builder: (context, constraints) => WordFit(
+        factor: longestWordFit(
+          context,
+          titles,
+          QuickAction._titleStyle,
+          (constraints.maxWidth - spacing * (columns - 1)) / columns,
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: rows),
+      ),
+    );
   }
 }

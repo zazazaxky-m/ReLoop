@@ -12,6 +12,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class PengepulDashboardScreen extends StatefulWidget {
   const PengepulDashboardScreen({super.key});
@@ -109,7 +110,7 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
         children: [
           const SizedBox(height: 140),
           Icon(
-            Icons.cloud_off_rounded,
+            ReLoopIcons.offline,
             size: 48,
             color: context.reloopMutedSoft,
           ),
@@ -130,7 +131,9 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
           children: [
             Expanded(
               child: Text(
-                'Dashboard',
+                'Halo, $firstName',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: context.reloopForeground,
                   fontSize: 20,
@@ -145,13 +148,8 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
         const SizedBox(height: 6),
         const PromoCarousel(),
         const SizedBox(height: 16),
-        _CollectorSummary(
-          firstName: firstName,
-          onProfile: () => context.push('/profile'),
-        ),
-        const SizedBox(height: 22),
         Text(
-          'Akses Cepat',
+          'Akses cepat',
           style: TextStyle(
             color: context.reloopForeground,
             fontSize: 17,
@@ -164,31 +162,23 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
           spacing: 8,
           children: [
             QuickAction(
-              icon: Icons.local_shipping_outlined,
+              icon: ReLoopIcons.pickup,
               title: 'Tugas Pickup',
-              description: 'Lihat tugas',
-              tone: QuickActionTone.amber,
               onTap: () => context.push('/pickup'),
             ),
             QuickAction(
-              icon: Icons.beach_access_outlined,
+              icon: ReLoopIcons.tourism,
               title: 'Wisata',
-              description: 'Pickup trip',
-              tone: QuickActionTone.green,
               onTap: () => context.push('/pengepul/tourism-pickups'),
             ),
             QuickAction(
-              icon: Icons.map_outlined,
+              icon: ReLoopIcons.map,
               title: 'Peta Mesin',
-              description: 'Cari mesin',
-              tone: QuickActionTone.blue,
               onTap: () => context.push('/map'),
             ),
             QuickAction(
-              icon: Icons.location_on_outlined,
+              icon: ReLoopIcons.location,
               title: 'Area Layanan',
-              description: 'Kelola mitra',
-              tone: QuickActionTone.teal,
               onTap: () => context.push('/pengepul/area'),
             ),
           ],
@@ -204,32 +194,24 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Tugas aktif',
-                value: _activeTasks.toString(),
-                emphasis: _activeTasks > 0,
-                icon: Icons.local_shipping,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Mitra aktif',
-                value: _activePartners.toString(),
-                icon: Icons.location_on_outlined,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        MetricCard(
-          label: 'Mesin penuh',
-          value: _fullMachines.toString(),
-          icon: Icons.recycling,
-        ),
+        MetricRows(children: [
+          MetricCard(
+            label: 'Tugas aktif',
+            value: _activeTasks.toString(),
+            emphasis: _activeTasks > 0,
+            icon: ReLoopIcons.pickup,
+          ),
+          MetricCard(
+            label: 'Mesin penuh',
+            value: _fullMachines.toString(),
+            icon: ReLoopIcons.fillLevel,
+          ),
+          MetricCard(
+            label: 'Mitra aktif',
+            value: _activePartners.toString(),
+            icon: ReLoopIcons.partner,
+          ),
+        ]),
         const SizedBox(height: 24),
         _SectionTitle(
           title: 'Tugas pickup terbaru',
@@ -266,11 +248,6 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
         child: ReLoopCard(
           child: Row(
             children: [
-              const _ActivityIcon(
-                icon: Icons.local_shipping_rounded,
-                tone: QuickActionTone.amber,
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,11 +299,6 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
         child: ReLoopCard(
           child: Row(
             children: [
-              const _ActivityIcon(
-                icon: Icons.recycling_rounded,
-                tone: QuickActionTone.blue,
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -372,70 +344,6 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
   }
 }
 
-class _CollectorSummary extends StatelessWidget {
-  const _CollectorSummary({
-    required this.firstName,
-    required this.onProfile,
-  });
-
-  final String firstName;
-  final VoidCallback onProfile;
-
-  @override
-  Widget build(BuildContext context) {
-    return ReLoopCard(
-      padding: const EdgeInsets.fromLTRB(16, 15, 12, 15),
-      child: Row(
-        children: [
-          InkWell(
-            onTap: onProfile,
-            borderRadius: BorderRadius.circular(20),
-            child: CircleAvatar(
-              radius: 23,
-              backgroundColor: context.reloopBrandSoftStrong,
-              child: Text(
-                firstName.isEmpty ? '?' : firstName[0].toUpperCase(),
-                style: TextStyle(
-                  color: context.reloopBrandText,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: InkWell(
-              onTap: onProfile,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Halo, $firstName!',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -.3,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Siap untuk mengambil sampah hari ini?',
-                    style: TextStyle(
-                      color: context.reloopMuted,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title, this.action, this.onAction});
 
@@ -460,46 +368,6 @@ class _SectionTitle extends StatelessWidget {
         if (action != null)
           TextButton(onPressed: onAction, child: Text(action!)),
       ],
-    );
-  }
-}
-
-class _ActivityIcon extends StatelessWidget {
-  const _ActivityIcon({required this.icon, required this.tone});
-
-  final IconData icon;
-  final QuickActionTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    // Only amber and blue are used by the dashboard's _ActivityIcon slots;
-    // QuickAction renders its own palette for the green/teal tones.
-    final (color, softColor) = switch (tone) {
-      QuickActionTone.amber => (
-          context.isDarkMode ? const Color(0xFFFCD34D) : ReLoopColors.warning,
-          context.isDarkMode ? const Color(0xFF3E2B18) : const Color(0xFFFFF5E7),
-        ),
-      QuickActionTone.blue => (
-          context.isDarkMode ? const Color(0xFF93C5FD) : ReLoopColors.info,
-          context.isDarkMode ? const Color(0xFF172D49) : const Color(0xFFEDF5FF),
-        ),
-      // Green and teal tones are never used by callers today; fall back to
-      // the brand palette to keep the switch exhaustive.
-      // coverage:ignore-start
-      QuickActionTone.green || QuickActionTone.teal => (
-          context.reloopBrandText,
-          context.reloopBrandSoft,
-        ),
-      // coverage:ignore-end
-    };
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: softColor,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Icon(icon, color: color, size: 20),
     );
   }
 }

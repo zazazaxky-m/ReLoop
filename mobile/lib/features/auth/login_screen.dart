@@ -8,6 +8,7 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key}); // coverage:ignore-line
@@ -168,27 +169,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   color: context.reloopSurfaceRaised,
                   borderRadius: ReLoopRadius.brLg,
                   border: Border.all(color: context.reloopBorder),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: context.isDarkMode ? .38 : .08),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'SELAMAT DATANG KEMBALI',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.6,
-                        color: context.reloopBrandText,
-                      ),
-                    ),
-                    ReLoopSpacing.gap8,
                     Text(
                       'Masuk ke ReLoop',
                       style: TextStyle(
@@ -196,15 +180,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         fontWeight: FontWeight.w900,
                         color: context.reloopForeground,
                         letterSpacing: -0.5,
-                      ),
-                    ),
-                    ReLoopSpacing.gap8,
-                    Text(
-                      'Lanjutkan aksi baikmu dari sini.',
-                      style: TextStyle(
-                        color: context.reloopMuted,
-                        fontSize: 14,
-                        height: 1.5,
                       ),
                     ),
                     const SizedBox(height: ReLoopSpacing.xxl),
@@ -225,7 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             decoration: InputDecoration(
                               hintText: 'nama@email.com',
                               prefixIcon: Icon(
-                                Icons.mail_outline,
+                                ReLoopIcons.email,
                                 size: 20,
                                 color: context.reloopMutedSoft,
                               ),
@@ -258,15 +233,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             decoration: InputDecoration(
                               hintText: '••••••••',
                               prefixIcon: Icon(
-                                Icons.lock_outline,
+                                ReLoopIcons.lock,
                                 size: 20,
                                 color: context.reloopMutedSoft,
                               ),
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
+                                      ? ReLoopIcons.hide
+                                      : ReLoopIcons.show,
                                   size: 20,
                                   color: context.reloopMutedSoft,
                                 ),
@@ -325,7 +300,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         child: Row(
                           children: [
-                            Icon(Icons.error_outline,
+                            Icon(ReLoopIcons.error,
                                 size: 16, color: context.reloopTone('danger').text),
                             ReLoopSpacing.gap8,
                             Expanded(
@@ -368,8 +343,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           onPressed: _attemptBiometricLogin,
                           icon: Icon(
                             _biometricType == 'Face ID'
-                                ? Icons.face
-                                : Icons.fingerprint,
+                                ? ReLoopIcons.face
+                                : ReLoopIcons.fingerprint,
                             color: context.reloopBrandText,
                           ),
                           label: Text(

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 /// Bell icon with an unread badge for dashboard headers. Fetches the unread
 /// count once on mount and again whenever the widget is rebuilt after
@@ -55,7 +56,7 @@ class _NotificationBellState extends State<NotificationBell> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Icon(Icons.notifications_none_rounded,
+            Icon(ReLoopIcons.notification,
                 size: 24, color: context.reloopForeground),
             if (_unread > 0)
               Positioned(

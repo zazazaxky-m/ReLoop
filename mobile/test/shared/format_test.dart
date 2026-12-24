@@ -71,4 +71,18 @@ void main() {
       expect(formatDateIso('bukan'), 'bukan');
     });
   });
+
+  test('joinFacts leaves out what is missing', () {
+    expect(joinFacts(['MAC-1', null, '', 'Penuh']), 'MAC-1 · Penuh');
+    expect(joinFacts([null, '']), '');
+  });
+
+  test('formatPeriod handles a missing start or end', () {
+    const start = '2026-01-01T05:00:00Z';
+    const end = '2026-12-30T05:00:00Z';
+    expect(formatPeriod(start, end), '1/1/2026 – 30/12/2026');
+    expect(formatPeriod(start, null), 'Mulai 1/1/2026');
+    expect(formatPeriod(null, end), 'Sampai 30/12/2026');
+    expect(formatPeriod(null, null), isNull);
+  });
 }

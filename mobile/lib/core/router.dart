@@ -55,6 +55,7 @@ import '../shared/widgets/reloop_logo.dart';
 import '../services/notification_service.dart';
 import '../services/analytics_service.dart';
 import '../theme/colors.dart';
+import '../theme/icons.dart';
 
 class AppRouter {
   final AuthProvider authProvider;
@@ -428,7 +429,7 @@ class AppRouter {
             pageBuilder: (context, state) => _shellPage(
               key: state.pageKey,
               child: const SuperadminResourceScreen(
-                title: 'Redemption',
+                title: 'Pencairan',
                 endpoint: '/api/redemptions?queue=1',
                 rootKey: 'redemptions',
                 primaryFields: ['amount'],
@@ -729,7 +730,9 @@ class _CustomBottomNavBar extends StatelessWidget {
                       item['label'] as String,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: color),
+                      // The bar has a fixed height, so its labels grow only a little.
+                      textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+                      style: TextStyle(fontSize: 11, height: 1.2, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: color),
                     ),
                   ],
                 ),
@@ -743,19 +746,19 @@ class _CustomBottomNavBar extends StatelessWidget {
 }
 
 const _userNavItems = [
-  {'path': '/dashboard', 'icon': Icons.dashboard_outlined, 'selectedIcon': Icons.dashboard_rounded, 'label': 'Beranda'},
-  {'path': '/map', 'icon': Icons.map_outlined, 'selectedIcon': Icons.map, 'label': 'Peta'},
-  {'path': '/scan', 'icon': Icons.qr_code_scanner_outlined, 'selectedIcon': Icons.qr_code_scanner, 'label': 'Scan'},
-  {'path': '/wallet', 'icon': Icons.account_balance_wallet_outlined, 'selectedIcon': Icons.account_balance_wallet, 'label': 'Dompet'},
-  {'path': '/profile', 'icon': Icons.person_outline_rounded, 'selectedIcon': Icons.person_rounded, 'label': 'Profil'},
+  {'path': '/dashboard', 'icon': ReLoopIcons.dashboard, 'selectedIcon': ReLoopIcons.dashboard, 'label': 'Beranda'},
+  {'path': '/map', 'icon': ReLoopIcons.map, 'selectedIcon': ReLoopIcons.map, 'label': 'Peta'},
+  {'path': '/scan', 'icon': ReLoopIcons.scan, 'selectedIcon': ReLoopIcons.scan, 'label': 'Scan'},
+  {'path': '/wallet', 'icon': ReLoopIcons.wallet, 'selectedIcon': ReLoopIcons.wallet, 'label': 'Dompet'},
+  {'path': '/profile', 'icon': ReLoopIcons.user, 'selectedIcon': ReLoopIcons.user, 'label': 'Profil'},
 ];
 
 const _pengepulNavItems = [
-  {'path': '/pengepul/dashboard', 'icon': Icons.dashboard_outlined, 'selectedIcon': Icons.dashboard_rounded, 'label': 'Dashboard'},
-  {'path': '/pickup', 'icon': Icons.local_shipping_outlined, 'selectedIcon': Icons.local_shipping, 'label': 'Tugas'},
-  {'path': '/map', 'icon': Icons.map_outlined, 'selectedIcon': Icons.map, 'label': 'Peta'},
-  {'path': '/pengepul/area', 'icon': Icons.location_on_outlined, 'selectedIcon': Icons.location_on, 'label': 'Area'},
-  {'path': '/profile', 'icon': Icons.person_outline_rounded, 'selectedIcon': Icons.person_rounded, 'label': 'Profil'},
+  {'path': '/pengepul/dashboard', 'icon': ReLoopIcons.dashboard, 'selectedIcon': ReLoopIcons.dashboard, 'label': 'Beranda'},
+  {'path': '/pickup', 'icon': ReLoopIcons.pickup, 'selectedIcon': ReLoopIcons.pickup, 'label': 'Tugas'},
+  {'path': '/map', 'icon': ReLoopIcons.map, 'selectedIcon': ReLoopIcons.map, 'label': 'Peta'},
+  {'path': '/pengepul/area', 'icon': ReLoopIcons.location, 'selectedIcon': ReLoopIcons.location, 'label': 'Area'},
+  {'path': '/profile', 'icon': ReLoopIcons.user, 'selectedIcon': ReLoopIcons.user, 'label': 'Profil'},
 ];
 
 /// [buildPage] for pages inside the ShellRoute: Android back on a page with

@@ -13,6 +13,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 
 const _terminalSessionStatuses = {'COMPLETED', 'CANCELLED', 'EXPIRED'};
 const double _reticleSize = 260;
@@ -432,7 +433,7 @@ class ScanScreenState extends State<ScanScreen>
     final torchOn = state.torchState == TorchState.on;
     final unavailable = state.torchState == TorchState.unavailable;
     return _CircleIconButton(
-      icon: torchOn ? Icons.flash_on : Icons.flash_off,
+      icon: torchOn ? ReLoopIcons.torchOn : ReLoopIcons.torchOff,
       active: torchOn,
       onPressed: unavailable ? null : () => unawaited(_controller.toggleTorch()),
     );
@@ -472,7 +473,7 @@ class ScanScreenState extends State<ScanScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                denied ? Icons.no_photography_outlined : Icons.videocam_off_outlined,
+                denied ? ReLoopIcons.cameraOff : ReLoopIcons.cameraOff,
                 size: 56,
                 color: context.reloopMuted,
               ),
@@ -495,7 +496,7 @@ class ScanScreenState extends State<ScanScreen>
               const SizedBox(height: ReLoopSpacing.xl),
               ReLoopButton(
                 label: 'Coba lagi',
-                icon: Icons.refresh,
+                icon: ReLoopIcons.refresh,
                 expanded: false,
                 onPressed: () => unawaited(_restartCamera()),
               ),
@@ -535,7 +536,7 @@ class ScanScreenState extends State<ScanScreen>
             const SizedBox(height: ReLoopSpacing.md),
             ReLoopButton(
               label: 'Scan lagi',
-              icon: Icons.qr_code_scanner,
+              icon: ReLoopIcons.scan,
               variant: ReLoopButtonVariant.ghost,
               onPressed: _resumeScanning,
             ),
@@ -548,7 +549,7 @@ class ScanScreenState extends State<ScanScreen>
             const SizedBox(height: ReLoopSpacing.md),
             ReLoopButton(
               label: 'Masukkan kode manual',
-              icon: Icons.keyboard_alt_outlined,
+              icon: ReLoopIcons.keyboard,
               variant: ReLoopButtonVariant.ghost,
               size: ReLoopButtonSize.sm,
               onPressed: _showManualEntryDialog,
@@ -589,7 +590,7 @@ class ScanScreenState extends State<ScanScreen>
             child: Column(
               children: [
                 Icon(
-                  result.resumed ? Icons.refresh : Icons.check_circle,
+                  result.resumed ? ReLoopIcons.refresh : ReLoopIcons.done,
                   color: ReLoopColors.brand500,
                   size: 48,
                 ),

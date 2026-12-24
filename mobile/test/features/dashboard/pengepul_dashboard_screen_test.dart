@@ -180,10 +180,13 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Halo, Budi!'), findsOneWidget);
+    expect(find.text('Halo, Budi'), findsOneWidget);
     expect(find.text('Tugas Pickup'), findsOneWidget);
     expect(find.text('Wisata'), findsOneWidget);
     expect(find.text('Ringkasan Operasional'), findsOneWidget);
+    // The greeting is the page title, not a card of its own.
+    expect(find.text('Dashboard'), findsNothing);
+    expect(find.byType(CircleAvatar), findsNothing);
     expect(find.text('Mesin Mitra 1'), findsOneWidget);
     expect(find.text('Mesin Penuh'), findsOneWidget);
     expect(find.text('98%'), findsOneWidget);
@@ -236,12 +239,6 @@ void main() {
     await tester.tap(find.text('Lihat peta'));
     await tester.pumpAndSettle();
     expect(find.text('MAP'), findsOneWidget);
-
-    await tester.pumpWidget(buildApp());
-    await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Halo, Budi!'));
-    await tester.pumpAndSettle();
-    expect(find.text('PROFILE'), findsOneWidget);
   });
 
   testWidgets('shows empty task and machine rows', (tester) async {
@@ -303,6 +300,6 @@ void main() {
     stubDashboardApis(empty: true);
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    expect(find.textContaining('Halo, Budi!'), findsOneWidget);
+    expect(find.text('Halo, Budi'), findsOneWidget);
   });
 }

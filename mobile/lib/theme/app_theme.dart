@@ -83,7 +83,7 @@ class AppTheme {
           color: foreground,
         ),
         bodyLarge: TextStyle(fontSize: 15, height: 1.45, color: foreground),
-        bodyMedium: TextStyle(fontSize: 13, height: 1.4, color: muted),
+        bodyMedium: TextStyle(fontSize: 13, height: 1.4, color: foreground),
         labelLarge: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w600,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class ErrorBoundary extends StatelessWidget {
   final Widget child;
@@ -41,7 +42,7 @@ class ErrorBoundary extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.error_outline, size: 64, color: context.reloopMutedSoft),
+                Icon(ReLoopIcons.error, size: 64, color: context.reloopMutedSoft),
                 const SizedBox(height: 16),
                 Text(
                   message ?? 'Terjadi kesalahan yang tidak terduga',
@@ -52,7 +53,7 @@ class ErrorBoundary extends StatelessWidget {
                   const SizedBox(height: 24),
                   ElevatedButton.icon(
                     onPressed: onRetry,
-                    icon: const Icon(Icons.refresh, size: 18),
+                    icon: const Icon(ReLoopIcons.refresh, size: 18),
                     label: const Text('Coba Lagi'),
                   ),
                 ],

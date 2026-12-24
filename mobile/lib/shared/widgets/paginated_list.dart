@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class PaginatedList<T> extends StatefulWidget {
   final Future<PaginatedResult<T>> Function(String? cursor) fetcher;
@@ -124,7 +125,7 @@ class _PaginatedListState<T> extends State<PaginatedList<T>> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: context.reloopMuted)),
             const SizedBox(height: 12),

@@ -7,7 +7,9 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
+import '../../shared/widgets/word_fit_text.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'machine_report_form.dart';
 
 class MachineDetailScreen extends StatefulWidget {
@@ -60,7 +62,7 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_machine?.name ?? 'Mesin')),
+      appBar: AppBar(title: const Text('Detail Mesin')),
       body: _isLoading
           ? const SkeletonDashboard()
           : _error != null
@@ -68,7 +70,7 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+                      Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
                       const SizedBox(height: 12),
                       Text(_error!, style: TextStyle(color: context.reloopMuted)),
                       const SizedBox(height: 12),
@@ -80,8 +82,6 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
                   padding: const EdgeInsets.all(16),
                   children: [
                     _buildStatusCard(),
-                    const SizedBox(height: 16),
-                    _buildInfoCard(),
                     const SizedBox(height: 16),
                     _buildWasteTypesCard(),
                     const SizedBox(height: 16),
@@ -96,123 +96,58 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
 
   Widget _buildStatusCard() {
     final m = _machine!;
-
-    Color statusColor;
-    switch (m.status) {
-      case 'ONLINE': statusColor = ReLoopColors.statusOnline; break;
-      case 'FULL': statusColor = ReLoopColors.statusFull; break;
-      case 'ERROR': statusColor = ReLoopColors.statusError; break;
-      case 'MAINTENANCE': statusColor = ReLoopColors.statusMaintenance; break;
-      default: statusColor = ReLoopColors.statusOffline;
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: statusColor.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: statusColor.withValues(alpha: 0.3)),
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: statusColor,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.recycling, color: Colors.white, size: 32),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            m.name,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: statusColor,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              StatusBadge(statusKey: m.status),
-              const SizedBox(width: 8),
-              Text(
-                'Kode: ${m.machineCode}',
-                style: TextStyle(
-                  color: context.reloopMuted,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-          if (m.fillLevelPercent > 0) ...[
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: LinearProgressIndicator(
-                value: m.fillLevelPercent / 100,
-                minHeight: 10,
-                backgroundColor: context.reloopSurfaceSoft,
-                valueColor: AlwaysStoppedAnimation<Color>(statusColor),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Kapasitas: ${m.fillLevelPercent}%',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.reloopForeground),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoCard() {
-    final m = _machine!;
+    final statusColor = switch (m.status) {
+      'ONLINE' => ReLoopColors.statusOnline,
+      'FULL' => ReLoopColors.statusFull,
+      'ERROR' => ReLoopColors.statusError,
+      'MAINTENANCE' => ReLoopColors.statusMaintenance,
+      _ => ReLoopColors.statusOffline,
+    };
 
     return ReLoopCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ReLoopCardTitle(title: 'Informasi Mesin'),
-          const SizedBox(height: 12),
-          _infoRow('Nama', m.name),
-          _infoRow('Kode', m.machineCode),
-          if (m.organizationName != null)
-            _infoRow('Organisasi', m.organizationName!),
-          _infoRow('Status', m.status),
-          _infoRow('Kapasitas', '${m.fillLevelPercent}%'),
-          if (m.latitude != null && m.longitude != null)
-            _infoRow('Lokasi', '${m.latitude!.toStringAsFixed(6)}, ${m.longitude!.toStringAsFixed(6)}'),
-        ],
-      ),
-    );
-  }
-
-  Widget _infoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 100,
-            child: Text(
-              label,
-              style: TextStyle(color: context.reloopMutedSoft, fontSize: 13),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: WordFitText(
+                  m.name,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    height: 1.25,
+                    color: context.reloopForeground,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              StatusBadge(statusKey: m.status),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            [m.machineCode, if (m.organizationName != null) m.organizationName!].join(' · '),
+            style: TextStyle(color: context.reloopMuted, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              value: m.fillLevelPercent / 100,
+              minHeight: 8,
+              backgroundColor: context.reloopSurfaceSoft,
+              valueColor: AlwaysStoppedAnimation<Color>(statusColor),
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: TextStyle(
-                fontWeight: FontWeight.w600,
-                color: context.reloopForeground,
-                fontSize: 13,
-              ),
+          const SizedBox(height: 6),
+          Text(
+            'Terisi ${m.fillLevelPercent}%',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: context.reloopForeground,
             ),
           ),
         ],
@@ -277,17 +212,6 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: context.reloopBrandSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(Icons.recycling,
-                          color: context.reloopBrandText, size: 18),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         formatDateTimeIso(s.startedAt),
@@ -310,7 +234,7 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
   Widget _buildReportButton() {
     return ReLoopButton(
       label: 'Laporkan Masalah',
-      icon: Icons.report_problem_outlined,
+      icon: ReLoopIcons.warning,
       variant: ReLoopButtonVariant.outline,
       onPressed: () {
         Navigator.of(context).push(

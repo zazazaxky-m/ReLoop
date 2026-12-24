@@ -216,7 +216,7 @@ void main() {
     expect(find.text('Status tahanan tidak sesuai'), findsOneWidget);
     // Statuses use the Indonesian badge labels, never the raw enum codes.
     expect(find.text('Sukses'), findsOneWidget);
-    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Menunggu'), findsOneWidget);
     expect(find.textContaining('SUCCESS'), findsNothing);
     expect(find.textContaining('PENDING'), findsNothing);
   });

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -20,7 +21,7 @@ class AboutScreen extends StatelessWidget {
                 color: ReLoopColors.brand500,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Icon(Icons.recycling, color: Colors.white, size: 48),
+              child: const Icon(ReLoopIcons.machine, color: Colors.white, size: 48),
             ),
             const SizedBox(height: 16),
             const Text('ReLoop', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: ReLoopColors.foreground)),

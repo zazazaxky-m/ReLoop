@@ -1,68 +1,67 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
 
+/// One row of choices that scrolls sideways when it does not fit.
 class ReLoopFilterChips extends StatelessWidget {
   final List<String> options;
   final String? selected;
   final ValueChanged<String?> onSelected;
-  final String? label;
+
+  /// Text of the choice that clears the filter. Name the subject when two rows
+  /// stand together ("Semua peran", "Semua status").
+  final String allLabel;
 
   /// Text shown for an option; the raw option is still what [onSelected]
   /// receives. Defaults to the option itself.
   final String Function(String option)? labelOf;
+
+  /// Lets the row run to the screen edge while its first chip lines up with
+  /// the content below.
+  final EdgeInsetsGeometry padding;
 
   const ReLoopFilterChips({
     super.key,
     required this.options,
     this.selected,
     required this.onSelected,
-    this.label,
+    this.allLabel = 'Semua',
     this.labelOf,
+    this.padding = EdgeInsets.zero,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (label != null) ...[
-          Text(
-            label!,
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.reloopMuted),
-          ),
-          const SizedBox(height: 8),
-        ],
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            _buildChip(context, null, 'Semua'),
-            ...options.map((o) => _buildChip(context, o, labelOf?.call(o) ?? o)),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      child: Row(
+        children: [
+          _chip(context, null, allLabel),
+          for (final option in options) ...[
+            const SizedBox(width: 8),
+            _chip(context, option, labelOf?.call(option) ?? option),
           ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  Widget _buildChip(BuildContext context, String? value, String label) {
+  Widget _chip(BuildContext context, String? value, String label) {
     final isSelected = value == selected;
-    return GestureDetector(
-      onTap: () => onSelected(value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? ReLoopColors.brand500 : context.reloopSurfaceSoft,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: isSelected ? ReLoopColors.brand500 : context.reloopBorder),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: isSelected ? Colors.white : context.reloopMuted,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+    return FilterChip(
+      label: Text(label),
+      selected: isSelected,
+      showCheckmark: false,
+      onSelected: (_) => onSelected(value),
+      backgroundColor: context.reloopSurfaceRaised,
+      selectedColor: context.reloopBrandSoft,
+      side: BorderSide(color: isSelected ? context.reloopBrandText : context.reloopBorder),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      labelStyle: TextStyle(
+        color: isSelected ? context.reloopBrandText : context.reloopForeground,
+        fontSize: 13,
+        fontWeight: FontWeight.w600,
       ),
     );
   }

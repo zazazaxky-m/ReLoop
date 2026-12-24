@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class MachineReportForm extends StatefulWidget {
   final String machineCode;
@@ -103,7 +104,7 @@ class _MachineReportFormState extends State<MachineReportForm> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: context.reloopTone('warning').text, size: 20),
+                    Icon(ReLoopIcons.info, color: context.reloopTone('warning').text, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -131,7 +132,7 @@ class _MachineReportFormState extends State<MachineReportForm> {
                 initialValue: _issueType,
                 decoration: const InputDecoration(
                   hintText: 'Pilih jenis masalah',
-                  prefixIcon: Icon(Icons.warning_amber_rounded),
+                  prefixIcon: Icon(ReLoopIcons.warning),
                 ),
                 items: _issueTypes.map((t) {
                   return DropdownMenuItem(value: t, child: Text(_issueLabel(t)));
@@ -145,13 +146,13 @@ class _MachineReportFormState extends State<MachineReportForm> {
                 decoration: const InputDecoration(
                   labelText: 'Deskripsi (opsional)',
                   hintText: 'Jelaskan masalah yang ditemukan...',
-                  prefixIcon: Icon(Icons.description_outlined),
+                  prefixIcon: Icon(ReLoopIcons.report),
                 ),
               ),
               const SizedBox(height: 32),
               ReLoopButton(
                 label: 'Kirim Laporan',
-                icon: Icons.send,
+                icon: ReLoopIcons.send,
                 onPressed: _isSubmitting ? null : _submit,
                 isLoading: _isSubmitting,
                 size: ReLoopButtonSize.lg,

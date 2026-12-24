@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
 
@@ -65,7 +66,10 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pump();
 
-    expect(find.text('SELAMAT DATANG KEMBALI'), findsOneWidget);
+    // One heading: no kicker above it and no slogan below it.
+    expect(find.text('Masuk ke ReLoop'), findsOneWidget);
+    expect(find.text('SELAMAT DATANG KEMBALI'), findsNothing);
+    expect(find.text('Lanjutkan aksi baikmu dari sini.'), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(2));
     expect(find.text('Masuk'), findsWidgets);
   });
@@ -94,10 +98,10 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pump();
 
-    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.visibility_off_outlined));
+    expect(find.byIcon(ReLoopIcons.hide), findsOneWidget);
+    await tester.tap(find.byIcon(ReLoopIcons.hide));
     await tester.pump();
-    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.show), findsOneWidget);
   });
 
   testWidgets('shows auth error banner', (tester) async {
@@ -210,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('dash'), findsNothing);
-    expect(find.text('SELAMAT DATANG KEMBALI'), findsOneWidget);
+    expect(find.text('Masuk ke ReLoop'), findsOneWidget);
   });
 
   testWidgets('loading disables submit button', (tester) async {

@@ -9,7 +9,13 @@ class ReLoopLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = compact ? 'assets/images/reloop-logo.svg' : 'assets/images/reloop-logo-name.svg';
+    // The dark green "Re" disappears on a dark background, so the wordmark has
+    // a copy with light letters, as on the web.
+    final asset = compact
+        ? 'assets/images/reloop-logo.svg'
+        : Theme.of(context).brightness == Brightness.dark
+            ? 'assets/images/reloop-logo-name-dark.svg'
+            : 'assets/images/reloop-logo-name.svg';
     return SvgPicture.asset(
       asset,
       height: height,

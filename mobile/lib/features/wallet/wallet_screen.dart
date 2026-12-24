@@ -15,6 +15,7 @@ import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
 import '../../shared/widgets/tab_app_bar.dart';
 import '../../shared/widgets/payout_provider_icon.dart';
+import '../../theme/icons.dart';
 
 class WalletScreen extends StatefulWidget {
   const WalletScreen({super.key});
@@ -198,7 +199,7 @@ class _WalletScreenState extends State<WalletScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.cloud_off_rounded, size: 16, color: context.reloopTone('warning').text),
+                Icon(ReLoopIcons.offline, size: 16, color: context.reloopTone('warning').text),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -211,73 +212,48 @@ class _WalletScreenState extends State<WalletScreen> {
           ),
           const SizedBox(height: 12),
         ],
-        // Balance card
-        Container(
-          padding: const EdgeInsets.all(ReLoopSpacing.xxl),
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [ReLoopColors.brand600, ReLoopColors.brand700],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: ReLoopRadius.brLg,
-          ),
+        ReLoopCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Saldo Tersedia',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
+              Text(
+                'Saldo tersedia',
+                style: TextStyle(color: context.reloopMuted, fontSize: 13),
               ),
-              const SizedBox(height: ReLoopSpacing.sm),
+              const SizedBox(height: 2),
               Text(
                 balance.availableFormatted,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 36,
+                style: TextStyle(
+                  color: context.reloopForeground,
+                  fontSize: 32,
                   fontWeight: FontWeight.w800,
+                  letterSpacing: -.5,
                 ),
               ),
-              if (_showPoints) ...[
-                const SizedBox(height: ReLoopSpacing.xs),
+              if (_showPoints)
                 Text(
                   '${_points(balance.available, _pointsToRupiah)} poin tersedia',
-                  style: const TextStyle(
-                    color: Colors.white70,
+                  style: TextStyle(
+                    color: context.reloopBrandText,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-              ],
-              const SizedBox(height: ReLoopSpacing.xl),
-              Row(
-                children: [
-                  Expanded(child: _balanceItem('Pending', balance.pendingFormatted)),
-                  const SizedBox(width: ReLoopSpacing.md),
-                  Expanded(child: _balanceItem('Ditahan', formatRupiah(balance.reserved))),
-                ],
+              const SizedBox(height: ReLoopSpacing.lg),
+              ReLoopButton(
+                label: 'Cairkan Saldo',
+                icon: ReLoopIcons.redemption,
+                onPressed: () => context.push('/wallet/redemption'),
               ),
               const SizedBox(height: ReLoopSpacing.lg),
-              Row(
-                children: [
-                  Expanded(child: _balanceItem('Dicairkan', formatRupiah(balance.redeemed))),
-                  const SizedBox(width: ReLoopSpacing.md),
-                  Expanded(child: _balanceItem('Total', balance.totalEarnedFormatted)),
-                ],
-              ),
+              _balanceItem('Menunggu pemeriksaan', balance.pendingFormatted),
+              _balanceItem('Sedang dicairkan', formatRupiah(balance.reserved)),
+              _balanceItem('Sudah dicairkan', formatRupiah(balance.redeemed)),
+              _balanceItem('Total diperoleh', balance.totalEarnedFormatted),
             ],
           ),
         ),
-        const SizedBox(height: ReLoopSpacing.xl),
-
-        // Redemption quick action
-        ReLoopButton(
-          label: 'Cairkan Saldo',
-          icon: Icons.payment,
-          variant: ReLoopButtonVariant.outline,
-          onPressed: () => context.push('/wallet/redemption'),
-        ),
-        const SizedBox(height: 20),
+        const SizedBox(height: ReLoopSpacing.lg),
 
         // Accounts
         ReLoopCard(
@@ -285,7 +261,8 @@ class _WalletScreenState extends State<WalletScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ReLoopCardHeader(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: Row(
                   children: [
                     const Expanded(
@@ -293,7 +270,7 @@ class _WalletScreenState extends State<WalletScreen> {
                     ),
                     ReLoopButton(
                       label: 'Tambah',
-                      icon: Icons.add,
+                      icon: ReLoopIcons.add,
                       variant: ReLoopButtonVariant.outline,
                       size: ReLoopButtonSize.sm,
                       expanded: false,
@@ -304,7 +281,7 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               if (_accounts.isEmpty)
                 const ReLoopEmptyState(
-                  icon: Icons.account_balance_outlined,
+                  icon: ReLoopIcons.bank,
                   title: 'Belum ada akun pencairan',
                   description: 'Tambahkan rekening supaya kamu bisa mencairkan saldo.',
                   compact: true,
@@ -316,29 +293,29 @@ class _WalletScreenState extends State<WalletScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     child: Row(
                       children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: context.reloopBrandSoft,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(payoutProviderIcon(account.provider),
-                              color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500),
-                        ),
+                        PayoutProviderMark(provider: account.provider),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                account.provider,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  color: context.reloopForeground,
-                                  fontSize: 14,
-                                ),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 4,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Text(
+                                    account.provider,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: context.reloopForeground,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  StatusBadge(statusKey: account.status),
+                                ],
                               ),
+                              const SizedBox(height: 2),
                               Text(
                                 account.accountIdentifier,
                                 style: TextStyle(
@@ -349,9 +326,8 @@ class _WalletScreenState extends State<WalletScreen> {
                             ],
                           ),
                         ),
-                        StatusBadge(statusKey: account.status),
                         IconButton(
-                          icon: Icon(Icons.delete_outline, size: 20, color: context.reloopMutedSoft),
+                          icon: Icon(ReLoopIcons.delete, size: 20, color: context.reloopMutedSoft),
                           tooltip: 'Nonaktifkan Akun',
                           onPressed: () => _disableAccount(account.id),
                           constraints: const BoxConstraints(
@@ -376,24 +352,14 @@ class _WalletScreenState extends State<WalletScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const ReLoopCardHeader(
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: ReLoopCardTitle(title: 'Riwayat Pencairan'),
                 ),
                 ..._redemptions.map((r) => Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Row(
                         children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: context.reloopBrandSoft,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Icon(Icons.payment,
-                                color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500, size: 20),
-                          ),
-                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,7 +385,7 @@ class _WalletScreenState extends State<WalletScreen> {
                           StatusBadge(statusKey: r.status),
                           if (r.status == 'REQUESTED')
                             IconButton(
-                              icon: const Icon(Icons.cancel_outlined, size: 20, color: ReLoopColors.danger),
+                              icon: const Icon(ReLoopIcons.cancel, size: 20, color: ReLoopColors.danger),
                               tooltip: 'Batalkan',
                               onPressed: () => _cancelRedemption(r.id),
                               constraints: const BoxConstraints(
@@ -443,14 +409,15 @@ class _WalletScreenState extends State<WalletScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const ReLoopCardHeader(
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
                 child: ReLoopCardTitle(title: 'Riwayat Transaksi'),
               ),
               Padding(
                 padding: _history.isEmpty ? EdgeInsets.zero : const EdgeInsets.all(ReLoopSpacing.lg),
                 child: _history.isEmpty
                     ? const ReLoopEmptyState(
-                        icon: Icons.receipt_long_outlined,
+                        icon: ReLoopIcons.receipt,
                         title: 'Belum ada transaksi',
                         description: 'Riwayat transaksimu akan muncul di sini.',
                         compact: true,
@@ -467,92 +434,56 @@ class _WalletScreenState extends State<WalletScreen> {
                         itemBuilder: (context, index) {
                           final entry = _history[index];
                           return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(
-                                  color: entry.amount >= 0
-                                      ? context.reloopBrandSoft
-                                      : context.reloopTone('danger').bg,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Icon(
-                                  entry.amount >= 0
-                                      ? Icons.add_circle_outline
-                                      : Icons.remove_circle_outline,
-                                  color: entry.amount >= 0
-                                      ? (context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500)
-                                      : context.reloopTone('danger').text,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      children: [
-                                        Text(
-                                          '${entry.amount >= 0 ? "+" : ""}${formatRupiah(entry.amount.abs())}',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            color: entry.amount >= 0
-                                                ? (context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand700)
-                                                : ReLoopColors.danger,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                        StatusBadge(statusKey: entry.status),
-                                      ],
-                                    ),
-                                    if (entry.wasteTypeName != null)
-                                      Text(
-                                        entry.wasteTypeName!,
-                                        style: TextStyle(
-                                          color: context.reloopMutedSoft,
-                                          fontSize: 12,
-                                        ),
-                                      )
-                                    else
-                                      Text(
-                                        entry.displayLabel,
-                                        style: TextStyle(
-                                          color: context.reloopMutedSoft,
-                                          fontSize: 12,
-                                        ),
+                                    Text(
+                                      entry.wasteTypeName ?? entry.displayLabel,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: context.reloopForeground,
+                                        fontSize: 14,
                                       ),
+                                    ),
+                                    Text(
+                                      formatDateTimeIso(entry.createdAt),
+                                      style: TextStyle(
+                                        color: context.reloopMuted,
+                                        fontSize: 12,
+                                      ),
+                                    ),
                                     if (entry.complianceMultiplier != null && entry.complianceMultiplier! < 1.0)
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 2),
-                                        child: Row(
-                                          children: [
-                                            const Icon(Icons.warning_amber_rounded, size: 14, color: ReLoopColors.warning),
-                                            const SizedBox(width: ReLoopSpacing.xs),
-                                            Expanded(
-                                              child: Text(
-                                                'Denda Kepatuhan: -${(100 - (entry.complianceMultiplier! * 100)).toInt()}% (Sblm: ${formatRupiah(entry.baseRewardAmount?.abs() ?? 0)})',
-                                                style: const TextStyle(
-                                                  color: ReLoopColors.warning,
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
+                                      Text(
+                                        'Denda Kepatuhan: -${(100 - (entry.complianceMultiplier! * 100)).toInt()}% (Sblm: ${formatRupiah(entry.baseRewardAmount?.abs() ?? 0)})',
+                                        style: TextStyle(
+                                          color: context.reloopTone('warning').text,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                   ],
                                 ),
                               ),
-                              Text(
-                                formatDateTimeIso(entry.createdAt),
-                                style: TextStyle(
-                                  color: context.reloopMutedSoft,
-                                  fontSize: 12,
-                                ),
+                              const SizedBox(width: 12),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    '${entry.amount >= 0 ? '+' : ''}${formatRupiah(entry.amount)}',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                      color: entry.amount >= 0
+                                          ? context.reloopBrandText
+                                          : context.reloopTone('danger').text,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  StatusBadge(statusKey: entry.status),
+                                ],
                               ),
                             ],
                           );
@@ -568,22 +499,23 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Widget _balanceItem(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        const SizedBox(height: ReLoopSpacing.xs),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-            fontSize: 15,
+    return Padding(
+      padding: const EdgeInsets.only(top: ReLoopSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(label, style: TextStyle(color: context.reloopMuted, fontSize: 13)),
           ),
-        ),
-      ],
+          Text(
+            value,
+            style: TextStyle(
+              color: context.reloopForeground,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 

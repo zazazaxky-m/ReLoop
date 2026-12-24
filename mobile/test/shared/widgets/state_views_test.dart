@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/state_views.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   Widget wrap(Widget child) {
@@ -11,7 +12,7 @@ void main() {
   testWidgets('ReLoopEmptyState renders title and description', (tester) async {
     await tester.pumpWidget(wrap(
       const ReLoopEmptyState(
-        icon: Icons.inbox_outlined,
+        icon: ReLoopIcons.chamber,
         title: 'Kosong',
         description: 'Belum ada data',
       ),
@@ -19,13 +20,13 @@ void main() {
 
     expect(find.text('Kosong'), findsOneWidget);
     expect(find.text('Belum ada data'), findsOneWidget);
-    expect(find.byIcon(Icons.inbox_outlined), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.chamber), findsOneWidget);
   });
 
   testWidgets('ReLoopEmptyState compact mode renders', (tester) async {
     await tester.pumpWidget(wrap(
       const ReLoopEmptyState(
-        icon: Icons.inbox_outlined,
+        icon: ReLoopIcons.chamber,
         title: 'Kosong compact',
         compact: true,
       ),

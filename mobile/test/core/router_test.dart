@@ -653,6 +653,49 @@ void main() {
     FlutterError.onError = previous;
   });
 
+  testWidgets('the bottom navigation fits its bar with large text', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({'onboarding_completed': 'true'});
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    when(() => mockAuth.isAuthenticated).thenReturn(true);
+    when(() => mockAuth.user).thenReturn(
+      CurrentUser(id: 'u1', name: 'Warga', email: 'user@example.com', role: AppRole.USER, status: 'ACTIVE'),
+    );
+    when(() => mockAuth.dashboardRoute).thenReturn('/dashboard');
+    when(() => mockAuth.hasRole(any())).thenReturn(false);
+    final mockApi = _RouterMockApi();
+    when(() => mockApi.get(any())).thenAnswer(
+      (_) async => Response(requestOptions: RequestOptions(path: '/'), data: <String, dynamic>{}),
+    );
+    when(() => mockApi.get(any(), queryParameters: any(named: 'queryParameters'))).thenAnswer(
+      (_) async => Response(requestOptions: RequestOptions(path: '/'), data: <String, dynamic>{}),
+    );
+    final overflows = <String>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = (details) {
+      final text = details.toString();
+      if (text.contains('overflowed') && text.contains('router.dart')) overflows.add(text);
+    };
+
+    final router = createRouter().router;
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
+          Provider<ApiClient>.value(value: mockApi),
+        ],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ),
+    );
+    router.go('/profile');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    FlutterError.onError = previous;
+
+    expect(find.text('Dompet'), findsOneWidget);
+    expect(overflows, isEmpty);
+  });
+
   testWidgets('smoke navigates remaining admin and superadmin builders', (tester) async {
     FlutterSecureStorage.setMockInitialValues({'onboarding_completed': 'true'});
     when(() => mockAuth.isAuthenticated).thenReturn(true);
@@ -776,6 +819,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 80));
     expect(router.state.uri.path, '/pengepul/dashboard');
+
+    // The same name as in every other role's navigation.
+    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.text('Dashboard'), findsNothing);
 
     // Hit pengepul-only builders without asserting UI.
     FlutterError.onError = (_) {};

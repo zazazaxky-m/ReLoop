@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/bag_qr_scanner.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   void Function(FlutterErrorDetails)? previousOnError;
@@ -118,7 +119,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(ReLoopIcons.close));
     await tester.pumpAndSettle();
     expect(result, isNull);
   });

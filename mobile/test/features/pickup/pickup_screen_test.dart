@@ -122,6 +122,10 @@ void main() {
     expect(find.text('Mesin pk1'), findsOneWidget);
     expect(find.text('Mulai Perjalanan'), findsOneWidget);
     expect(find.text('P1'), findsOneWidget);
+    expect(find.text('MAC-pk1 · Mitra A'), findsOneWidget);
+    expect(find.text('Andi · 0812'), findsWidgets);
+    expect(find.text('Penuh · terisi 95%'), findsOneWidget);
+    expect(find.text('Penuh · terisi 95% · 1 material'), findsOneWidget);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Tugas Pickup')), findsOneWidget);
   });
 
@@ -160,7 +164,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Langkah berikutnya: Menunggu pengepul berangkat'), findsOneWidget);
+    expect(find.text('Menunggu pengepul berangkat'), findsOneWidget);
     expect(find.textContaining('Tenggat mulai:'), findsOneWidget);
     expect(find.textContaining('Ditugaskan admin'), findsOneWidget);
 
@@ -397,12 +401,12 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Terjadwal'), findsOneWidget);
+    expect(find.textContaining('Terjadwal'), findsOneWidget);
 
     await tester.tap(find.text('Selesai/Gagal'));
     await tester.pumpAndSettle();
-    expect(find.text('Error'), findsWidgets);
-    expect(find.text('Manual'), findsWidgets);
+    expect(find.textContaining('Gangguan mesin'), findsWidgets);
+    expect(find.textContaining('Manual'), findsWidgets);
   });
 
   testWidgets('material form waste type and close', (tester) async {

@@ -9,6 +9,8 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_users_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -126,6 +128,11 @@ void main() {
     expect(find.text('Pengguna & Peran'), findsOneWidget);
     expect(find.text('Budi'), findsOneWidget);
     expect(find.text('Ani Admin'), findsOneWidget);
+    // The status is shown once, as the badge that also changes it.
+    expect(
+      find.descendant(of: find.widgetWithText(ReLoopCard, 'Budi'), matching: find.text('Aktif')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('filters by role', (tester) async {
@@ -136,7 +143,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('Admin').first);
+    await tester.tap(find.widgetWithText(FilterChip, 'Admin'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Ani Admin'), findsOneWidget);
@@ -171,10 +178,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     // Second dropdown on Budi's card is status (ACTIVE).
-    final statusDropdowns = find.byType(DropdownButton<String>);
+    final statusDropdowns = find.byType(PopupMenuButton<String>);
     await tester.tap(statusDropdowns.at(1));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Ditangguhkan').last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
@@ -191,7 +197,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(TextField), findsWidgets);
@@ -229,7 +235,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
     expect(find.text('Tambah Pengguna'), findsOneWidget);
 
@@ -294,7 +300,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Nama'), 'X');
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'x@e.com');
@@ -311,7 +317,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(DropdownButton<String>).first);
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Superadmin').last);
     await tester.pumpAndSettle();
@@ -322,10 +328,10 @@ void main() {
     await tester.pumpAndSettle();
 
     verifyNever(() => mockApi.patch(any(), data: any(named: 'data')));
-    final role = tester.widget<DropdownButton<String>>(
-      find.byType(DropdownButton<String>).first,
+    final role = tester.widget<PopupMenuButton<String>>(
+      find.byType(PopupMenuButton<String>).first,
     );
-    expect(role.value, 'USER');
+    expect(role.initialValue, 'USER');
   });
 
   testWidgets('updates user role via dropdown after confirmation', (tester) async {
@@ -340,7 +346,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    final roleDropdowns = find.byType(DropdownButton<String>);
+    final roleDropdowns = find.byType(PopupMenuButton<String>);
     await tester.tap(roleDropdowns.first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Pengepul').last);
@@ -371,7 +377,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    final statusDropdowns = find.byType(DropdownButton<String>);
+    final statusDropdowns = find.byType(PopupMenuButton<String>);
     await tester.tap(statusDropdowns.at(1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ditangguhkan').last);
@@ -386,13 +392,10 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    final inactive = find.text('Nonaktif');
-    if (inactive.evaluate().isNotEmpty) {
-      await tester.tap(inactive.first);
-      await tester.pumpAndSettle();
-      expect(find.text('Ani Admin'), findsOneWidget);
-      expect(find.text('Budi'), findsNothing);
-    }
+    await tester.tap(find.widgetWithText(FilterChip, 'Nonaktif'));
+    await tester.pumpAndSettle();
+    expect(find.text('Ani Admin'), findsOneWidget);
+    expect(find.text('Budi'), findsNothing);
   });
 
   testWidgets('create user selects organization', (tester) async {
@@ -404,7 +407,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
 
     await tester.enterText(find.widgetWithText(TextField, 'Nama'), 'Admin Baru');

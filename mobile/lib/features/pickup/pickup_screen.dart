@@ -11,6 +11,7 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../shared/widgets/tab_app_bar.dart';
+import '../../theme/icons.dart';
 
 class PickupScreen extends StatefulWidget {
   const PickupScreen({super.key});
@@ -280,7 +281,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: context.reloopMuted)),
             const SizedBox(height: 12),
@@ -326,7 +327,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.local_shipping_outlined, size: 48, color: context.reloopMutedSoft),
+                  Icon(ReLoopIcons.pickup, size: 48, color: context.reloopMutedSoft),
                   const SizedBox(height: 12),
                   Text(
                     emptyMessage,
@@ -380,17 +381,6 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
           children: [
             Row(
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: context.isDarkMode ? const Color(0xFF173D26) : ReLoopColors.mintSoft,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(Icons.local_shipping,
-                      color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500, size: 22),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -403,22 +393,11 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
                           fontSize: 14,
                         ),
                       ),
-                      if (machine?['machineCode'] != null)
-                        Text(
-                          'Kode: ${machine!['machineCode']}',
-                          style: TextStyle(
-                            color: context.reloopMutedSoft,
-                            fontSize: 11,
-                          ),
-                        ),
-                      if (org != null)
-                        Text(
-                          org['name'] as String? ?? '',
-                          style: TextStyle(
-                            color: context.reloopMutedSoft,
-                            fontSize: 12,
-                          ),
-                        ),
+                      const SizedBox(height: 2),
+                      Text(
+                        joinFacts([machine?['machineCode'] as String?, org?['name'] as String?]),
+                        style: TextStyle(color: context.reloopMuted, fontSize: 13),
+                      ),
                     ],
                   ),
                 ),
@@ -450,132 +429,50 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
                 ),
               ],
             ),
-            if (org?['contactName'] != null || org?['contactPhone'] != null || org?['address'] != null) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: context.reloopBackground,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (org?['contactName'] != null)
-                      Text(
-                        org!['contactName'] as String,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: context.reloopForeground,
-                        ),
-                      ),
-                    if (org?['contactPhone'] != null)
-                      Text(
-                        org!['contactPhone'] as String,
-                        style: TextStyle(fontSize: 11, color: context.reloopMutedSoft),
-                      ),
-                    if (org?['address'] != null)
-                      Text(
-                        org!['address'] as String,
-                        style: TextStyle(fontSize: 11, color: context.reloopMutedSoft),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                  ],
+            const SizedBox(height: 10),
+            _line(joinFacts([
+              _reasonLabel(reason),
+              if (machine?['fillLevelPercent'] != null) 'terisi ${machine!['fillLevelPercent']}%',
+              if (itemCount > 0) '$itemCount material',
+            ])),
+            _line(org?['address'] as String?),
+            _line(joinFacts([org?['contactName'] as String?, org?['contactPhone'] as String?])),
+
+            // B05: the next step, when admin dispatched it, and the admin's start deadline.
+            if (nextLabel != null && nextLabel != StatusBadge.labelFor(status)) ...[
+              const SizedBox(height: 10),
+              Text(
+                nextLabel,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: overdue ? context.reloopTone('danger').text : context.reloopForeground,
                 ),
               ),
             ],
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                _pickupChip(Icons.info_outline, _reasonLabel(reason), context),
-                const SizedBox(width: 6),
-                _pickupChip(Icons.inventory_2, '$itemCount material', context),
-                if (machine?['fillLevelPercent'] != null) ...[
-                  const SizedBox(width: 6),
-                  _pickupChip(
-                    Icons.water_drop,
-                    '${machine!['fillLevelPercent']}% penuh',
-                    context
-                  ),
-                ],
-              ],
-            ),
+            if (assignedAt != null) _line('Ditugaskan admin ${formatDateTimeIso(assignedAt)}'),
+            if (deadline != null)
+              _line(
+                'Tenggat mulai: ${formatDateTimeIso(deadline)}${overdue ? ' (terlambat)' : ''}',
+                danger: overdue,
+              ),
+            if (closedReason != null) _line('Alasan ditutup: $closedReason'),
 
             if (recordedItems.isNotEmpty) ...[
               const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: context.isDarkMode ? const Color(0xFF172D49) : ReLoopColors.brand50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: context.isDarkMode ? const Color(0xFF1E3A8A) : ReLoopColors.brand100),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Material tercatat:',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    ...recordedItems.map((item) {
-                      final i = item as Map<String, dynamic>;
-                      final wtName = i['wasteType']?['name'] as String?;
-                      final count = i['itemCount'] as num?;
-                      final weight = i['actualWeightKg'] as num?;
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
-                        child: Text(
-                          '${wtName ?? "Item"} — ${count ?? "-"} pcs, ${weight ?? "-"} kg',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: context.isDarkMode ? const Color(0xFF93C5FD) : ReLoopColors.brand600,
-                          ),
-                        ),
-                      );
-                    }),
-                  ],
-                ),
-              ),
-            ],
-
-            // B05: the next step, when admin dispatched it, and the admin's start deadline.
-            if (nextLabel != null) ...[
-              const SizedBox(height: 10),
               Text(
-                'Langkah berikutnya: $nextLabel',
+                'Material tercatat',
                 style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: overdue ? FontWeight.w700 : FontWeight.w500,
-                  color: overdue ? ReLoopColors.statusError : context.reloopForeground,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: context.reloopForeground,
                 ),
               ),
+              for (final item in recordedItems.cast<Map<String, dynamic>>())
+                _line(
+                  '${item['wasteType']?['name'] ?? 'Item'}: ${item['itemCount'] ?? '-'} pcs, ${item['actualWeightKg'] ?? '-'} kg',
+                ),
             ],
-            if (assignedAt != null)
-              Text(
-                'Ditugaskan admin ${formatDateTimeIso(assignedAt)}',
-                style: TextStyle(fontSize: 11, color: context.reloopMutedSoft),
-              ),
-            if (deadline != null)
-              Text(
-                'Tenggat mulai: ${formatDateTimeIso(deadline)}${overdue ? ' (terlambat)' : ''}',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: overdue ? ReLoopColors.statusError : context.reloopMutedSoft,
-                ),
-              ),
-            if (closedReason != null)
-              Text(
-                'Alasan penutupan: $closedReason',
-                style: TextStyle(fontSize: 11, color: context.reloopMutedSoft),
-              ),
             if (isCollector) ...[
               const SizedBox(height: 12),
               _buildActionButtons(pickupId, status, isFormExpanded, context),
@@ -595,7 +492,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
               Expanded(
                 child: ReLoopButton(
                   label: 'Mulai Perjalanan',
-                  icon: Icons.play_arrow,
+                  icon: ReLoopIcons.start,
                   variant: ReLoopButtonVariant.primary,
                   size: ReLoopButtonSize.sm,
                   onPressed: () => _updatePickupStatus(pickupId, 'start'),
@@ -605,75 +502,67 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
               Expanded(
                 child: ReLoopButton(
                   label: 'Tiba',
-                  icon: Icons.location_on,
+                  icon: ReLoopIcons.location,
                   variant: ReLoopButtonVariant.primary,
                   size: ReLoopButtonSize.sm,
                   onPressed: () => _updatePickupStatus(pickupId, 'arrive'),
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: ReLoopButton(
-                  label: 'Gagal',
-                  icon: Icons.cancel_outlined,
-                  variant: ReLoopButtonVariant.danger,
-                  size: ReLoopButtonSize.sm,
-                  onPressed: () => _confirmFail(pickupId),
-                ),
+              ReLoopButton(
+                label: 'Gagal',
+                variant: ReLoopButtonVariant.dangerText,
+                size: ReLoopButtonSize.sm,
+                expanded: false,
+                onPressed: () => _confirmFail(pickupId),
               ),
             ],
             if (status == 'ARRIVED') ...[
               Expanded(
                 child: ReLoopButton(
                   label: 'Ambil Sampah',
-                  icon: Icons.inventory_2,
+                  icon: ReLoopIcons.item,
                   variant: ReLoopButtonVariant.primary,
                   size: ReLoopButtonSize.sm,
                   onPressed: () => _updatePickupStatus(pickupId, 'collect'),
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: ReLoopButton(
-                  label: 'Gagal',
-                  icon: Icons.cancel_outlined,
-                  variant: ReLoopButtonVariant.danger,
-                  size: ReLoopButtonSize.sm,
-                  onPressed: () => _confirmFail(pickupId),
-                ),
+              ReLoopButton(
+                label: 'Gagal',
+                variant: ReLoopButtonVariant.dangerText,
+                size: ReLoopButtonSize.sm,
+                expanded: false,
+                onPressed: () => _confirmFail(pickupId),
               ),
             ],
             if (status == 'COLLECTED') ...[
               Expanded(
                 child: ReLoopButton(
                   label: 'Selesai',
-                  icon: Icons.check,
+                  icon: ReLoopIcons.check,
                   variant: ReLoopButtonVariant.primary,
                   size: ReLoopButtonSize.sm,
                   onPressed: () => _updatePickupStatus(pickupId, 'complete'),
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: ReLoopButton(
-                  label: 'Gagal',
-                  icon: Icons.cancel_outlined,
-                  variant: ReLoopButtonVariant.danger,
-                  size: ReLoopButtonSize.sm,
-                  onPressed: () => _confirmFail(pickupId),
-                ),
+              ReLoopButton(
+                label: 'Gagal',
+                variant: ReLoopButtonVariant.dangerText,
+                size: ReLoopButtonSize.sm,
+                expanded: false,
+                onPressed: () => _confirmFail(pickupId),
               ),
             ],
             if (status == 'ASSIGNED') ...[
               const SizedBox(width: 8),
-              Expanded(
-                child: ReLoopButton(
-                  label: 'Gagal',
-                  icon: Icons.cancel_outlined,
-                  variant: ReLoopButtonVariant.danger,
-                  size: ReLoopButtonSize.sm,
-                  onPressed: () => _confirmFail(pickupId),
-                ),
+              ReLoopButton(
+                label: 'Gagal',
+                variant: ReLoopButtonVariant.dangerText,
+                size: ReLoopButtonSize.sm,
+                expanded: false,
+                onPressed: () => _confirmFail(pickupId),
               ),
             ],
           ],
@@ -682,7 +571,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
           const SizedBox(height: 8),
           ReLoopButton(
             label: isFormExpanded ? 'Tutup Form Material' : 'Catat Material',
-            icon: isFormExpanded ? Icons.expand_less : Icons.add_box_outlined,
+            icon: isFormExpanded ? ReLoopIcons.collapse : ReLoopIcons.add,
             variant: ReLoopButtonVariant.outline,
             size: ReLoopButtonSize.sm,
             onPressed: () => _toggleMaterialForm(pickupId),
@@ -827,7 +716,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
                 Expanded(
                   child: ReLoopButton(
                     label: 'Simpan Material',
-                    icon: Icons.save_outlined,
+                    icon: ReLoopIcons.save,
                     variant: ReLoopButtonVariant.primary,
                     size: ReLoopButtonSize.sm,
                     onPressed: () => _recordMaterial(pickupId),
@@ -850,27 +739,14 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
     );
   }
 
-  Widget _pickupChip(IconData icon, String label, BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: context.reloopBackground,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: context.reloopMutedSoft),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: context.reloopMuted,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+  /// One line of secondary text on a task card; nothing when it is empty.
+  Widget _line(String? text, {bool danger = false}) {
+    if (text == null || text.isEmpty) return const SizedBox.shrink();
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 13,
+        color: danger ? context.reloopTone('danger').text : context.reloopMuted,
       ),
     );
   }
@@ -884,7 +760,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
       case 'MANUAL':
         return 'Manual';
       case 'ERROR':
-        return 'Error';
+        return 'Gangguan mesin';
       default:
         return reason;
     }

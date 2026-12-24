@@ -151,17 +151,17 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Compliance Wisata'), findsOneWidget);
+    expect(find.text('Kepatuhan Wisata'), findsOneWidget);
     expect(find.text('Total Trip'), findsOneWidget);
     expect(find.text('Trip Patuh'), findsOneWidget);
-    expect(find.text('Perlu Review'), findsOneWidget);
+    expect(find.text('Perlu ditinjau'), findsOneWidget);
     expect(find.text('Tidak Patuh'), findsWidgets); // metric and badge
     expect(find.text('Agent Patuh'), findsOneWidget);
     expect(find.text('Agent Review'), findsOneWidget);
     expect(find.text('Agent Tidak Patuh'), findsOneWidget);
-    expect(find.textContaining('2 review'), findsOneWidget);
+    expect(find.textContaining('2 perlu ditinjau'), findsOneWidget);
     expect(find.textContaining('tidak patuh'), findsWidgets);
-    expect(emphasizedMetrics(tester), ['Perlu Review']);
+    expect(emphasizedMetrics(tester), ['Perlu ditinjau']);
   });
 
   testWidgets('empty agents shows empty copy', (tester) async {
@@ -171,7 +171,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada data compliance.'), findsOneWidget);
+    expect(find.text('Belum ada data kepatuhan.'), findsOneWidget);
     expect(emphasizedMetrics(tester), isEmpty);
   });
 
@@ -215,6 +215,6 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Belum ada data compliance.'), findsOneWidget);
+    expect(find.text('Belum ada data kepatuhan.'), findsOneWidget);
   });
 }

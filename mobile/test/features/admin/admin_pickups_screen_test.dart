@@ -115,6 +115,7 @@ void main() {
                 'priority': 0,
                 'machine': {'name': 'Mesin Selesai', 'machineCode': 'MAC-P2'},
                 'assignedCollector': {'name': 'Pengepul A'},
+                'dispatch': {'nextLabel': 'Selesai', 'overdue': false, 'needsReplacement': false},
                 '_count': {'items': 1},
               },
             ],
@@ -160,9 +161,10 @@ void main() {
     expect(find.text('Batalkan'), findsOneWidget);
     expect(find.textContaining('Segera ambil'), findsOneWidget);
     // Reasons in Indonesian, as on the web.
-    expect(find.text('Alasan: Penuh'), findsOneWidget);
-    expect(find.text('Alasan: Terjadwal'), findsOneWidget);
-    expect(find.text('Alasan: FULL'), findsNothing);
+    expect(find.text('MAC-P1 · Penuh · 5 material'), findsOneWidget);
+    expect(find.text('MAC-P2 · Terjadwal · 1 material'), findsOneWidget);
+    // The badge already says it is done; no second line repeats that.
+    expect(find.text('Selesai'), findsOneWidget);
   });
 
   testWidgets('empty state', (tester) async {
@@ -314,11 +316,15 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Langkah berikutnya: Terlambat: pengepul belum berangkat'), findsOneWidget);
-    expect(find.textContaining('PIC: Pengepul A'), findsOneWidget);
+    expect(find.text('Terlambat: pengepul belum berangkat'), findsOneWidget);
+    // Zero is not worth a line.
+    expect(find.text('MAC-D · Penuh'), findsOneWidget);
+    // The collector is named once.
+    expect(find.textContaining('Pengepul A'), findsOneWidget);
+    expect(find.textContaining('ditugaskan'), findsOneWidget);
     expect(find.textContaining('(terlambat)'), findsOneWidget);
     expect(find.text('Ganti'), findsOneWidget);
-    expect(find.text('Alasan: Akses jalan ditutup'), findsOneWidget);
+    expect(find.text('Alasan ditutup: Akses jalan ditutup'), findsOneWidget);
 
     await tester.tap(find.text('Buat Pengganti'));
     await tester.pumpAndSettle();

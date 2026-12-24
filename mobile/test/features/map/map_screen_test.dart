@@ -11,6 +11,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/map/map_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -237,7 +238,7 @@ void main() {
     await tester.pump();
     expect(find.text('Kampanye Hijau'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(ReLoopIcons.close));
     await tester.pump();
     expect(find.text('Kampanye Hijau'), findsNothing);
   });
@@ -363,7 +364,7 @@ void main() {
     expect(find.text('Mesin Kosong'), findsOneWidget);
     expect(find.textContaining('Isi:'), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.tap(find.byIcon(ReLoopIcons.close));
     await tester.pump();
     expect(find.text('Mesin Kosong'), findsNothing);
   });
@@ -438,7 +439,7 @@ void main() {
 
     // Each machine marker wraps its icon in a GestureDetector that performs
     // the selection on tap. Tap the recycling icon to fire onTap.
-    await tester.tap(find.byIcon(Icons.recycling).first);
+    await tester.tap(find.byIcon(ReLoopIcons.machine).first);
     await tester.pump();
 
     expect(find.text('Mesin A'), findsOneWidget);
@@ -474,7 +475,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    await tester.tap(find.byIcon(Icons.campaign).first);
+    await tester.tap(find.byIcon(ReLoopIcons.campaign).first);
     await tester.pump();
 
     expect(find.text('Kampanye Hijau'), findsOneWidget);

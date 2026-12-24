@@ -170,10 +170,6 @@ void main() {
     // Section titles sit on the page, not in a grey card-header strip.
     expect(find.text('Status Mesin'), findsOneWidget);
     expect(find.byType(ReLoopCardHeader), findsNothing);
-    // Tile descriptions short enough to show whole.
-    for (final d in ['Program aktif', 'Mitra pengepul', 'Atur tarif', 'Trash bag']) {
-      expect(find.text(d), findsOneWidget, reason: d);
-    }
     // Machine status rows show the fill level, not a bare "%".
     expect(find.text('90%'), findsOneWidget);
     expect(find.text('20%'), findsOneWidget);

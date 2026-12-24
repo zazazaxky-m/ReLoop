@@ -9,6 +9,7 @@ import '../../core/api_client.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 /// What the password (and code) form is collecting proof for.
@@ -215,7 +216,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_loadError!, style: TextStyle(color: context.reloopMuted)),
             TextButton(onPressed: _loadStatus, child: const Text('Coba Lagi')),
@@ -249,7 +250,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
       child: Row(
         children: [
           Icon(
-            _mfaEnabled ? Icons.verified_user_outlined : Icons.gpp_maybe_outlined,
+            _mfaEnabled ? ReLoopIcons.accountSecurity : ReLoopIcons.securityAlert,
             color: tone.text,
             size: 28,
           ),
@@ -285,14 +286,14 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
             ? [
                 ReLoopButton(
                   label: 'Ganti perangkat',
-                  icon: Icons.phonelink_setup_outlined,
+                  icon: ReLoopIcons.device,
                   variant: ReLoopButtonVariant.outline,
                   onPressed: () => _startProof(_ProofMode.replace),
                 ),
                 const SizedBox(height: 8),
                 ReLoopButton(
                   label: 'Nonaktifkan MFA',
-                  icon: Icons.lock_open_outlined,
+                  icon: ReLoopIcons.unlock,
                   variant: ReLoopButtonVariant.danger,
                   onPressed: () => _startProof(_ProofMode.disable),
                 ),
@@ -300,7 +301,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
             : [
                 ReLoopButton(
                   label: 'Aktifkan MFA',
-                  icon: Icons.shield_outlined,
+                  icon: ReLoopIcons.accountSecurity,
                   onPressed: () => _startProof(_ProofMode.enable),
                 ),
               ],
@@ -390,7 +391,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
               ),
               IconButton(
                 tooltip: 'Salin kunci',
-                icon: const Icon(Icons.copy_rounded, size: 20),
+                icon: const Icon(ReLoopIcons.copy, size: 20),
                 onPressed: () => _copySecret(secret),
               ),
             ],
@@ -398,7 +399,7 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
           if (otpauthUrl != null)
             TextButton.icon(
               onPressed: () => _openAuthenticator(otpauthUrl), // coverage:ignore-line
-              icon: const Icon(Icons.open_in_new_rounded, size: 18),
+              icon: const Icon(ReLoopIcons.openExternal, size: 18),
               label: const Text('Buka di aplikasi authenticator'),
             ),
           const SizedBox(height: 8),

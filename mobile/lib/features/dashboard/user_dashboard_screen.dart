@@ -16,6 +16,7 @@ import '../../shared/widgets/state_views.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 
 class UserDashboardScreen extends StatefulWidget {
   const UserDashboardScreen({super.key});
@@ -136,7 +137,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
             child: Row(
               children: [
                 Icon(
-                  Icons.cloud_off_rounded,
+                  ReLoopIcons.offline,
                   size: 16,
                   color: context.reloopTone('warning').text,
                 ),
@@ -168,7 +169,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         ),
         const SizedBox(height: ReLoopSpacing.xl),
         Text(
-          'Layanan ReLoop',
+          'Akses cepat',
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             color: context.reloopForeground,
             fontWeight: FontWeight.w800,
@@ -180,31 +181,23 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
           spacing: 8,
           children: [
             QuickAction(
-              icon: Icons.campaign_outlined,
+              icon: ReLoopIcons.campaign,
               title: 'Program',
-              description: 'Promo aktif',
-              tone: QuickActionTone.blue,
               onTap: () => context.push('/campaigns'),
             ),
             QuickAction(
-              icon: Icons.inventory_2_outlined,
+              icon: ReLoopIcons.trashBag,
               title: 'Trash Bag',
-              description: 'Kantong QR',
-              tone: QuickActionTone.green,
               onTap: () => context.push('/trash-bags'),
             ),
             QuickAction(
-              icon: Icons.payments_outlined,
+              icon: ReLoopIcons.redemption,
               title: 'Pencairan',
-              description: 'Tarik reward',
-              tone: QuickActionTone.teal,
               onTap: () => context.push('/wallet/redemption'),
             ),
             QuickAction(
-              icon: Icons.map_outlined,
+              icon: ReLoopIcons.map,
               title: 'Cari Mesin',
-              description: 'Lokasi mesin',
-              tone: QuickActionTone.amber,
               onTap: () => context.push('/map'),
             ),
           ],
@@ -238,7 +231,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       return const [
         ReLoopEmptyState(
           compact: true,
-          icon: Icons.recycling_rounded,
+          icon: ReLoopIcons.machine,
           title: 'Belum ada aktivitas setor',
           description: 'Setor sampah kamu bakal muncul di sini.',
         ),
@@ -250,11 +243,6 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         child: ReLoopCard(
           child: Row(
             children: [
-              const _ActivityIcon(
-                icon: Icons.recycling_rounded,
-                tone: QuickActionTone.amber,
-              ),
-              const SizedBox(width: ReLoopSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -292,7 +280,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       return const [
         ReLoopEmptyState(
           compact: true,
-          icon: Icons.campaign_outlined,
+          icon: ReLoopIcons.campaign,
           title: 'Belum ada program aktif',
           description: 'Program baru buat kamu bakal tampil di sini.',
         ),
@@ -304,9 +292,10 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         child: ReLoopCard(
           child: Row(
             children: [
-              const _ActivityIcon(
-                icon: Icons.campaign_rounded,
-                tone: QuickActionTone.blue,
+              Icon(
+                ReLoopIcons.campaignType(campaign.campaignType),
+                color: context.reloopBrandText,
+                size: 22,
               ),
               const SizedBox(width: ReLoopSpacing.md),
               Expanded(
@@ -330,7 +319,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: context.reloopMutedSoft),
+              Icon(ReLoopIcons.next, color: context.reloopMutedSoft),
             ],
           ),
         ),
@@ -343,7 +332,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
       return const [
         ReLoopEmptyState(
           compact: true,
-          icon: Icons.savings_outlined,
+          icon: ReLoopIcons.reward,
           title: 'Belum ada riwayat reward',
           description: 'Reward dari setoran kamu bakal tercatat di sini.',
         ),
@@ -355,11 +344,6 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         child: ReLoopCard(
           child: Row(
             children: [
-              const _ActivityIcon(
-                icon: Icons.savings_outlined,
-                tone: QuickActionTone.teal,
-              ),
-              const SizedBox(width: ReLoopSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -498,7 +482,7 @@ class _WalletSummary extends StatelessWidget {
             children: [
               Expanded(
                 child: _SummaryAction(
-                  icon: Icons.payments_outlined,
+                  icon: ReLoopIcons.redemption,
                   label: 'Cairkan',
                   onTap: onWallet,
                 ),
@@ -506,7 +490,7 @@ class _WalletSummary extends StatelessWidget {
               const SizedBox(width: ReLoopSpacing.sm),
               Expanded(
                 child: _SummaryAction(
-                  icon: Icons.history_rounded,
+                  icon: ReLoopIcons.history,
                   label: 'Riwayat',
                   onTap: onHistory,
                 ),
@@ -588,46 +572,6 @@ class _SectionTitle extends StatelessWidget {
         if (action != null)
           TextButton(onPressed: onAction, child: Text(action!)),
       ],
-    );
-  }
-}
-
-class _ActivityIcon extends StatelessWidget {
-  const _ActivityIcon({required this.icon, required this.tone});
-
-  final IconData icon;
-  final QuickActionTone tone;
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, softColor) = switch (tone) {
-      // coverage:ignore-start
-      QuickActionTone.green => (
-        context.reloopBrandText,
-        context.reloopBrandSoft,
-      ),
-      // coverage:ignore-end
-      QuickActionTone.blue => (
-        context.isDarkMode ? const Color(0xFF93C5FD) : ReLoopColors.info,
-        context.isDarkMode ? const Color(0xFF172D49) : const Color(0xFFEDF5FF),
-      ),
-      QuickActionTone.amber => (
-        context.isDarkMode ? const Color(0xFFFCD34D) : ReLoopColors.warning,
-        context.isDarkMode ? const Color(0xFF3E2B18) : const Color(0xFFFFF5E7),
-      ),
-      QuickActionTone.teal => (
-        context.isDarkMode ? const Color(0xFF5EEAD4) : const Color(0xFF159A91),
-        context.isDarkMode ? const Color(0xFF173936) : const Color(0xFFEAF9F7),
-      ),
-    };
-    return Container(
-      width: 40,
-      height: 40,
-      decoration: BoxDecoration(
-        color: softColor,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Icon(icon, color: color, size: 20),
     );
   }
 }

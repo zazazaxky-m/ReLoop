@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../shared/widgets/status_badge.dart';
+import '../../theme/icons.dart';
 
 class TourismPickupsScreen extends StatefulWidget {
   const TourismPickupsScreen({super.key});
@@ -109,7 +111,7 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: context.reloopMuted)),
             const SizedBox(height: 12),
@@ -141,8 +143,8 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
   Widget _buildCard(Map<String, dynamic> trip) {
     final id = trip['id'] as String? ?? '';
     final groupName = (trip['groupName'] as String?) ?? '-';
-    final campaignName = (trip['campaignName'] as String?) ?? '-';
-    final orgName = (trip['organizationName'] as String?) ?? '-';
+    final campaignName = trip['campaignName'] as String?;
+    final orgName = trip['organizationName'] as String?;
     final travelAgent = (trip['travelAgentName'] as String?) ?? 'Tanpa agent';
     final bagCount = (trip['bagCount'] as num?)?.toInt() ?? 0;
     final complianceStatus =
@@ -150,6 +152,7 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
     final complianceScore = (trip['complianceScore'] as num?)?.toInt() ?? 0;
     final pickedUp = trip['pickedUp'] == true;
     final isBusy = _busyIds.contains(id);
+    final factStyle = TextStyle(fontSize: 13, color: context.reloopMuted);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -157,35 +160,35 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              groupName,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '$orgName - $travelAgent',
-              style: TextStyle(color: context.reloopMutedSoft, fontSize: 12),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              campaignName,
-              style: TextStyle(
-                color: context.reloopBrandText,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 10),
             Row(
               children: [
-                _chip('Tas: $bagCount'),
-                const SizedBox(width: 6),
-                _chip('Compliance: $complianceScore/100'),
-                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        groupName,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14,
+                          color: context.reloopForeground,
+                        ),
+                      ),
+                      if (campaignName != null) Text(campaignName, style: factStyle),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
                 StatusBadge(statusKey: complianceStatus),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 4),
+            Text(joinFacts([orgName, travelAgent]), style: factStyle),
+            Text(
+              joinFacts(['$bagCount kantong', 'Skor kepatuhan $complianceScore/100']),
+              style: factStyle,
+            ),
+            const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
@@ -201,7 +204,7 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
                 else
                   ReLoopButton(
                     label: isBusy ? 'Mencatat...' : 'Catat Pickup',
-                    icon: Icons.check,
+                    icon: ReLoopIcons.check,
                     size: ReLoopButtonSize.sm,
                     expanded: false,
                     isLoading: isBusy,
@@ -214,20 +217,4 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
       ),
     );
   }
-
-  Widget _chip(String text) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: context.reloopSurfaceSoft,
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 10,
-        color: context.reloopMuted,
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-  );
 }

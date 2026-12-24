@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/search_bar.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   testWidgets('ReLoopSearchBar accepts input and can clear', (WidgetTester tester) async {
@@ -39,9 +40,9 @@ void main() {
     await tester.pump();
     
     expect(changedText, equals('Botol'));
-    expect(find.byIcon(Icons.clear), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.close), findsOneWidget);
     
-    await tester.tap(find.byIcon(Icons.clear));
+    await tester.tap(find.byIcon(ReLoopIcons.close));
     await tester.pump();
     
     expect(changedText, equals(''));

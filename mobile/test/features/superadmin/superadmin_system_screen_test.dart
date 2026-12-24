@@ -11,6 +11,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_system_screen.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 import '../../helpers/test_helpers.dart';
 
@@ -294,22 +295,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('CREATE'), findsWidgets);
 
-    // Scroll horizontal filter chips to reach later categories.
-    final chipScrollable = find.descendant(
-      of: find.byType(ListView).first,
-      matching: find.byType(Scrollable),
-    );
-    if (chipScrollable.evaluate().isNotEmpty) {
-      await tester.drag(chipScrollable.first, const Offset(-400, 0));
-      await tester.pump();
-    }
+    // Later categories are further along the same row.
     final tripChip = find.widgetWithText(FilterChip, 'Trip');
-    if (tripChip.evaluate().isNotEmpty) {
-      await tester.tap(tripChip);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(find.textContaining('CLOSE'), findsWidgets);
-    }
+    await tester.ensureVisible(tripChip);
+    await tester.pump();
+    await tester.tap(tripChip);
+    await tester.pump();
+    expect(find.textContaining('CLOSE'), findsWidgets);
+    expect(find.textContaining('CREATE'), findsNothing);
   });
 
   testWidgets('config mode can remove a slide', (tester) async {
@@ -357,7 +350,7 @@ void main() {
     expect(find.text('Slide 1'), findsWidgets);
     expect(find.text('Slide 2'), findsWidgets);
 
-    final deleteIcons = find.byIcon(Icons.delete_outline);
+    final deleteIcons = find.byIcon(ReLoopIcons.delete);
     if (deleteIcons.evaluate().isNotEmpty) {
       await tester.tap(deleteIcons.first);
       await tester.pump();
@@ -646,7 +639,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(
-      find.textContaining('Tidak ada log untuk kategori Redemption'),
+      find.textContaining('Tidak ada log untuk kategori Pencairan'),
       findsOneWidget,
     );
   });
@@ -842,7 +835,7 @@ void main() {
 
     expect(find.text('Slide 3'), findsOneWidget);
     // Removing first slide reindexes remaining controllers safely.
-    final deleteIcons = find.byIcon(Icons.delete_outline);
+    final deleteIcons = find.byIcon(ReLoopIcons.delete);
     expect(deleteIcons.evaluate().length, greaterThanOrEqualTo(3));
     await tester.tap(deleteIcons.first);
     await tester.pump();
@@ -900,7 +893,7 @@ void main() {
     // Tap the first delete icon. Removing the first slide reindexes the
     // remaining controller (landing-1 -> landing-0) so the build doesn't
     // hit a missing controller.
-    await tester.tap(find.byIcon(Icons.delete_outline).first);
+    await tester.tap(find.byIcon(ReLoopIcons.delete).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('Landing Slide'), findsNothing);
@@ -1036,7 +1029,7 @@ void main() {
     expect(find.text('Kebijakan sistem'), findsOneWidget);
   });
 
-  testWidgets('audit shows the server labels with the raw code underneath', (tester) async {
+  testWidgets('audit rows are two lines; the raw code is in the detail', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     when(() => mockApi.get('/api/mobile/audit-security')).thenAnswer(
       (_) async => Response(
@@ -1048,6 +1041,8 @@ void main() {
               'actionLabel': 'Campaign dibuat',
               'entityType': 'Campaign',
               'entityLabel': 'Campaign',
+              'entityId': 'cmp-1234567890-abcdef',
+              'actor': {'name': 'Sari', 'role': 'ADMIN'},
               'createdAt': DateTime.now().toIso8601String(),
             },
             {
@@ -1072,10 +1067,20 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Campaign dibuat'), findsOneWidget);
-    expect(find.text('CAMPAIGN_CREATE'), findsOneWidget);
+    expect(find.text('Sari (Admin)'), findsOneWidget);
+    expect(find.text('CAMPAIGN_CREATE'), findsNothing);
+    // The icon says what kind of record changed.
+    final rows = find.byType(ReLoopCard);
+    expect(find.descendant(of: rows, matching: find.byIcon(ReLoopIcons.campaign)), findsOneWidget);
+    expect(find.descendant(of: rows, matching: find.byIcon(ReLoopIcons.receipt)), findsOneWidget);
     // Entity filter chips are readable too.
     expect(find.widgetWithText(FilterChip, 'Sesi setor'), findsOneWidget);
     expect(find.widgetWithText(FilterChip, 'DepositSession'), findsNothing);
+
+    await tester.tap(find.text('Campaign dibuat'));
+    await tester.pumpAndSettle();
+    expect(find.text('CAMPAIGN_CREATE'), findsOneWidget);
+    expect(find.text('cmp-1234567890-abcdef'), findsOneWidget);
   });
 
   testWidgets('security metrics fit a phone and events are labelled', (tester) async {

@@ -5,10 +5,13 @@ import 'package:provider/provider.dart';
 
 import '../../shared/format.dart';
 import '../../core/api_client.dart';
+import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
+import '../../shared/widgets/search_bar.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
 enum SuperadminResourceAction {
@@ -86,14 +89,9 @@ class _SuperadminResourceScreenState extends State<SuperadminResourceScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
           children: [
-            TextField(
+            ReLoopSearchBar(
               onChanged: (value) => setState(() => _query = value),
-              decoration: const InputDecoration(
-                hintText: 'Cari data',
-                prefixIcon: Icon(Icons.search_rounded),
-              ),
-            ),
-            const SizedBox(height: 16),
+            ),            const SizedBox(height: 16),
             if (_rows == null && _error == null)
               const SkeletonListTile()
             else if (_error != null)
@@ -167,64 +165,65 @@ class _ResourceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: context.reloopBackground,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Icon(
-                      _iconFor(action),
-                      color: context.reloopMuted,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title.isEmpty ? 'ReLoop' : title,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 14,
-                          ),
-                        ),
-                        if (subtitle.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: context.reloopMuted,
-                              fontSize: 11.5,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  if (row['status'] != null)
-                    StatusBadge(statusKey: row['status'].toString()),
-                ],
-              ),
-              if (_actions().isNotEmpty) ...[
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 8,
+              // A long status moves below the name instead of squeezing it.
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 12,
                   runSpacing: 8,
                   children: [
-                    for (final item in _actions())
-                      OutlinedButton(
-                        onPressed: () => _handleActionTap(context, item.$2),
-                        child: Text(item.$1),
+                    Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title.isEmpty ? 'ReLoop' : title,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                        ),
                       ),
+                      if (subtitle.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: context.reloopMuted,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                    if (row['status'] != null)
+                      StatusBadge(statusKey: row['status'].toString()),
                   ],
+                ),
+              ),
+              if (_actions().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final item in _actions())
+                        ReLoopButton(
+                          label: item.$1,
+                          variant: _negativeActions.contains(item.$2)
+                              ? ReLoopButtonVariant.dangerText
+                              : ReLoopButtonVariant.outline,
+                          size: ReLoopButtonSize.sm,
+                          expanded: false,
+                          onPressed: () => _handleActionTap(context, item.$2),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ],
@@ -234,13 +233,16 @@ class _ResourceCard extends StatelessWidget {
     );
   }
 
+  /// Actions that turn someone down or switch something off.
+  static const _negativeActions = {'reject', 'fail', 'suspend', 'SUSPENDED', 'INACTIVE'};
+
   List<(String, String)> _actions() {
     final status = row['status']?.toString();
     if (action == SuperadminResourceAction.partnership) {
       if (status == 'PENDING_SUPERADMIN_APPROVAL') {
         return [('Setujui', 'approve'), ('Tolak', 'reject')];
       }
-      if (status == 'ACTIVE') return [('Suspend', 'suspend')];
+      if (status == 'ACTIVE') return [('Tangguhkan', 'suspend')];
       if (status == 'SUSPENDED') return [('Aktifkan', 'reactivate')];
     }
     if (action == SuperadminResourceAction.redemption) {
@@ -263,7 +265,7 @@ class _ResourceCard extends StatelessWidget {
     if (action == SuperadminResourceAction.organization) {
       return [
         (
-          status == 'ACTIVE' ? 'Suspend' : 'Aktifkan',
+          status == 'ACTIVE' ? 'Tangguhkan' : 'Aktifkan',
           status == 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE',
         ),
       ];
@@ -460,7 +462,7 @@ class _ErrorState extends StatelessWidget {
       child: Column(
         children: [
           Icon(
-            Icons.cloud_off_rounded,
+            ReLoopIcons.offline,
             size: 48,
             color: context.reloopMutedSoft,
           ),
@@ -472,12 +474,3 @@ class _ErrorState extends StatelessWidget {
     );
   }
 }
-
-/// Row icon for each kind of record the generic resource screen lists.
-IconData _iconFor(SuperadminResourceAction action) => switch (action) {
-      SuperadminResourceAction.redemption => Icons.account_balance_wallet_outlined,
-      SuperadminResourceAction.partnership => Icons.handshake_outlined,
-      SuperadminResourceAction.user => Icons.person_outline,
-      SuperadminResourceAction.organization => Icons.business_outlined,
-      SuperadminResourceAction.none => Icons.layers_outlined,
-    };

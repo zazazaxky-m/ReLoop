@@ -6,6 +6,7 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminWasteTypesScreen extends StatefulWidget {
@@ -230,7 +231,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
           ? ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()])
           : _error != null
             ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
+                Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
                 Text(_error ?? '', style: TextStyle(color: context.reloopMuted)),
                 TextButton(onPressed: _load, child: Text('Coba Lagi'))]))
             : TabBarView(controller: _tabController, children: [_buildWasteTypes(), _buildRates()]))),
@@ -240,7 +241,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
 
   Widget _buildWasteTypes() {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      ReLoopButton(label: 'Tambah Jenis', icon: Icons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveWasteType()),
+      ReLoopButton(label: 'Tambah Jenis', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveWasteType()),
       const SizedBox(height: 16),
       if (_wasteTypes.isEmpty)
         SizedBox(height: 120, child: Center(child: Text('Belum ada jenis sampah.', style: TextStyle(color: context.reloopMutedSoft))))
@@ -285,7 +286,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
 
   Widget _buildRates() {
     return ListView(padding: const EdgeInsets.all(16), children: [
-      ReLoopButton(label: 'Tambah Tarif', icon: Icons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveRate()),
+      ReLoopButton(label: 'Tambah Tarif', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveRate()),
       const SizedBox(height: 16),
       if (_rates.isEmpty)
         SizedBox(height: 120, child: Center(child: Text('Belum ada tarif.', style: TextStyle(color: context.reloopMutedSoft))))

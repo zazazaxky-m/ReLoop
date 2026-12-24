@@ -7,6 +7,7 @@ import '../../shared/password_policy.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -98,27 +99,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   color: context.reloopSurfaceRaised,
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: context.reloopBorder),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: context.isDarkMode ? .38 : .08),
-                      blurRadius: 24,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'MULAI PERJALANANMU',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1.6,
-                        color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand600,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
                     Text(
                       'Daftar ReLoop',
                       style: TextStyle(
@@ -126,15 +110,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         fontWeight: FontWeight.w900,
                         color: context.reloopForeground,
                         letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Satu menit untuk mulai memberi dampak.',
-                      style: TextStyle(
-                        color: context.reloopMuted,
-                        fontSize: 14,
-                        height: 1.5,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -328,8 +303,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               suffixIcon: IconButton(
                                 icon: Icon(
                                   _obscurePassword
-                                      ? Icons.visibility_off_outlined
-                                      : Icons.visibility_outlined,
+                                      ? ReLoopIcons.hide
+                                      : ReLoopIcons.show,
                                   size: 20,
                                   color: context.reloopMutedSoft,
                                 ),
@@ -363,7 +338,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.error_outline,
+                            const Icon(ReLoopIcons.error,
                                 size: 16, color: ReLoopColors.danger),
                             const SizedBox(width: 8),
                             Expanded(

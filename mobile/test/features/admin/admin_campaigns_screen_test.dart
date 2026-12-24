@@ -10,6 +10,7 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_campaigns_screen.dart';
 import 'package:reloop_mobile/shared/format.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -136,17 +137,15 @@ void main() {
     expect(find.text('Buat Campaign'), findsOneWidget);
     expect(find.text('Campaign Plastik'), findsOneWidget);
     expect(find.text('Campaign Privat'), findsOneWidget);
-    expect(find.textContaining('Domain: @reloop.id'), findsOneWidget);
-    expect(find.text('Deposit Mesin'), findsOneWidget);
-    expect(find.text('Trash Bag'), findsOneWidget);
-    expect(find.text('Edit'), findsWidgets);
-    expect(find.text('Hapus'), findsWidgets);
-    // Visibility and dates in Indonesian/local format, never raw values.
-    expect(find.text('Publik'), findsOneWidget);
-    expect(find.text('Privat'), findsOneWidget);
-    expect(find.text('PUBLIC'), findsNothing);
-    expect(find.text(formatDateIso('2026-01-01T00:00:00Z')), findsWidgets);
-    expect(find.textContaining('2026-01-01'), findsNothing);
+    expect(find.text('Deposit Mesin · Reward uang · Publik'), findsOneWidget);
+    expect(find.text('Trash Bag · Kepatuhan saja · Privat (@reloop.id)'), findsOneWidget);
+    // One period, not two separate dates.
+    expect(
+      find.text('${formatDateIso('2026-01-01T00:00:00Z')} – ${formatDateIso('2026-12-31T00:00:00Z')} · Reward 1.5x · 3 sesi'),
+      findsOneWidget,
+    );
+    expect(find.text('Edit'), findsNWidgets(2));
+    expect(find.text('Hapus'), findsNWidgets(2));
   });
 
   testWidgets('empty state', (tester) async {
@@ -286,8 +285,8 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Wisata'), findsWidgets);
-    expect(find.text('Event'), findsWidgets);
+    expect(find.textContaining('Wisata'), findsWidgets);
+    expect(find.textContaining('Event'), findsWidgets);
   });
 
   testWidgets('retry after load error', (tester) async {
@@ -336,10 +335,10 @@ void main() {
     await tester.tap(find.text('Trash Bag').last);
     await tester.pumpAndSettle();
 
-    // Mode Reward -> Compliance only
+    // Mode Reward -> Kepatuhan saja
     await tester.tap(dropdowns.at(1));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Compliance only').last);
+    await tester.tap(find.text('Kepatuhan saja').last);
     await tester.pumpAndSettle();
 
     // Visibilitas -> Privat
@@ -385,12 +384,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Nama'), 'Dengan Tanggal');
 
-    await tester.tap(find.byIcon(Icons.calendar_today).first);
+    await tester.tap(find.byIcon(ReLoopIcons.calendar).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.calendar_today).last);
+    await tester.tap(find.byIcon(ReLoopIcons.calendar).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -432,7 +431,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    expect(find.text('Sekolah'), findsWidgets);
+    expect(find.textContaining('Sekolah'), findsWidgets);
     expect(find.text('Dijeda'), findsOneWidget);
   });
 

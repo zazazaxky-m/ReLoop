@@ -6,6 +6,7 @@ import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:go_router/go_router.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
 
@@ -58,7 +59,9 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pump();
 
-    expect(find.text('MULAI PERJALANANMU'), findsOneWidget);
+    expect(find.text('Daftar ReLoop'), findsOneWidget);
+    expect(find.text('MULAI PERJALANANMU'), findsNothing);
+    expect(find.text('Satu menit untuk mulai memberi dampak.'), findsNothing);
     expect(find.byType(TextFormField), findsNWidgets(4));
     expect(find.text('Daftar'), findsWidgets);
   });
@@ -116,11 +119,11 @@ void main() {
     await tester.pumpWidget(buildScreen());
     await tester.pump();
 
-    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
-    await tester.ensureVisible(find.byIcon(Icons.visibility_off_outlined));
-    await tester.tap(find.byIcon(Icons.visibility_off_outlined));
+    expect(find.byIcon(ReLoopIcons.hide), findsOneWidget);
+    await tester.ensureVisible(find.byIcon(ReLoopIcons.hide));
+    await tester.tap(find.byIcon(ReLoopIcons.hide));
     await tester.pump();
-    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.show), findsOneWidget);
   });
 
   testWidgets('shows auth error banner', (tester) async {

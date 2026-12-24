@@ -10,6 +10,7 @@ import '../../shared/widgets/search_bar.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
 class SuperadminUsersScreen extends StatefulWidget {
@@ -18,6 +19,9 @@ class SuperadminUsersScreen extends StatefulWidget {
   @override
   State<SuperadminUsersScreen> createState() => _SuperadminUsersScreenState();
 }
+
+const _roles = ['SUPERADMIN', 'ADMIN', 'PENGEPUL', 'USER'];
+const _statuses = ['ACTIVE', 'INACTIVE', 'SUSPENDED'];
 
 String _roleLabel(String role) => switch (role) {
       'SUPERADMIN' => 'Superadmin',
@@ -123,7 +127,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
 
     return AdminShell(
       title: 'Pengguna & Peran',
-      actions: [IconButton(icon: const Icon(Icons.add), onPressed: _showForm)],
+      actions: [IconButton(icon: const Icon(ReLoopIcons.add), onPressed: _showForm)],
       child: RefreshIndicator(
         onRefresh: _load,
         child: _body(rows),
@@ -161,7 +165,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.only(bottom: 8),
           sliver: SliverToBoxAdapter(
             child: _FilterRow(
               roleFilter: _roleFilter,
@@ -175,7 +179,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.people_outline_rounded,
+              icon: ReLoopIcons.users,
               title: 'Belum ada pengguna',
               description: _query.isNotEmpty || _roleFilter != null || _statusFilter != null
                   ? 'Coba ubah pencarian atau filter.'
@@ -224,16 +228,17 @@ class _FilterRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ReLoopFilterChips(
-          label: 'Peran',
-          options: const ['SUPERADMIN', 'ADMIN', 'PENGEPUL', 'USER'],
+          allLabel: 'Semua peran',
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          options: _roles,
           labelOf: _roleLabel,
           selected: roleFilter,
           onSelected: onRoleChanged,
         ),
-        const SizedBox(height: 10),
         ReLoopFilterChips(
-          label: 'Status',
-          options: const ['ACTIVE', 'INACTIVE', 'SUSPENDED'],
+          allLabel: 'Semua status',
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          options: _statuses,
           labelOf: StatusBadge.labelFor,
           selected: statusFilter,
           onSelected: onStatusChanged,
@@ -255,7 +260,7 @@ class _ErrorState extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Icon(
-          Icons.cloud_off_rounded,
+          ReLoopIcons.offline,
           size: 48,
           color: context.reloopMutedSoft,
         ),
@@ -291,76 +296,87 @@ class _UserCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      row['name'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      '${row['email']} · ${row['organization']?['name'] ?? 'Tanpa organisasi'}',
-                      style: TextStyle(
-                        color: context.reloopMuted,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              StatusBadge(statusKey: row['status'] ?? ''),
-            ],
+          Text(
+            row['name'] ?? '',
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 2),
+          Text(
+            '${row['email']}',
+            style: TextStyle(color: context.reloopMuted, fontSize: 13),
+          ),
+          Text(
+            row['organization']?['name'] ?? 'Tanpa organisasi',
+            style: TextStyle(color: context.reloopMuted, fontSize: 13),
+          ),
+          const SizedBox(height: 4),
+          // Role and status are shown once, by the control that changes them.
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              DropdownButton<String>(
+              _Picker(
+                tooltip: 'Ubah peran',
                 value: row['role'] ?? 'USER',
-                items: const [
-                  DropdownMenuItem(
-                    value: 'SUPERADMIN',
-                    child: Text('Superadmin'),
-                  ),
-                  DropdownMenuItem(value: 'ADMIN', child: Text('Admin')),
-                  DropdownMenuItem(value: 'PENGEPUL', child: Text('Pengepul')),
-                  DropdownMenuItem(value: 'USER', child: Text('User')),
-                ],
-                onChanged: (val) {
-                  if (val != null && val != row['role']) {
-                    onRoleSelected(val);
-                  }
-                },
-                isDense: true,
-                underline: const SizedBox(),
-                style: TextStyle(fontSize: 13, color: context.reloopForeground),
+                options: _roles,
+                itemBuilder: (role) => Text(
+                  _roleLabel(role),
+                  style: TextStyle(fontSize: 13, color: context.reloopForeground),
+                ),
+                onChanged: onRoleSelected,
               ),
-              DropdownButton<String>(
+              _Picker(
+                tooltip: 'Ubah status',
                 value: row['status'] ?? 'ACTIVE',
-                items: const [
-                  DropdownMenuItem(value: 'ACTIVE', child: Text('Aktif')),
-                  DropdownMenuItem(value: 'INACTIVE', child: Text('Nonaktif')),
-                  DropdownMenuItem(
-                    value: 'SUSPENDED',
-                    child: Text('Ditangguhkan'),
-                  ),
-                ],
-                onChanged: (val) {
-                  if (val != null && val != row['status']) {
-                    onUpdate({'status': val});
-                  }
-                },
-                isDense: true,
-                underline: const SizedBox(),
-                style: TextStyle(fontSize: 13, color: context.reloopForeground),
+                options: _statuses,
+                itemBuilder: (status) => StatusBadge(statusKey: status),
+                onChanged: (status) => onUpdate({'status': status}),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The current value with an arrow right beside it; tapping lists the others.
+class _Picker extends StatelessWidget {
+  const _Picker({
+    required this.tooltip,
+    required this.value,
+    required this.options,
+    required this.itemBuilder,
+    required this.onChanged,
+  });
+
+  final String tooltip;
+  final String value;
+  final List<String> options;
+  final Widget Function(String option) itemBuilder;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<String>(
+      tooltip: tooltip,
+      initialValue: value,
+      onSelected: (option) {
+        if (option != value) onChanged(option);
+      },
+      itemBuilder: (_) => [
+        for (final option in options)
+          PopupMenuItem(value: option, child: itemBuilder(option)),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            itemBuilder(value),
+            const SizedBox(width: 4),
+            Icon(ReLoopIcons.choose, size: 18, color: context.reloopMuted),
+          ],
+        ),
       ),
     );
   }
@@ -383,8 +399,6 @@ class _UserFormState extends State<_UserForm> {
   String _role = 'USER';
   String? _organizationId;
   bool _saving = false;
-
-  final _roles = ["SUPERADMIN", "ADMIN", "PENGEPUL", "USER"];
 
   Future<void> _save() async {
     if (_name.text.isEmpty || _email.text.isEmpty || _password.text.isEmpty) {

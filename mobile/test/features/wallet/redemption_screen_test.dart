@@ -8,6 +8,9 @@ import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/features/wallet/redemption_screen.dart';
 import 'package:reloop_mobile/shared/format.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/shared/widgets/payout_provider_icon.dart';
+
+import '../../helpers/test_helpers.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -91,11 +94,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pencairan Saldo'), findsOneWidget);
-    expect(find.text('Saldo Tersedia'), findsOneWidget);
+    expect(find.text('Saldo tersedia'), findsOneWidget);
     expect(find.textContaining('Rp50.000'), findsWidgets);
     expect(find.text('Cairkan Sekarang'), findsOneWidget);
     expect(find.text('Riwayat Pencairan'), findsOneWidget);
-    expect(find.text('DANA'), findsWidgets);
+    expect(find.textContaining('DANA'), findsWidgets);
   });
 
   testWidgets('shows empty redemption history and add-account CTA', (tester) async {
@@ -336,7 +339,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Kelola Akun').first);
+    await tester.tap(find.text('Kelola akun').first);
     await tester.pumpAndSettle();
     expect(find.text('ADD ACCOUNT'), findsOneWidget);
 
@@ -500,7 +503,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Riwayat Pencairan'), findsOneWidget);
-    expect(find.text('Kelola Akun'), findsOneWidget);
+    expect(find.text('Kelola akun'), findsOneWidget);
   });
 
   testWidgets('redemption time is shown in device local time, like the wallet', (tester) async {
@@ -545,16 +548,20 @@ void main() {
     verify(() => mockApi.post('/api/redemptions', data: {'amount': 15000, 'payoutAccountId': 'acc1'})).called(1);
   });
 
-  testWidgets('destination dropdown arrow is readable on the green card', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 1800));
+  testWidgets('the form is a plain card and lists each account only in the picker', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1800));
     when(() => mockApi.get('/api/wallet')).thenAnswer(
-      (_) async => Response(requestOptions: RequestOptions(path: '/api/wallet'), data: walletData()),
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/wallet'),
+        data: walletData()..['redemptions'] = <dynamic>[],
+      ),
     );
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    final dropdown = tester.widget<DropdownButton<String>>(find.byType(DropdownButton<String>));
-    expect(dropdown.iconEnabledColor, Colors.white);
+    expect(gradientsIn(tester), isEmpty);
+    expect(find.text('Rekening Tujuan'), findsOneWidget);
+    expect(find.byType(PayoutProviderMark), findsNothing);
   });
 }

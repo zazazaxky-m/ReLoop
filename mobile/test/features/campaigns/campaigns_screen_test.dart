@@ -9,6 +9,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/campaigns/campaigns_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -45,14 +46,14 @@ void main() {
     );
   });
 
-  Widget buildApp() {
+  Widget buildApp({ThemeData? theme}) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
         Provider<ApiClient>.value(value: mockApi),
       ],
       child: MaterialApp(
-        theme: AppTheme.light,
+        theme: theme ?? AppTheme.light,
         home: const CampaignsScreen(),
       ),
     );
@@ -108,8 +109,26 @@ void main() {
     expect(find.text('Program Sekolah Hijau'), findsOneWidget);
     expect(find.text('Private Domain Only'), findsOneWidget);
     expect(find.text('Tourism Active'), findsOneWidget);
-    expect(find.textContaining('Reward 1.5x'), findsOneWidget);
+    expect(find.textContaining('Reward 1.5x · '), findsOneWidget);
     expect(find.text('Org Sekolah'), findsOneWidget);
+    // Every program here is active; the title already says so.
+    expect(find.text('Aktif'), findsNothing);
+  });
+
+  testWidgets('program names are readable in dark mode', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    when(() => mockApi.get('/api/mobile/campaigns')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/mobile/campaigns'),
+        data: {'campaigns': campaignsJson()},
+      ),
+    );
+
+    await tester.pumpWidget(buildApp(theme: AppTheme.dark));
+    await tester.pumpAndSettle();
+
+    final name = tester.widget<Text>(find.text('Program Sekolah Hijau'));
+    expect(name.style!.color!.computeLuminance(), greaterThan(.5));
   });
 
   testWidgets('share button triggers share channel', (tester) async {
@@ -124,7 +143,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.share_outlined).first);
+    await tester.tap(find.byIcon(ReLoopIcons.share).first);
     await tester.pumpAndSettle();
   });
 

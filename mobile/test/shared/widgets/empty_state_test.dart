@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/empty_state.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   Widget wrap(Widget child) {
@@ -12,7 +13,7 @@ void main() {
     await tester.pumpWidget(
       wrap(
         const EmptyState(
-          icon: Icons.inbox_outlined,
+          icon: ReLoopIcons.chamber,
           title: 'Kosong',
           description: 'Belum ada data',
         ),
@@ -28,7 +29,7 @@ void main() {
     await tester.pumpWidget(
       wrap(
         EmptyState(
-          icon: Icons.add,
+          icon: ReLoopIcons.add,
           title: 'Kosong',
           action: TextButton(
             onPressed: () => tapped = true,

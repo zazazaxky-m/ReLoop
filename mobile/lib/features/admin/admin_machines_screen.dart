@@ -4,10 +4,13 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
+import '../../shared/format.dart';
+import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminMachinesScreen extends StatefulWidget {
@@ -69,7 +72,7 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
               backgroundColor: context.reloopBrandText,
               foregroundColor: context.reloopSurface,
               elevation: 4,
-              icon: const Icon(Icons.add, size: 20),
+              icon: const Icon(ReLoopIcons.add, size: 20),
               label: const Text('Tambah Mesin', style: TextStyle(fontWeight: FontWeight.w700)),
             )
           : null,
@@ -81,17 +84,15 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
   }
 
   Widget _buildFilterChips() {
-    const statuses = ['ONLINE', 'FULL', 'MAINTENANCE', 'ERROR', 'OFFLINE'];
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-        FilterChip(label: const Text('Semua'), selected: _statusFilter == null, onSelected: (_) { setState(() => _statusFilter = null); _load(); }),
-        const SizedBox(width: 6),
-        ...statuses.map((s) => Padding(padding: const EdgeInsets.only(right: 6), child: FilterChip(
-          label: Text(_statusLabel(s)), selectedColor: context.reloopBrandSoft,
-          selected: _statusFilter == s, onSelected: (_) { setState(() => _statusFilter = _statusFilter == s ? null : s); _load(); },
-        ))),
-      ])),
+    return ReLoopFilterChips(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      options: const ['ONLINE', 'FULL', 'MAINTENANCE', 'ERROR', 'OFFLINE'],
+      labelOf: StatusBadge.labelFor,
+      selected: _statusFilter,
+      onSelected: (status) {
+        setState(() => _statusFilter = status);
+        _load();
+      },
     );
   }
 
@@ -99,7 +100,7 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
     if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
+        Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
         Text(_error ?? '', style: TextStyle(color: context.reloopMuted)),
         TextButton(onPressed: _load, child: const Text('Coba Lagi')),
       ]));
@@ -110,7 +111,7 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
       itemBuilder: (_, i) {
         if (i == 0) {
           final auth = context.watch<AuthProvider>();
-          final isSuperadmin = auth.hasRole(AppRole.SUPERADMIN);
+          if (auth.hasRole(AppRole.SUPERADMIN)) return const SizedBox(height: 4);
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Container(
@@ -121,13 +122,11 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
                 border: Border.all(color: context.reloopBrandText.withValues(alpha: 0.18)),
               ),
               child: Row(children: [
-                Icon(Icons.info_outline, size: 16, color: context.reloopBrandText),
+                Icon(ReLoopIcons.info, size: 16, color: context.reloopBrandText),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    isSuperadmin
-                        ? 'Anda memiliki akses penuh untuk menambah dan mengelola semua mesin.'
-                        : 'Mesin ditambahkan oleh Superadmin. Hubungi Superadmin untuk menambah mesin baru.',
+                    'Mesin ditambahkan oleh Superadmin. Hubungi Superadmin untuk menambah mesin baru.',
                     style: TextStyle(fontSize: 11, color: context.reloopBrandText),
                   ),
                 ),
@@ -171,16 +170,12 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text((machine['name'] as String?) ?? 'Mesin', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.reloopForeground))),
-                    if (code.isNotEmpty) Icon(Icons.chevron_right, size: 18, color: context.reloopMutedSoft),
-                  ]),
+                  Text((machine['name'] as String?) ?? 'Mesin', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: context.reloopForeground)),
                   const SizedBox(height: 2),
-                  Text(code, style: TextStyle(fontSize: 12, color: context.reloopMutedSoft)),
+                  Text(joinFacts([code, org?['name'] as String?]), style: TextStyle(fontSize: 13, color: context.reloopMuted)),
                 ])),
                 StatusBadge(statusKey: status),
               ]),
-              if (org != null) Text(org['name'] as String? ?? '', style: TextStyle(fontSize: 11, color: context.reloopMutedSoft)),
               const SizedBox(height: 8),
               // Fill level bar
               ClipRRect(
@@ -194,10 +189,10 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
               ),
               const SizedBox(height: 4),
               Row(children: [
-                Text('$fillLevel% terisi', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: fillColor)),
+                Text('$fillLevel% terisi', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.reloopForeground)),
                 const Spacer(),
                 if (heartbeat != null)
-                  Text('Heartbeat ${_timeAgo(heartbeat)}', style: TextStyle(fontSize: 10, color: context.reloopMutedSoft)),
+                  Text('Terakhir aktif ${_timeAgo(heartbeat)}', style: TextStyle(fontSize: 12, color: context.reloopMuted)),
               ]),
             ]),
           ),
@@ -229,16 +224,6 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
     }
   }
 
-  String _statusLabel(String s) {
-    switch (s) {
-      case 'ONLINE': return 'Online';
-      case 'FULL': return 'Penuh';
-      case 'MAINTENANCE': return 'Mtce';
-      case 'ERROR': return 'Error';
-      case 'OFFLINE': return 'Offline';
-      default: return s;
-    }
-  }
 }
 
 class _AddMachineSheet extends StatefulWidget {
@@ -391,7 +376,7 @@ class _AddMachineSheetState extends State<_AddMachineSheet> {
                       color: context.reloopBrandSoft,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(Icons.add_business_outlined, color: context.reloopBrandText, size: 20),
+                    child: Icon(ReLoopIcons.organization, color: context.reloopBrandText, size: 20),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

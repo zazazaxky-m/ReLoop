@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../core/models.dart';
 import '../../shared/format.dart';
 import '../../shared/widgets/empty_state.dart';
+import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
 enum SuperadminSystemMode { security, audit, config }
@@ -31,7 +34,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
   Map<String, dynamic>? _data;
   String? _error;
   bool _saving = false;
-  String _auditFilter = '';
+  String? _auditFilter;
   final Map<String, TextEditingController> _controllers = {};
   final Map<String, Map<String, TextEditingController>> _slideControllers =
       {};
@@ -225,23 +228,23 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
       children: [
         MetricRows(children: [
           MetricCard(
-            icon: Icons.notifications_active_outlined,
+            icon: ReLoopIcons.notificationActive,
             label: 'Alert 24 jam',
             value: '$alerts24h',
             emphasis: alerts24h > 0,
           ),
           MetricCard(
-            icon: Icons.shield_outlined,
+            icon: ReLoopIcons.securityAlert,
             label: 'Fraud 7 hari',
             value: '$fraud7d',
           ),
           MetricCard(
-            icon: Icons.warning_amber_rounded,
+            icon: ReLoopIcons.warning,
             label: 'Vandalisme 7 hari',
             value: '$vandalism7d',
           ),
           MetricCard(
-            icon: Icons.recycling_outlined,
+            icon: ReLoopIcons.machine,
             label: 'Mesin terdampak',
             value: '$affectedMachines',
           ),
@@ -259,7 +262,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
         const SizedBox(height: 12),
         if (events.isEmpty)
           const EmptyState(
-            icon: Icons.shield_outlined,
+            icon: ReLoopIcons.securityAlert,
             title: 'Tidak ada alert keamanan',
             description: 'Fraud dan vandalisme yang terdeteksi akan muncul di sini.',
           )
@@ -282,74 +285,45 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
   Widget _audit() {
     final logs = _data!['auditLogs'] as List? ?? const [];
 
-    final filters = [
-      '',
-      'Machine',
-      'DepositSession',
-      'OrganizationCollectorPartner',
-      'PickupRequest',
-      'Redemption',
-      'Campaign',
-      'WasteType',
-      'Trip',
-    ];
-
-    final filteredLogs = logs.where((raw) {
-      if (_auditFilter.isEmpty) return true;
-      final data = raw as Map<String, dynamic>;
-      return data['entityType'] == _auditFilter;
-    }).toList();
+    final filteredLogs = logs
+        .cast<Map<String, dynamic>>()
+        .where((log) => _auditFilter == null || log['entityType'] == _auditFilter)
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            children: filters.map((f) {
-              final isSelected = _auditFilter == f;
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: FilterChip(
-                  label: Text(f.isEmpty ? 'Semua' : _auditEntityLabels[f] ?? f),
-                  selected: isSelected,
-                  onSelected: (_) => setState(() => _auditFilter = f),
-                  selectedColor: context.reloopBrandSoft,
-                  checkmarkColor: context.reloopBrandText,
-                  labelStyle: TextStyle(
-                    color: isSelected
-                        ? context.reloopBrandText
-                        : context.reloopForeground,
-                    fontWeight: isSelected
-                        ? FontWeight.bold
-                        : FontWeight.normal,
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
+        ReLoopFilterChips(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          options: _auditEntityLabels.keys.toList(),
+          labelOf: (type) => _auditEntityLabels[type]!,
+          selected: _auditFilter,
+          onSelected: (type) => setState(() => _auditFilter = type),
         ),
         Expanded(
           child: filteredLogs.isEmpty
               ? EmptyState(
-                  icon: Icons.history_rounded,
+                  icon: ReLoopIcons.audit,
                   title: 'Belum ada log aktivitas',
-                  description: _auditFilter.isNotEmpty
-                      ? 'Tidak ada log untuk kategori $_auditFilter.'
+                  description: _auditFilter != null
+                      ? 'Tidak ada log untuk kategori ${_auditEntityLabels[_auditFilter]}.'
                       : 'Aktivitas sistem akan tercatat di sini.',
                 )
-              : ListView.builder(
+              : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
-                  itemCount: filteredLogs.length,
-                  itemBuilder: (context, index) {
-                    final raw = filteredLogs[index] as Map<String, dynamic>;
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: _LogCard(data: raw),
-                    );
-                  },
+                  children: [
+                    ReLoopCard(
+                      padding: EdgeInsets.zero,
+                      child: Column(
+                        children: [
+                          for (final (i, log) in filteredLogs.indexed) ...[
+                            if (i > 0) Divider(height: 1, color: context.reloopBorder),
+                            _AuditRow(data: log),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ],
@@ -411,7 +385,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
           ),
         OutlinedButton.icon(
           onPressed: _addMobileSlide,
-          icon: const Icon(Icons.add),
+          icon: const Icon(ReLoopIcons.add),
           label: const Text('Tambah Slide'),
         ),
         const SizedBox(height: 32),
@@ -431,7 +405,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
           ),
         OutlinedButton.icon(
           onPressed: _addLandingSlide,
-          icon: const Icon(Icons.add),
+          icon: const Icon(ReLoopIcons.add),
           label: const Text('Tambah Slide'),
         ),
         const SizedBox(height: 32),
@@ -439,7 +413,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
           width: double.infinity,
           child: FilledButton.icon(
             onPressed: _saving ? null : _saveConfig,
-            icon: const Icon(Icons.check_rounded),
+            icon: const Icon(ReLoopIcons.check),
             label: Text(_saving ? 'Menyimpan...' : 'Simpan perubahan'),
           ),
         ),
@@ -517,7 +491,7 @@ class _ErrorState extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Icon(
-          Icons.cloud_off_rounded,
+          ReLoopIcons.offline,
           size: 48,
           color: context.reloopMutedSoft,
         ),
@@ -536,197 +510,152 @@ class _ErrorState extends StatelessWidget {
   }
 }
 
-class _LogCard extends StatelessWidget {
-  const _LogCard({required this.data});
+/// What happened, who did it and when. The technical fields are one tap away.
+class _AuditRow extends StatelessWidget {
+  const _AuditRow({required this.data});
+
   final Map<String, dynamic> data;
+
+  String get _action => (data['eventType'] ?? data['action'] ?? 'Aktivitas').toString();
+
+  // Labels come from the API (lib/audit-labels.ts, shared with the web).
+  String get _title => data['actionLabel']?.toString() ?? _action;
+
+  String? get _timestamp =>
+      data['occurredAt']?.toString() ?? data['createdAt']?.toString();
+
+  String get _actor {
+    final actor = data['actor'] as Map<String, dynamic>?;
+    final name = actor?['name']?.toString();
+    if (name == null) return 'Sistem';
+    final role = actor?['role']?.toString();
+    return role == null ? name : '$name (${AppRoleX.fromString(role).label})';
+  }
+
+  String? get _machine => (data['machine'] as Map<String, dynamic>?)?['name']?.toString();
 
   @override
   Widget build(BuildContext context) {
-    final machine = data['machine'] as Map<String, dynamic>?;
-    final action = (data['eventType'] ?? data['action'] ?? 'Aktivitas')
-        .toString();
-    // Labels come from the API (lib/audit-labels.ts, shared with the web).
-    final actionLabel = data['actionLabel']?.toString() ?? action;
-    final entityType = data['entityLabel']?.toString() ?? data['entityType']?.toString();
-    final entityId = data['entityId']?.toString();
-    final actor = data['actor'] as Map<String, dynamic>?;
-    final actorName = actor?['name']?.toString();
-    final actorRole = actor?['role']?.toString();
-    final timestamp =
-        data['occurredAt']?.toString() ?? data['createdAt']?.toString();
-
-    return ReLoopCard(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: context.reloopBrandSoft,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  _iconForEntity(entityType),
-                  color: context.reloopBrandText,
-                  size: 18,
-                ),
+    final timestamp = _timestamp;
+    return InkWell(
+      onTap: () => _showDetail(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(_icon(data['entityType']?.toString()), size: 20, color: context.reloopMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                      color: context.reloopForeground,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    joinFacts([_actor, _machine]),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: context.reloopMuted),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                actionLabel,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13.5,
-                                ),
-                              ),
-                              if (actionLabel != action)
-                                Text(
-                                  action,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: 'monospace',
-                                    fontSize: 10.5,
-                                    color: context.reloopMutedSoft,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        if (timestamp != null)
-                          Text(
-                            _formatTimestamp(timestamp),
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              color: context.reloopMutedSoft,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Row(
-                      children: [
-                        if (entityType != null) ...[
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.reloopBrandSoft,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                            child: Text(
-                              entityType,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: context.reloopBrandText,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        Expanded(
-                          child: Text(
-                            actorName != null
-                                ? '$actorName (${actorRole ?? '-'})'
-                                : 'Sistem',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: context.reloopMuted,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (entityId != null || machine != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        [
-                          if (entityId != null)
-                            'ID: ${_truncate(entityId, 12)}',
-                          machine?['name']?.toString(),
-                        ].whereType<String>().join(' · '),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: context.reloopMutedSoft,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+            ),
+            if (timestamp != null) ...[
+              const SizedBox(width: 12),
+              Text(
+                _shortTime(timestamp),
+                style: TextStyle(fontSize: 12, height: 1.6, color: context.reloopMuted),
               ),
             ],
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  IconData _iconForEntity(String? entityType) {
-    switch (entityType) {
-      case 'Machine':
-        return Icons.recycling_rounded;
-      case 'DepositSession':
-        return Icons.receipt_long_outlined;
-      case 'OrganizationCollectorPartner':
-        return Icons.handshake_outlined;
-      case 'PickupRequest':
-        return Icons.local_shipping_outlined;
-      case 'Redemption':
-        return Icons.account_balance_wallet_outlined;
-      case 'Campaign':
-        return Icons.campaign_outlined;
-      case 'WasteType':
-        return Icons.delete_outline;
-      case 'Trip':
-        return Icons.luggage_outlined;
-      default:
-        return Icons.history_rounded;
-    }
+  void _showDetail(BuildContext context) {
+    final timestamp = _timestamp;
+    final entityLabel = data['entityLabel'] ?? data['entityType'];
+    final facts = <(String, String?)>[
+      ('Waktu', timestamp == null ? null : formatDateTimeIso(timestamp)),
+      ('Pelaku', _actor),
+      ('Mesin', _machine),
+      ('Jenis data', entityLabel?.toString()),
+      ('ID data', data['entityId']?.toString()),
+      ('Kode aksi', _action),
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(_title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 12),
+              for (final (label, value) in facts)
+                if (value != null && value.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          width: 96,
+                          child: Text(
+                            label,
+                            style: TextStyle(fontSize: 13, color: context.reloopMuted),
+                          ),
+                        ),
+                        Expanded(
+                          child: SelectableText(
+                            value,
+                            style: TextStyle(fontSize: 13, color: context.reloopForeground),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
-  String _truncate(String s, int max) {
-    if (s.length <= max) return s;
-    return '${s.substring(0, max)}…';
-  }
+  static IconData _icon(String? entityType) => switch (entityType) {
+        'Machine' => ReLoopIcons.machine,
+        'DepositSession' => ReLoopIcons.receipt,
+        'OrganizationCollectorPartner' => ReLoopIcons.partner,
+        'PickupRequest' => ReLoopIcons.pickup,
+        'Redemption' => ReLoopIcons.redemption,
+        'Campaign' => ReLoopIcons.campaign,
+        'WasteType' => ReLoopIcons.wasteType,
+        'Trip' => ReLoopIcons.trip,
+        _ => ReLoopIcons.audit,
+      };
 
-  String _formatTimestamp(String iso) {
-    try {
-      final dt = DateTime.parse(iso);
-      final now = DateTime.now();
-      final diff = now.difference(dt);
-      if (diff.inMinutes < 1) return 'baru saja';
-      if (diff.inMinutes < 60) return '${diff.inMinutes}m';
-      if (diff.inHours < 24) return '${diff.inHours}j';
-      if (diff.inDays < 7) return '${diff.inDays}h';
-      return '${dt.day}/${dt.month}/${dt.year}';
-    } catch (_) {
-      return iso;
-    }
+  /// Relative within a week, then the date; the detail has the exact time.
+  static String _shortTime(String iso) {
+    final parsed = DateTime.tryParse(iso);
+    if (parsed == null) return iso;
+    final recent = DateTime.now().difference(parsed).inDays < 7;
+    return recent ? formatRelativeIso(iso) : formatDateIso(iso);
   }
 }
 
@@ -807,7 +736,7 @@ class _SlideEditor extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(
-                  Icons.delete_outline,
+                  ReLoopIcons.delete,
                   color: ReLoopColors.warning,
                 ),
                 onPressed: onDelete,
@@ -939,11 +868,11 @@ class _SecurityEventRow extends StatelessWidget {
   static IconData _icon(String type) {
     switch (type) {
       case 'FRAUD_DETECTED':
-        return Icons.gpp_maybe_outlined;
+        return ReLoopIcons.securityAlert;
       case 'SAFE_STATE_ENTERED':
-        return Icons.lock_outline;
+        return ReLoopIcons.lock;
       default:
-        return Icons.warning_amber_rounded;
+        return ReLoopIcons.warning;
     }
   }
 }

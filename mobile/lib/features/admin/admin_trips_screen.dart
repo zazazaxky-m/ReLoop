@@ -5,12 +5,15 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_client.dart';
 import '../../services/analytics_service.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/bag_qr_scanner.dart';
+import '../../shared/widgets/more_actions.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminTripsScreen extends StatefulWidget {
@@ -465,7 +468,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
                       ),
                       trailing: IconButton(
                         tooltip: 'Salin',
-                        icon: const Icon(Icons.copy, size: 18),
+                        icon: const Icon(ReLoopIcons.copy, size: 18),
                         // Clipboard channel is flaky in widget tests.
                         // coverage:ignore-start
                         onPressed: () async {
@@ -829,7 +832,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
   @override
   Widget build(BuildContext context) {
     return AdminShell(
-      title: 'Trip / Trash Bag',
+      title: 'Trip & Trash Bag',
       child: RefreshIndicator(onRefresh: _load, child: _buildBody()),
     );
   }
@@ -850,7 +853,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error ?? '', style: TextStyle(color: context.reloopMuted)),
             TextButton(onPressed: _load, child: Text('Coba Lagi')),
@@ -866,7 +869,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
             Expanded(
               child: ReLoopButton(
                 label: 'Buat Trip',
-                icon: Icons.add,
+                icon: ReLoopIcons.add,
                 variant: ReLoopButtonVariant.primary,
                 onPressed: _createTrip,
               ),
@@ -875,7 +878,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
             Expanded(
               child: ReLoopButton(
                 label: 'Scan Kantong',
-                icon: Icons.qr_code_scanner,
+                icon: ReLoopIcons.scan,
                 variant: ReLoopButtonVariant.outline,
                 onPressed: () => _scanAndValidate(), // coverage:ignore-line
               ),
@@ -940,99 +943,65 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
                                 Text(
                                   campaign['name'] as String? ?? '',
                                   style: TextStyle(
-                                    fontSize: 11,
-                                    color: context.reloopMutedSoft,
+                                    fontSize: 13,
+                                    color: context.reloopMuted,
                                   ),
                                 ),
                             ],
                           ),
                         ),
                         StatusBadge(statusKey: status),
+                        MoreActions(actions: [
+                          if (canOperate && bags > 0)
+                            MoreAction('Bagikan Kantong', () => _issueBags(id)),
+                          if (canOperate && bags > 0)
+                            MoreAction('Scan', () => _scanAndValidate(tripId: id)), // coverage:ignore-line
+                          if (bags > 0) MoreAction('Lihat QR', () => _viewBags(id)),
+                          if (bags > 0) MoreAction('Cetak', () => _openPrintPage(id)),
+                          if (canOperate)
+                            MoreAction('Batalkan', () => _cancelTrip(id), danger: true),
+                        ]),
                       ],
                     ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        _chip('$participants peserta'),
-                        if (leader != null) _chip('Ketua: $leader'),
-                        if (travelAgentName != null &&
-                            travelAgentName.isNotEmpty)
-                          _chip('TA: $travelAgentName'),
-                        _chip('$bags kantong'),
-                        if (validations > 0) _chip('$validations validasi'),
-                        if (complianceStatus != null &&
-                            complianceStatus.isNotEmpty)
-                          _chip(_complianceLabel(complianceStatus)),
-                        if (rewardUser != null && rewardMode == 'MONEY_REWARD')
-                          _chip('Reward: ${rewardUser['email'] ?? rewardUser['name'] ?? 'user'}'),
-                        if (rewardMode == 'MONEY_REWARD' && rewardUser == null)
-                          _chip('Tanpa penerima reward'),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        if (bags > 0) ...[
-                          ReLoopButton(
-                            label: 'Lihat QR',
-                            variant: ReLoopButtonVariant.ghost,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _viewBags(id),
-                          ),
-                          ReLoopButton(
-                            label: 'Cetak',
-                            variant: ReLoopButtonVariant.outline,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _openPrintPage(id),
-                          ),
-                        ],
-                        if (canOperate) ...[
-                          ReLoopButton(
-                            label: 'Bagikan Kantong',
-                            variant: ReLoopButtonVariant.outline,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _issueBags(id),
-                          ),
-                          ReLoopButton(
-                            label: 'Scan',
-                            variant: ReLoopButtonVariant.outline,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _scanAndValidate(tripId: id), // coverage:ignore-line
-                          ),
-                          ReLoopButton(
-                            label: 'Validasi',
-                            variant: ReLoopButtonVariant.primary,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _validateBag(id),
-                          ),
-                          ReLoopButton(
-                            label: 'Batalkan',
-                            variant: ReLoopButtonVariant.ghost,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _cancelTrip(id),
-                          ),
-                        ],
-                        if (status == 'CANCELLED')
-                          ReLoopButton(
-                            label: 'Buka Ulang',
-                            variant: ReLoopButtonVariant.outline,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _reopenTrip(id),
-                          ),
-                      ],
-                    ),
+                    const SizedBox(height: 4),
+                    _facts([
+                      '$participants peserta',
+                      '$bags kantong',
+                      if (validations > 0) '$validations validasi',
+                    ]),
+                    _facts([
+                      if (leader != null) 'Ketua $leader',
+                      travelAgentName,
+                    ]),
+                    if (rewardMode == 'MONEY_REWARD')
+                      _facts([
+                        rewardUser == null
+                            ? 'Tanpa penerima reward'
+                            : 'Reward untuk ${rewardUser['email'] ?? rewardUser['name'] ?? 'user'}',
+                      ]),
+                    if (complianceStatus != null && complianceStatus != 'NOT_STARTED')
+                      _facts(['Kepatuhan: ${StatusBadge.labelFor(complianceStatus)}']),
+                    // The next step: hand out bags, then validate them.
+                    if (canOperate || status == 'CANCELLED') ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: canOperate
+                            ? ReLoopButton(
+                                label: bags > 0 ? 'Validasi' : 'Bagikan Kantong',
+                                size: ReLoopButtonSize.sm,
+                                expanded: false,
+                                onPressed: () => bags > 0 ? _validateBag(id) : _issueBags(id),
+                              )
+                            : ReLoopButton(
+                                label: 'Buka Ulang',
+                                variant: ReLoopButtonVariant.outline,
+                                size: ReLoopButtonSize.sm,
+                                expanded: false,
+                                onPressed: () => _reopenTrip(id),
+                              ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -1043,26 +1012,15 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
     );
   }
 
-  Widget _chip(String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: context.reloopSurfaceSoft,
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 10,
-        color: context.reloopMuted,
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-  );
+  /// One line of facts under the trip's name; nothing when all are missing.
+  Widget _facts(List<String?> facts) {
+    final line = joinFacts(facts);
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Text(line, style: TextStyle(fontSize: 13, color: context.reloopMuted));
+  }
 
   DropdownMenuItem<String> _ddNull(String label) => DropdownMenuItem<String>(
     value: null,
     child: Text(label, style: TextStyle(color: context.reloopMutedSoft)),
   );
-
-  String _complianceLabel(String status) => StatusBadge.labelFor(status);
 }

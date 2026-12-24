@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class PayoutAccountForm extends StatefulWidget {
   const PayoutAccountForm({super.key});
@@ -131,7 +132,7 @@ class _PayoutAccountFormState extends State<PayoutAccountForm> {
                 initialValue: _selectedProvider,
                 decoration: const InputDecoration(
                   hintText: 'Pilih provider',
-                  prefixIcon: Icon(Icons.account_balance),
+                  prefixIcon: Icon(ReLoopIcons.bank),
                 ),
                 items: _providers.map((p) {
                   return DropdownMenuItem(value: p, child: Text(p));
@@ -156,10 +157,10 @@ class _PayoutAccountFormState extends State<PayoutAccountForm> {
                   hintText: _accountHintText,
                   prefixIcon: Icon(
                     _selectedProvider == 'BANK'
-                        ? Icons.credit_card
+                        ? ReLoopIcons.card
                         : _selectedProvider == 'OTHER'
-                            ? Icons.account_circle_outlined
-                            : Icons.phone_outlined,
+                            ? ReLoopIcons.account
+                            : ReLoopIcons.phone,
                   ),
                 ),
                 validator: (v) {
@@ -173,7 +174,7 @@ class _PayoutAccountFormState extends State<PayoutAccountForm> {
                 decoration: const InputDecoration(
                   labelText: 'Nama Pemilik Akun',
                   hintText: 'Opsional, isi jika diperlukan provider',
-                  prefixIcon: Icon(Icons.person_outline),
+                  prefixIcon: Icon(ReLoopIcons.user),
                 ),
                 validator: (v) {
                   if (v != null && v.trim().isNotEmpty && v.trim().length < 2) {

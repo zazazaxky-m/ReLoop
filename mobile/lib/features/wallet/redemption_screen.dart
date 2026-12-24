@@ -10,8 +10,8 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
-import '../../shared/widgets/payout_provider_icon.dart';
 import '../../shared/thousands_input_formatter.dart';
+import '../../theme/icons.dart';
 
 class RedemptionScreen extends StatefulWidget {
   const RedemptionScreen({super.key});
@@ -241,7 +241,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.cloud_off, size: 48, color: ReLoopColors.mutedSoft),
+                      const Icon(ReLoopIcons.offline, size: 48, color: ReLoopColors.mutedSoft),
                       const SizedBox(height: 12),
                       Text(_error!, style: TextStyle(color: context.reloopMuted)),
                       const SizedBox(height: 12),
@@ -252,89 +252,62 @@ class RedemptionScreenState extends State<RedemptionScreen> {
               : ListView(
                   padding: const EdgeInsets.all(16),
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [ReLoopColors.brand600, ReLoopColors.brand700],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
+                    ReLoopCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Saldo Tersedia',
-                            style: TextStyle(color: Colors.white70, fontSize: 13),
+                          Text(
+                            'Saldo tersedia',
+                            style: TextStyle(color: context.reloopMuted, fontSize: 13),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 2),
                           Text(
                             formatRupiah(_available),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 36,
+                            style: TextStyle(
+                              color: context.reloopForeground,
+                              fontSize: 28,
                               fontWeight: FontWeight.w800,
+                              letterSpacing: -.5,
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Minimal pencairan: ${formatRupiah(_minRedemption)}',
-                            style: const TextStyle(color: Colors.white60, fontSize: 12),
-                          ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
                           TextField(
                             controller: _amountCtrl,
                             keyboardType: TextInputType.number,
                             inputFormatters: [ThousandsInputFormatter()],
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w600,
-                            ),
                             decoration: InputDecoration(
-                              hintText: 'Masukkan jumlah',
-                              hintStyle: const TextStyle(color: Colors.white38),
-                              filled: true,
-                              fillColor: Colors.white.withValues(alpha: 0.15),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
-                              ),
+                              labelText: 'Jumlah',
                               prefixText: 'Rp ',
-                              prefixStyle: const TextStyle(color: Colors.white70, fontSize: 18, fontWeight: FontWeight.w600),
+                              helperText: 'Minimal ${formatRupiah(_minRedemption)}',
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          if (_accounts.isNotEmpty)
+                          if (_accounts.isNotEmpty) ...[
+                            const SizedBox(height: 20),
                             DropdownButtonFormField<String>(
                               initialValue: _selectedAccountId,
-                              decoration: InputDecoration(
-                                labelText: 'Rekening Tujuan',
-                                labelStyle: const TextStyle(color: Colors.white70),
-                                filled: true,
-                                fillColor: Colors.white.withValues(alpha: 0.15),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide.none,
-                                ),
-                              ),
-                              dropdownColor: ReLoopColors.brand700,
-                              // White arrow: the default dark one disappears on the green card.
-                              iconEnabledColor: Colors.white,
-                              style: const TextStyle(color: Colors.white),
-                              items: _accounts.map((a) {
-                                return DropdownMenuItem(
-                                  value: a.id,
-                                  child: Text('${a.provider} · ${a.accountIdentifier}',
-                                    style: const TextStyle(color: Colors.white),
+                              isExpanded: true,
+                              decoration: const InputDecoration(labelText: 'Rekening Tujuan'),
+                              items: [
+                                for (final a in _accounts)
+                                  DropdownMenuItem(
+                                    value: a.id,
+                                    child: Text(
+                                      '${a.provider} · ${a.accountIdentifier}',
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                );
-                              }).toList(),
+                              ],
                               onChanged: (v) => setState(() => _selectedAccountId = v),
                             ),
-                          const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton(
+                                onPressed: () => context.push('/wallet/add-account'),
+                                child: const Text('Kelola akun'),
+                              ),
+                            ),
+                          ] else
+                            const SizedBox(height: 16),
                           ReLoopButton(
                             label: _accounts.isEmpty
                                 ? 'Tambah Akun Dulu'
@@ -349,70 +322,6 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                         ],
                       ),
                     ),
-                    if (_accounts.isNotEmpty) ...[
-                      const SizedBox(height: 20),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Rekening Tujuan',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: context.reloopForeground,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => context.push('/wallet/add-account'),
-                            child: const Text('Kelola Akun'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      ..._accounts.map((a) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: ReLoopCard(
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: context.reloopBrandSoft,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(payoutProviderIcon(a.provider),
-                                    color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      a.provider,
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w600,
-                                        color: context.reloopForeground,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    Text(
-                                      a.accountIdentifier,
-                                      style: TextStyle(
-                                        color: context.reloopMutedSoft,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              StatusBadge(statusKey: a.status),
-                            ],
-                          ),
-                        ),
-                      )),
-                    ],
                     const SizedBox(height: 20),
                     Text(
                       'Riwayat Pencairan',
@@ -430,7 +339,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                             padding: const EdgeInsets.all(24),
                             child: Column(
                               children: [
-                                const Icon(Icons.history,
+                                const Icon(ReLoopIcons.history,
                                     size: 40, color: ReLoopColors.mutedSoft),
                                 const SizedBox(height: 8),
                                 Text(
@@ -448,17 +357,6 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                             child: ReLoopCard(
                               child: Row(
                                 children: [
-                                  Container(
-                                    width: 40,
-                                    height: 40,
-                                    decoration: BoxDecoration(
-                                      color: context.reloopBrandSoft,
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Icon(Icons.payment,
-                                        color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500, size: 20),
-                                  ),
-                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -484,7 +382,7 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                                   StatusBadge(statusKey: r.status),
                                   if (r.status == 'REQUESTED')
                                     IconButton(
-                                      icon: const Icon(Icons.cancel_outlined, size: 16, color: ReLoopColors.danger),
+                                      icon: const Icon(ReLoopIcons.cancel, size: 16, color: ReLoopColors.danger),
                                       tooltip: 'Batalkan',
                                       onPressed: () => _cancelRedemption(r.id),
                                       padding: EdgeInsets.zero,

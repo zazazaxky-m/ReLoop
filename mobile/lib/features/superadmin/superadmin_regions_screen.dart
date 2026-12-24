@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
+import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/search_bar.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
 /// Indonesian name of a RegionType (prisma/schema.prisma).
@@ -166,7 +169,7 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
 
     return AdminShell(
       title: 'Wilayah',
-      actions: [IconButton(icon: const Icon(Icons.add), onPressed: _showCreate)],
+      actions: [IconButton(icon: const Icon(ReLoopIcons.add), onPressed: _showCreate)],
       child: RefreshIndicator(
         onRefresh: _load,
         child: _body(rows),
@@ -204,10 +207,10 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.only(bottom: 8),
           sliver: SliverToBoxAdapter(
             child: ReLoopFilterChips(
-              label: 'Tipe',
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               options: const ['PROVINCE', 'REGENCY', 'DISTRICT', 'VILLAGE'],
               labelOf: regionTypeLabel,
               selected: _typeFilter,
@@ -219,7 +222,7 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.public_outlined,
+              icon: ReLoopIcons.region,
               title: 'Belum ada wilayah',
               description: _query.isNotEmpty || _typeFilter != null
                   ? 'Coba ubah pencarian atau filter.'
@@ -261,7 +264,7 @@ class _ErrorState extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Icon(
-          Icons.cloud_off_rounded,
+          ReLoopIcons.offline,
           size: 48,
           color: context.reloopMutedSoft,
         ),
@@ -297,87 +300,39 @@ class _RegionCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      row['name'] ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    if (row['parent']?['name'] != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        '↳ ${row['parent']?['name']}',
-                        style: TextStyle(
-                          color: context.reloopMuted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: ReLoopColors.info.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  regionTypeLabel('${row['type'] ?? ''}'),
-                  style: const TextStyle(
-                    color: ReLoopColors.info,
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
           Text(
-            'Sub-wilayah: ${row['_count']?['children'] ?? 0} | Organisasi: ${row['_count']?['organizations'] ?? 0}',
-            style: const TextStyle(fontSize: 12),
+            row['name'] ?? '',
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 2),
+          Text(
+            joinFacts([
+              regionTypeLabel('${row['type'] ?? ''}'),
+              row['parent']?['name'] as String?,
+            ]),
+            style: TextStyle(color: context.reloopMuted, fontSize: 13),
+          ),
+          Text(
+            '${row['_count']?['children'] ?? 0} sub-wilayah · ${row['_count']?['organizations'] ?? 0} organisasi',
+            style: TextStyle(color: context.reloopMuted, fontSize: 13),
+          ),
+          const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: context.reloopBrandText,
-                  side: BorderSide(
-                    color: context.reloopBrandText.withValues(alpha: .4),
-                  ),
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
+              ReLoopButton(
+                label: 'Edit',
+                variant: ReLoopButtonVariant.ghost,
+                size: ReLoopButtonSize.sm,
+                expanded: false,
                 onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined, size: 14),
-                label: const Text(
-                  'Edit',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
               ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: ReLoopColors.danger,
-                  side: BorderSide(
-                    color: ReLoopColors.danger.withValues(alpha: .5),
-                  ),
-                  minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                ),
+              ReLoopButton(
+                label: 'Hapus',
+                variant: ReLoopButtonVariant.dangerText,
+                size: ReLoopButtonSize.sm,
+                expanded: false,
                 onPressed: onDelete,
-                icon: const Icon(Icons.delete_outline, size: 14),
-                label: const Text(
-                  'Hapus',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                ),
               ),
             ],
           ),

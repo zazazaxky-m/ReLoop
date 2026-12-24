@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
+import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminPartnersScreen extends StatefulWidget {
@@ -114,44 +117,20 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
   }
 
   Widget _buildFilterChips() {
-    const statuses = ['REQUESTED', 'ACTIVE', 'SUSPENDED', 'INVITED'];
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-        FilterChip(
-          label: Text('Semua'),
-          selected: _statusFilter == null,
-          onSelected: (_) => setState(() => _statusFilter = null),
-        ),
-        const SizedBox(width: 6),
-        ...statuses.map((s) => Padding(
-          padding: const EdgeInsets.only(right: 6),
-          child: FilterChip(
-            label: Text(_statusLabel(s)),
-            selectedColor: ReLoopColors.brand50,
-            selected: _statusFilter == s,
-            onSelected: (_) => setState(() => _statusFilter = _statusFilter == s ? null : s),
-          ),
-        )),
-      ])),
+    return ReLoopFilterChips(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      options: const ['REQUESTED', 'ACTIVE', 'SUSPENDED', 'INVITED'],
+      labelOf: StatusBadge.labelFor,
+      selected: _statusFilter,
+      onSelected: (status) => setState(() => _statusFilter = status),
     );
-  }
-
-  String _statusLabel(String s) {
-    switch (s) {
-      case 'REQUESTED': return 'Diminta';
-      case 'ACTIVE': return 'Aktif';
-      case 'SUSPENDED': return 'Ditangguhkan';
-      case 'INVITED': return 'Diundang';
-      default: return s;
-    }
   }
 
   Widget _buildBody() {
     if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
+        Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
         Text(_error ?? '', style: TextStyle(color: context.reloopMuted)),
         TextButton(onPressed: _load, child: Text('Coba Lagi')),
       ]));
@@ -162,7 +141,7 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
         : _partners.where((p) => p['status'] == _statusFilter).toList();
 
     return ListView(padding: const EdgeInsets.all(16), children: [
-      ReLoopButton(label: 'Undang Pengepul', icon: Icons.person_add, variant: ReLoopButtonVariant.primary, onPressed: _invite),
+      ReLoopButton(label: 'Undang Pengepul', icon: ReLoopIcons.addUser, variant: ReLoopButtonVariant.primary, onPressed: _invite),
       const SizedBox(height: 16),
       if (filtered.isEmpty)
         SizedBox(height: 120, child: Center(child: Text('Belum ada mitra.', style: TextStyle(color: context.reloopMutedSoft))))
@@ -180,10 +159,10 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
             Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text((collector?['name'] as String?) ?? 'Pengepul', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: context.reloopForeground)),
-                if (collector?['email'] != null) Text(collector!['email'] as String, style: TextStyle(fontSize: 11, color: context.reloopMutedSoft)),
-                if (collector?['phone'] != null) Text('Telp: ${collector!['phone']}', style: TextStyle(fontSize: 11, color: context.reloopMutedSoft)),
-                if (org != null) Text(org['name'] as String? ?? '', style: TextStyle(fontSize: 11, color: context.reloopMutedSoft)),
-                if (regions.isNotEmpty) Text('Wilayah: $regions', style: TextStyle(fontSize: 11, color: context.reloopMutedSoft)),
+                const SizedBox(height: 2),
+                _facts([collector?['email'] as String?, collector?['phone'] as String?]),
+                _facts([org?['name'] as String?]),
+                if (regions.isNotEmpty) _facts(['Wilayah: $regions']),
               ])),
               StatusBadge(statusKey: status),
             ]),
@@ -195,6 +174,13 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
     ]);
   }
 
+  /// One line of facts; nothing when all of them are missing.
+  Widget _facts(Iterable<String?> facts) {
+    final line = joinFacts(facts);
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Text(line, style: TextStyle(fontSize: 13, color: context.reloopMuted));
+  }
+
   List<Widget> _actions(String status, String id, String name) {
     final buttons = <Widget>[];
     switch (status) {
@@ -202,26 +188,26 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
         buttons.addAll([
           ReLoopButton(label: 'Terima', variant: ReLoopButtonVariant.primary, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'accept')),
           const SizedBox(width: 8),
-          ReLoopButton(label: 'Tolak', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'decline')),
+          ReLoopButton(label: 'Tolak', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'decline')),
         ]);
         break;
       case 'ACTIVE':
         buttons.addAll([
-          ReLoopButton(label: 'Tangguhkan', variant: ReLoopButtonVariant.outline, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'suspend')),
+          ReLoopButton(label: 'Tangguhkan', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'suspend')),
           const SizedBox(width: 8),
-          ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)),
+          ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)),
         ]);
         break;
       case 'SUSPENDED':
         buttons.addAll([
           ReLoopButton(label: 'Aktifkan', variant: ReLoopButtonVariant.outline, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _act(id, 'reactivate')),
           const SizedBox(width: 8),
-          ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)),
+          ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)),
         ]);
         break;
       case 'INVITED':
       case 'PENDING_SUPERADMIN_APPROVAL':
-        buttons.add(ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)));
+        buttons.add(ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _remove(id, name)));
         break;
     }
     return buttons;

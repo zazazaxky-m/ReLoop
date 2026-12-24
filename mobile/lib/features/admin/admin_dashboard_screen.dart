@@ -8,6 +8,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
@@ -85,7 +86,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.cloud_off,
+              ReLoopIcons.offline,
               size: 48,
               color: context.reloopMutedSoft,
             ),
@@ -109,7 +110,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: MetricCard(
                 label: 'Total Mesin',
                 value: _machines.length.toString(),
-                icon: Icons.recycling,
+                icon: ReLoopIcons.machine,
               ),
             ),
             const SizedBox(width: 12),
@@ -117,7 +118,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: MetricCard(
                 label: 'Mesin Penuh',
                 value: _fullCount.toString(),
-                icon: Icons.inventory_2,
+                icon: ReLoopIcons.fillLevel,
                 emphasis: _fullCount > 0,
               ),
             ),
@@ -130,7 +131,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: MetricCard(
                 label: 'Perlu Perhatian',
                 value: _attentionCount.toString(),
-                icon: Icons.warning_amber_rounded,
+                icon: ReLoopIcons.warning,
                 emphasis: _fullCount == 0 && _attentionCount > 0,
               ),
             ),
@@ -139,7 +140,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: MetricCard(
                 label: 'Campaign Aktif',
                 value: _campaignCount.toString(),
-                icon: Icons.campaign_outlined,
+                icon: ReLoopIcons.campaign,
               ),
             ),
           ],
@@ -151,7 +152,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: MetricCard(
                 label: 'Sesi Selesai',
                 value: _depositCount.toString(),
-                icon: Icons.check_circle_outline,
+                icon: ReLoopIcons.done,
               ),
             ),
             const SizedBox(width: 12),
@@ -159,45 +160,39 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: MetricCard(
                 label: 'Mitra Aktif',
                 value: _partnershipCount.toString(),
-                icon: Icons.handshake_outlined,
+                icon: ReLoopIcons.partner,
               ),
             ),
           ],
         ),
         const SizedBox(height: 20),
-        QuickActionGrid(
-          spacing: 10,
-          children: [
-            QuickAction(
-              icon: Icons.campaign_outlined,
-              title: 'Campaign',
-              description: 'Program aktif',
-              color: ReLoopColors.accent,
-              onTap: () => context.push('/admin/campaigns'),
-            ),
-            QuickAction(
-              icon: Icons.handshake,
-              title: 'Mitra',
-              description: 'Mitra pengepul',
-              color: ReLoopColors.brand500,
-              onTap: () => context.push('/admin/partners'),
-            ),
-            QuickAction(
-              icon: Icons.delete_outline,
-              title: 'Jenis & Tarif',
-              description: 'Atur tarif',
-              color: ReLoopColors.warning,
-              onTap: () => context.push('/admin/waste-types'),
-            ),
-            QuickAction(
-              icon: Icons.luggage_outlined,
-              title: 'Trip',
-              description: 'Trash bag',
-              color: ReLoopColors.info,
-              onTap: () => context.push('/admin/trips'),
-            ),
-          ],
-        ),
+        _buildSection('Akses cepat', null, children: [
+          QuickActionGrid(
+            spacing: 10,
+            children: [
+              QuickAction(
+                icon: ReLoopIcons.campaign,
+                title: 'Campaign',
+                onTap: () => context.push('/admin/campaigns'),
+              ),
+              QuickAction(
+                icon: ReLoopIcons.partner,
+                title: 'Mitra',
+                onTap: () => context.push('/admin/partners'),
+              ),
+              QuickAction(
+                icon: ReLoopIcons.wasteType,
+                title: 'Jenis & Tarif',
+                onTap: () => context.push('/admin/waste-types'),
+              ),
+              QuickAction(
+                icon: ReLoopIcons.trip,
+                title: 'Trip',
+                onTap: () => context.push('/admin/trips'),
+              ),
+            ],
+          ),
+        ]),
         const SizedBox(height: 24),
         _buildSection(
           'Status Mesin',

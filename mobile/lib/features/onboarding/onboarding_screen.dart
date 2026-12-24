@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -49,13 +50,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     color: ReLoopColors.brand500,
                   ),
                   _OnboardingPage(
-                    icon: Icons.qr_code_scanner,
+                    icon: ReLoopIcons.scan,
                     title: 'Scan & Setor',
                     description: 'Scan QR code di mesin terdekat, masukkan sampah, dan otomatis dapatkan poin reward.',
                     color: ReLoopColors.statusOnline,
                   ),
                   _OnboardingPage(
-                    icon: Icons.wallet,
+                    icon: ReLoopIcons.wallet,
                     title: 'Kumpulkan & Cairkan',
                     description: 'Kumpulkan reward dari setiap setoran dan cairkan kapan saja ke rekening atau e-wallet kamu.',
                     color: ReLoopColors.statusFull,

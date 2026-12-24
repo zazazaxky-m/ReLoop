@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../shared/format.dart';
 import '../../shared/thousands_input_formatter.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 const campaignTypes = ['MACHINE_DEPOSIT', 'TRASH_BAG', 'EVENT', 'SCHOOL_PROGRAM', 'TOURISM_PROGRAM'];
 const campaignRewardModes = ['MONEY_REWARD', 'COMPLIANCE_ONLY'];
@@ -19,7 +20,7 @@ String campaignTypeLabel(String type) => switch (type) {
 
 String campaignRewardModeLabel(String mode) => switch (mode) {
       'MONEY_REWARD' => 'Reward uang',
-      'COMPLIANCE_ONLY' => 'Compliance only',
+      'COMPLIANCE_ONLY' => 'Kepatuhan saja',
       _ => mode,
     };
 
@@ -149,7 +150,7 @@ class _CampaignFormScreenState extends State<CampaignFormScreen> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: 'Tutup',
-          icon: const Icon(Icons.close),
+          icon: const Icon(ReLoopIcons.close),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(_isEdit ? 'Edit Campaign' : 'Campaign Baru'),
@@ -183,7 +184,7 @@ class _CampaignFormScreenState extends State<CampaignFormScreen> {
             campaignRewardModes,
             campaignRewardModeLabel,
             (v) => _rewardMode = v,
-            helper: _isTourism ? 'Compliance only = tanpa uang. Multiplier memengaruhi Rp/tas.' : null,
+            helper: _isTourism ? 'Kepatuhan saja = tanpa uang. Multiplier memengaruhi Rp/tas.' : null,
           ),
           const SizedBox(height: 12),
           TextField(
@@ -292,10 +293,10 @@ class _CampaignFormScreenState extends State<CampaignFormScreen> {
         decoration: InputDecoration(
           labelText: label,
           suffixIcon: value == null
-              ? const Icon(Icons.calendar_today, size: 18)
+              ? const Icon(ReLoopIcons.calendar, size: 18)
               : IconButton(
                   tooltip: start ? 'Hapus tanggal mulai' : 'Hapus tanggal selesai',
-                  icon: const Icon(Icons.close, size: 18),
+                  icon: const Icon(ReLoopIcons.close, size: 18),
                   onPressed: () => setState(() {
                     if (start) {
                       _startAt = null;

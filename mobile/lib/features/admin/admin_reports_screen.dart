@@ -10,6 +10,7 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import 'admin_shell.dart';
 import '../../shared/format.dart';
+import '../../theme/icons.dart';
 
 class AdminReportsScreen extends StatefulWidget {
   const AdminReportsScreen({super.key});
@@ -114,7 +115,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline, size: 48, color: context.reloopMutedSoft),
+                    Icon(ReLoopIcons.error, size: 48, color: context.reloopMutedSoft),
                     const SizedBox(height: 12),
                     Text(_error!, style: TextStyle(color: context.reloopMuted)),
                     const SizedBox(height: 16),
@@ -126,22 +127,22 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           : ListView(padding: const EdgeInsets.all(16), children: [
         // Summary metrics
         Row(children: [
-          Expanded(child: MetricCard(label: 'Item Diterima', value: _depositCount.toString(), icon: Icons.inventory_2)),
+          Expanded(child: MetricCard(label: 'Item Diterima', value: _depositCount.toString(), icon: ReLoopIcons.item)),
           const SizedBox(width: 12),
-          Expanded(child: MetricCard(label: 'Pickup Selesai', value: _pickupCount.toString(), icon: Icons.local_shipping)),
+          Expanded(child: MetricCard(label: 'Pickup Selesai', value: _pickupCount.toString(), icon: ReLoopIcons.pickup)),
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: Icons.paid_outlined)),
+          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: ReLoopIcons.reward)),
         ]),
         const SizedBox(height: 20),
         Text('Unduh Laporan CSV', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.reloopForeground)),
         const SizedBox(height: 12),
-        _reportCard(context, 'Laporan Deposit', 'Data deposit per mesin, jenis sampah, dan user.', Icons.inventory_2, 'deposits', 'laporan-deposit.csv'),
+        _reportCard(context, 'Laporan Deposit', 'Data deposit per mesin, jenis sampah, dan user.', ReLoopIcons.item, 'deposits', 'laporan-deposit.csv'),
         const SizedBox(height: 8),
-        _reportCard(context, 'Laporan Reward', 'Riwayat reward (earn, redeem, penalty, adjustment).', Icons.paid_outlined, 'rewards', 'laporan-reward.csv'),
+        _reportCard(context, 'Laporan Reward', 'Riwayat reward (earn, redeem, penalty, adjustment).', ReLoopIcons.reward, 'rewards', 'laporan-reward.csv'),
         const SizedBox(height: 8),
-        _reportCard(context, 'Laporan Pickup', 'Riwayat pickup per mesin, status, dan pengepul.', Icons.local_shipping, 'pickups', 'laporan-pickup.csv'),
+        _reportCard(context, 'Laporan Pickup', 'Riwayat pickup per mesin, status, dan pengepul.', ReLoopIcons.pickup, 'pickups', 'laporan-pickup.csv'),
         const SizedBox(height: 16),
         _infoBox(context),
         const SizedBox(height: 80),
@@ -166,7 +167,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           desc,
           style: TextStyle(fontSize: 12, color: context.reloopMutedSoft),
         ),
-        trailing: Icon(Icons.download, color: context.reloopBrandText),
+        trailing: Icon(ReLoopIcons.download, color: context.reloopBrandText),
         onTap: () => _download(type, filename),
       ),
     );
@@ -181,7 +182,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
         border: Border.all(color: context.reloopBrandText.withValues(alpha: 0.18)),
       ),
       child: Row(children: [
-        Icon(Icons.info_outline, size: 18, color: context.reloopBrandText),
+        Icon(ReLoopIcons.info, size: 18, color: context.reloopBrandText),
         const SizedBox(width: 10),
         Expanded(
           child: Text(

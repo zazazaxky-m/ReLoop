@@ -10,6 +10,7 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_organizations_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/shared/widgets/filter_chips.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -133,7 +134,7 @@ void main() {
     expect(find.text('Aktif'), findsWidgets);
     expect(find.text('Org Aktif'), findsOneWidget);
     expect(find.text('Org Suspend'), findsOneWidget);
-    expect(find.text('Suspend'), findsOneWidget);
+    expect(find.text('Tangguhkan'), findsOneWidget);
     expect(find.text('Aktifkan'), findsOneWidget);
   });
 
@@ -182,7 +183,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.text('Suspend'));
+    await tester.tap(find.text('Tangguhkan'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -200,7 +201,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -269,7 +270,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -334,7 +335,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
 
     expect(find.text('Tambah organisasi'), findsOneWidget);
@@ -410,7 +411,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Nama organisasi'),

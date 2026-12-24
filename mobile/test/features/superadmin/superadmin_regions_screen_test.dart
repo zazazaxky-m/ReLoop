@@ -9,6 +9,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_regions_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -118,8 +119,8 @@ void main() {
     expect(find.text('Wilayah'), findsWidgets);
     expect(find.text('DKI Jakarta'), findsOneWidget);
     expect(find.text('Jakarta Selatan'), findsOneWidget);
-    expect(find.text('Sub-wilayah: 2 | Organisasi: 3'), findsOneWidget);
-    expect(find.text('Sub-wilayah: 0 | Organisasi: 1'), findsOneWidget);
+    expect(find.text('2 sub-wilayah · 3 organisasi'), findsOneWidget);
+    expect(find.text('0 sub-wilayah · 1 organisasi'), findsOneWidget);
   });
 
   testWidgets('empty state and type filter', (tester) async {
@@ -170,7 +171,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(TextField), findsWidgets);
@@ -209,7 +210,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -283,7 +284,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
     expect(find.text('Tambah Wilayah'), findsOneWidget);
 
@@ -366,7 +367,7 @@ void main() {
 
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(ReLoopIcons.add));
     await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Nama'),

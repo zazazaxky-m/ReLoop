@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 // TODO(release): swap in the real numeric App Store id once the iOS build
 // is published, e.g. https://apps.apple.com/app/id<numeric-id>.
@@ -46,7 +47,7 @@ class ForceUpdateDialog extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.system_update, color: ReLoopColors.brand500, size: 28),
+            Icon(ReLoopIcons.download, color: ReLoopColors.brand500, size: 28),
             const SizedBox(width: 12),
             Text('Update Tersedia', style: TextStyle(fontWeight: FontWeight.w800)),
           ],
@@ -66,7 +67,7 @@ class ForceUpdateDialog extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Icon(Icons.new_releases, color: ReLoopColors.brand500, size: 18),
+                  Icon(ReLoopIcons.info, color: ReLoopColors.brand500, size: 18),
                   const SizedBox(width: 8),
                   Text('Versi $latestVersion', style: TextStyle(fontWeight: FontWeight.w700, color: context.reloopBrandText, fontSize: 14)),
                 ],
@@ -81,7 +82,7 @@ class ForceUpdateDialog extends StatelessWidget {
         actions: [
           ReLoopButton(
             label: 'Update Sekarang',
-            icon: Icons.download,
+            icon: ReLoopIcons.download,
             onPressed: () => _openAppStore(),
           ),
         ],

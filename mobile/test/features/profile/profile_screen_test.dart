@@ -13,6 +13,7 @@ import 'package:reloop_mobile/features/profile/profile_screen.dart';
 import 'package:reloop_mobile/providers/theme_provider.dart';
 import 'package:reloop_mobile/services/biometric_service.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
 
@@ -337,9 +338,9 @@ void main() {
 
     expect(find.text('Konfirmasi Password'), findsOneWidget);
     // Toggle password visibility
-    await tester.tap(find.byIcon(Icons.visibility_off));
+    await tester.tap(find.byIcon(ReLoopIcons.hide));
     await tester.pump();
-    expect(find.byIcon(Icons.visibility), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.show), findsOneWidget);
 
     await tester.enterText(find.byType(TextFormField).last, 'secret12');
     await tester.tap(find.text('Lanjut'));

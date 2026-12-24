@@ -6,6 +6,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class AdminMachineDetailScreen extends StatefulWidget {
   final String machineId;
@@ -68,7 +69,7 @@ class _AdminMachineDetailScreenState extends State<AdminMachineDetailScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+                        Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
                         const SizedBox(height: 12),
                         Text(_error!, style: TextStyle(color: context.reloopMuted)),
                         const SizedBox(height: 12),
@@ -126,7 +127,7 @@ class _AdminMachineDetailScreenState extends State<AdminMachineDetailScreen> {
               color: statusColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.recycling, color: Colors.white, size: 32),
+            child: Icon(ReLoopIcons.machine, color: Colors.white, size: 32),
           ),
           const SizedBox(height: 12),
           Text(
@@ -189,10 +190,10 @@ class _AdminMachineDetailScreenState extends State<AdminMachineDetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _hwStatusItem('Chamber', hasChamber, Icons.inbox_outlined),
-              _hwStatusItem('Conveyor', hasConveyor, Icons.view_timeline_outlined),
-              _hwStatusItem('Compactor', hasCompactor, Icons.compress),
-              _hwStatusItem('Kamera', hasCamera, Icons.videocam_outlined),
+              _hwStatusItem('Chamber', hasChamber, ReLoopIcons.chamber),
+              _hwStatusItem('Conveyor', hasConveyor, ReLoopIcons.conveyor),
+              _hwStatusItem('Compactor', hasCompactor, ReLoopIcons.compactor),
+              _hwStatusItem('Kamera', hasCamera, ReLoopIcons.camera),
             ],
           ),
         ],
@@ -349,17 +350,6 @@ class _AdminMachineDetailScreenState extends State<AdminMachineDetailScreen> {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
                   children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: context.reloopBrandSoft,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(Icons.history_rounded,
-                          color: context.isDarkMode ? ReLoopColors.brand400 : ReLoopColors.brand500, size: 18),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         formatDateTimeIso(s['startedAt'] as String? ?? ''),

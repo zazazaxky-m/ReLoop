@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/metric_card.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/theme/colors.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   Future<void> pump(WidgetTester tester, MetricCard card, {ThemeData? theme, double width = 160}) {
@@ -37,7 +38,7 @@ void main() {
     testWidgets('is a flat neutral card in $name mode', (tester) async {
       await pump(
         tester,
-        const MetricCard(label: 'Total Mesin', value: '2', icon: Icons.recycling),
+        const MetricCard(label: 'Total Mesin', value: '2', icon: ReLoopIcons.machine),
         theme: theme,
       );
 
@@ -54,7 +55,7 @@ void main() {
   testWidgets('emphasis draws a lime value on ink', (tester) async {
     await pump(
       tester,
-      const MetricCard(label: 'Mesin Penuh', value: '1', icon: Icons.inventory_2, emphasis: true),
+      const MetricCard(label: 'Mesin Penuh', value: '1', icon: ReLoopIcons.item, emphasis: true),
     );
 
     expect(decorations(tester).single.color, ReLoopColors.ink);
@@ -64,7 +65,7 @@ void main() {
   testWidgets('a long amount shrinks instead of being cut', (tester) async {
     await pump(
       tester,
-      const MetricCard(label: 'Saldo tersedia', value: 'Rp12.345.678.900', icon: Icons.wallet),
+      const MetricCard(label: 'Saldo tersedia', value: 'Rp12.345.678.900', icon: ReLoopIcons.wallet),
     );
 
     final value = tester.renderObject<RenderParagraph>(
@@ -77,7 +78,7 @@ void main() {
   testWidgets('a long label wraps instead of being cut', (tester) async {
     await pump(
       tester,
-      const MetricCard(label: 'Menunggu pemeriksaan', value: 'Rp200', icon: Icons.hourglass_bottom),
+      const MetricCard(label: 'Menunggu pemeriksaan', value: 'Rp200', icon: ReLoopIcons.waiting),
       width: 220, // the test font is as wide as it is tall
     );
 
@@ -94,11 +95,53 @@ void main() {
       find.descendant(of: find.text('Ditangguhkan'), matching: find.byType(RichText)),
     );
     expect(label.size.width, greaterThanOrEqualTo(label.getMaxIntrinsicWidth(double.infinity)));
-    // Rows measure the card before the label shrinks: no room for a second line.
-    final measured =
-        tester.renderObject<RenderBox>(find.byType(MetricCard)).getMaxIntrinsicHeight(104);
-    await pump(tester, const MetricCard(label: 'Total', value: '0'), width: 104);
-    expect(measured, closeTo(tester.getSize(find.byType(MetricCard)).height, 1));
+  });
+
+  /// The label as drawn, with the width of its longest word.
+  (RenderParagraph, double) labelOf(WidgetTester tester, String label) {
+    final paragraph = tester.renderObject<RenderParagraph>(
+      find.descendant(of: find.text(label), matching: find.byType(RichText)),
+    );
+    return (paragraph, paragraph.getMinIntrinsicWidth(double.infinity));
+  }
+
+  testWidgets('a long word in a label of several words is not broken', (tester) async {
+    await pump(
+      tester,
+      const MetricCard(label: 'Menunggu pemeriksaan', value: 'Rp200', icon: ReLoopIcons.waiting),
+      width: 150,
+    );
+
+    final (label, longestWord) = labelOf(tester, 'Menunggu pemeriksaan');
+    expect(longestWord, lessThanOrEqualTo(label.constraints.maxWidth));
+    expect(label.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('labels in MetricRows shrink together', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: AppTheme.light,
+      home: const Scaffold(
+        body: Align(
+          child: SizedBox(
+            width: 320,
+            child: MetricRows(columns: 3, children: [
+              MetricCard(label: 'Aktif', value: '3'),
+              MetricCard(label: 'Total', value: '3'),
+              MetricCard(label: 'Ditangguhkan', value: '0'),
+            ]),
+          ),
+        ),
+      ),
+    ));
+
+    final sizes = {
+      for (final label in ['Aktif', 'Total', 'Ditangguhkan'])
+        tester.widget<Text>(find.text(label)).style!.fontSize,
+    };
+    expect(sizes, hasLength(1));
+    expect(sizes.single, lessThan(13));
+    final (label, longestWord) = labelOf(tester, 'Ditangguhkan');
+    expect(longestWord, lessThanOrEqualTo(label.constraints.maxWidth));
   });
 
   testWidgets('MetricRows keeps cards in a row equally tall', (tester) async {
@@ -109,9 +152,9 @@ void main() {
           child: SizedBox(
             width: 460,
             child: MetricRows(children: [
-              MetricCard(label: 'Tersedia', value: 'Rp1', icon: Icons.wallet),
-              MetricCard(label: 'Menunggu pemeriksaan', value: 'Rp2', icon: Icons.hourglass_bottom),
-              MetricCard(label: 'Dibayar', value: 'Rp3', icon: Icons.payments),
+              MetricCard(label: 'Tersedia', value: 'Rp1', icon: ReLoopIcons.wallet),
+              MetricCard(label: 'Menunggu pemeriksaan', value: 'Rp2', icon: ReLoopIcons.waiting),
+              MetricCard(label: 'Dibayar', value: 'Rp3', icon: ReLoopIcons.redemption),
             ]),
           ),
         ),

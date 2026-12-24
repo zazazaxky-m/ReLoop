@@ -9,6 +9,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_resource_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/shared/widgets/status_badge.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -197,6 +198,41 @@ void main() {
         )).called(1);
   });
 
+  testWidgets('a long status moves below the name instead of squeezing it', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    when(() => mockApi.get('/api/partnerships')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/partnerships'),
+        data: {
+          'partnerships': [
+            {
+              'id': 'p1',
+              'status': 'PENDING_SUPERADMIN_APPROVAL',
+              'organization': {'name': 'SMAN 1 Pangandaran'},
+            },
+          ],
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      buildApp(
+        title: 'Kemitraan',
+        endpoint: '/api/partnerships',
+        rootKey: 'partnerships',
+        primaryFields: const ['organization'],
+        secondaryFields: const [],
+        action: SuperadminResourceAction.partnership,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final name = tester.getRect(find.text('SMAN 1 Pangandaran'));
+    final badge = tester.getRect(find.byType(StatusBadge));
+    expect(badge.top, greaterThanOrEqualTo(name.bottom));
+  });
+
   testWidgets('search filters rows and empty state', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     when(() => mockApi.get('/api/partnerships')).thenAnswer(
@@ -331,9 +367,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Suspend'), findsOneWidget);
+    expect(find.text('Tangguhkan'), findsOneWidget);
     expect(find.text('Aktifkan'), findsOneWidget);
-    await tester.tap(find.text('Suspend'));
+    await tester.tap(find.text('Tangguhkan'));
     await tester.pumpAndSettle();
     verify(() => mockApi.patch('/api/partnerships/p2', data: {'action': 'suspend'}))
         .called(1);
@@ -503,7 +539,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Suspend'));
+    await tester.tap(find.text('Tangguhkan'));
     await tester.pumpAndSettle();
     verify(() => mockApi.patch(
           '/api/organizations/o1',
@@ -632,38 +668,4 @@ void main() {
       verifyNever(() => mockApi.patch(any(), data: any(named: 'data')));
     });
   });
-
-  for (final (action, endpoint, rootKey, icon) in [
-    (SuperadminResourceAction.redemption, '/api/redemptions', 'redemptions', Icons.account_balance_wallet_outlined),
-    (SuperadminResourceAction.partnership, '/api/partnerships', 'partnerships', Icons.handshake_outlined),
-  ]) {
-    testWidgets('$action rows get their own icon', (tester) async {
-      await tester.binding.setSurfaceSize(const Size(800, 1600));
-      when(() => mockApi.get(endpoint)).thenAnswer(
-        (_) async => Response(
-          requestOptions: RequestOptions(path: endpoint),
-          data: {
-            rootKey: [
-              {'id': 'x1', 'status': 'ACTIVE', 'amount': 1000},
-            ],
-          },
-        ),
-      );
-
-      await tester.pumpWidget(
-        buildApp(
-          title: 'T',
-          endpoint: endpoint,
-          rootKey: rootKey,
-          primaryFields: const ['amount'],
-          action: action,
-        ),
-      );
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-
-      expect(find.byIcon(icon), findsOneWidget);
-      expect(find.byIcon(Icons.layers_outlined), findsNothing);
-    });
-  }
 }

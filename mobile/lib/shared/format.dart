@@ -63,3 +63,18 @@ String formatDateIso(String iso) {
   final local = parsed.toLocal();
   return '${local.day}/${local.month}/${local.year}';
 }
+
+/// Joins short facts into one line, leaving out the ones that are missing.
+String joinFacts(Iterable<String?> facts) =>
+    facts.where((fact) => fact != null && fact.isNotEmpty).join(' · ');
+
+/// "1/1/2026 – 31/12/2026" for a period from ISO dates; with one end missing,
+/// "Mulai 1/1/2026" or "Sampai 31/12/2026"; null when both are missing.
+String? formatPeriod(String? startIso, String? endIso) {
+  if (startIso != null && endIso != null) {
+    return '${formatDateIso(startIso)} – ${formatDateIso(endIso)}';
+  }
+  if (startIso != null) return 'Mulai ${formatDateIso(startIso)}';
+  if (endIso != null) return 'Sampai ${formatDateIso(endIso)}';
+  return null;
+}

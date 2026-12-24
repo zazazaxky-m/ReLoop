@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminComplianceScreen extends StatefulWidget {
@@ -60,7 +62,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
   @override
   Widget build(BuildContext context) {
     return AdminShell(
-      title: 'Compliance Wisata',
+      title: 'Kepatuhan Wisata',
       child: RefreshIndicator(onRefresh: _load, child: _buildBody()),
     );
   }
@@ -81,7 +83,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: context.reloopMuted)),
             TextButton(onPressed: _load, child: Text('Coba Lagi')),
@@ -129,7 +131,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
               child: MetricCard(
                 label: 'Total Trip',
                 value: _totalTrips.toString(),
-                icon: Icons.groups_outlined,
+                icon: ReLoopIcons.trip,
               ),
             ),
             const SizedBox(width: 12),
@@ -137,7 +139,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
               child: MetricCard(
                 label: 'Trip Patuh',
                 value: _compliantTrips.toString(),
-                icon: Icons.check_circle_outline,
+                icon: ReLoopIcons.done,
               ),
             ),
           ],
@@ -147,10 +149,10 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
           children: [
             Expanded(
               child: MetricCard(
-                label: 'Perlu Review',
+                label: 'Perlu ditinjau',
                 value: _reviewTrips.toString(),
                 emphasis: _reviewTrips > 0,
-                icon: Icons.rule_folder_outlined,
+                icon: ReLoopIcons.compliance,
               ),
             ),
             const SizedBox(width: 12),
@@ -158,7 +160,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
               child: MetricCard(
                 label: 'Tidak Patuh',
                 value: _nonCompliantTrips.toString(),
-                icon: Icons.warning_amber_rounded,
+                icon: ReLoopIcons.warning,
               ),
             ),
           ],
@@ -169,7 +171,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
             height: 160,
             child: Center(
               child: Text(
-                'Belum ada data compliance.',
+                'Belum ada data kepatuhan.',
                 style: TextStyle(color: context.reloopMutedSoft),
               ),
             ),
@@ -200,8 +202,8 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
                                 Text(
                                   row['email'] as String,
                                   style: TextStyle(
-                                    fontSize: 11,
-                                    color: context.reloopMutedSoft,
+                                    fontSize: 13,
+                                    color: context.reloopMuted,
                                   ),
                                 ),
                             ],
@@ -213,20 +215,12 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        _chip('${row['tripCount']} trip'),
-                        _chip('${row['rate']}% patuh'),
-                        _chip('${row['compliantCount']} compliant'),
-                        if ((row['reviewCount'] as int) > 0)
-                          _chip('${row['reviewCount']} review'),
-                        if ((row['nonCompliantCount'] as int) > 0)
-                          _chip('${row['nonCompliantCount']} tidak patuh'),
-                      ],
-                    ),
-                  ],
+                    _facts([
+                      '${row['tripCount']} trip',
+                      if ((row['tripCount'] as int) > 0) '${row['rate']}% patuh',
+                      if ((row['reviewCount'] as int) > 0) '${row['reviewCount']} perlu ditinjau',
+                      if ((row['nonCompliantCount'] as int) > 0) '${row['nonCompliantCount']} tidak patuh',
+                    ]),                  ],
                 ),
               ),
             );
@@ -236,19 +230,10 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
     );
   }
 
-  Widget _chip(String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: context.reloopSurfaceSoft,
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 10,
-        color: context.reloopMuted,
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-  );
+  /// One line of facts; nothing when all of them are missing.
+  Widget _facts(Iterable<String?> facts) {
+    final line = joinFacts(facts);
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Text(line, style: TextStyle(fontSize: 13, color: context.reloopMuted));
+  }
 }

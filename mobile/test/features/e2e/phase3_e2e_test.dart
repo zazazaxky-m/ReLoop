@@ -148,7 +148,7 @@ void main() {
         await tester.pump(const Duration(seconds: 1));
         await tester.pump();
 
-        expect(find.text('Layanan ReLoop', skipOffstage: false), findsWidgets);
+        expect(find.text('Akses cepat', skipOffstage: false), findsWidgets);
 
         await logoutUser(tester);
       });

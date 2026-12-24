@@ -9,7 +9,11 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/core/models/redemption.dart';
 import 'package:reloop_mobile/features/wallet/wallet_screen.dart';
 import 'package:reloop_mobile/services/offline_service.dart';
+import 'package:reloop_mobile/shared/widgets/payout_provider_icon.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
+
+import '../../helpers/test_helpers.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -124,7 +128,8 @@ void main() {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
-      expect(find.text('Saldo Tersedia'), findsOneWidget);
+      expect(find.text('Saldo tersedia'), findsOneWidget);
+      expect(gradientsIn(tester), isEmpty);
       expect(find.textContaining('Rp25.000'), findsWidgets);
       expect(find.textContaining('poin tersedia'), findsOneWidget);
       expect(find.text('Cairkan Saldo'), findsOneWidget);
@@ -137,7 +142,51 @@ void main() {
       expect(find.textContaining('Denda Kepatuhan'), findsOneWidget);
     expect(find.descendant(of: find.byType(AppBar), matching: find.text('Dompet')), findsOneWidget);
       // GOPAY is an e-wallet, not a bank.
-      expect(find.byIcon(Icons.account_balance_wallet_outlined), findsWidgets);
+      expect(find.byType(PayoutProviderMark), findsOneWidget);
+      expect(find.byIcon(ReLoopIcons.bank), findsNothing);
+    });
+
+    testWidgets('money in and money out carry their own sign', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      when(() => mockApi.get('/api/wallet')).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: ''),
+          data: walletData(),
+        ),
+      );
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      expect(find.text('+Rp5.000'), findsOneWidget);
+      expect(find.text('-Rp2.000'), findsOneWidget);
+    });
+
+    testWidgets('fits a small phone with large text', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(320, 1800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      when(() => mockApi.get('/api/wallet')).thenAnswer(
+        (_) async => Response(
+          requestOptions: RequestOptions(path: '/api/wallet'),
+          data: walletData()
+            ..['payoutAccounts'] = [
+              {
+                'id': 'acc1',
+                'provider': 'GOPAY',
+                'accountIdentifier': '081100000003',
+                'accountName': 'Warga',
+                'status': 'UNVERIFIED',
+              },
+            ],
+        ),
+      );
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('GOPAY'), findsOneWidget);
     });
 
     testWidgets('shows empty states when accounts and history missing', (tester) async {

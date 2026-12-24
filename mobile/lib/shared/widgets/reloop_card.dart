@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/colors.dart';
 
+/// A flat bordered surface, like `Card` on the web.
 class ReLoopCard extends StatelessWidget {
   const ReLoopCard({
     super.key,
@@ -23,26 +24,6 @@ class ReLoopCard extends StatelessWidget {
         color: context.reloopSurfaceRaised,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: context.reloopBorder),
-        boxShadow: context.isDarkMode
-            ? const [
-                BoxShadow(
-                  color: Color(0x52000000),
-                  blurRadius: 18,
-                  offset: Offset(0, 8),
-                ),
-              ]
-            : const [
-                BoxShadow(
-                  color: Color(0x0A0F172A),
-                  blurRadius: 3,
-                  offset: Offset(0, 1),
-                ),
-                BoxShadow(
-                  color: Color(0x0A0F172A),
-                  blurRadius: 28,
-                  offset: Offset(0, 10),
-                ),
-              ],
       ),
       child: child,
     );

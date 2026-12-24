@@ -5,11 +5,13 @@ import '../../core/api_client.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/metric_card.dart';
+import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/search_bar.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
 /// Layar khusus superadmin untuk mengelola organisasi.
@@ -137,7 +139,7 @@ class _SuperadminOrganizationsScreenState
 
     return AdminShell(
       title: 'Organisasi',
-      actions: [IconButton(icon: const Icon(Icons.add), onPressed: _showCreate)],
+      actions: [IconButton(icon: const Icon(ReLoopIcons.add), onPressed: _showCreate)],
       child: RefreshIndicator(
         onRefresh: _load,
         child: _body(filtered, active, suspended),
@@ -187,10 +189,10 @@ class _SuperadminOrganizationsScreenState
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          padding: const EdgeInsets.only(bottom: 8),
           sliver: SliverToBoxAdapter(
             child: ReLoopFilterChips(
-              label: 'Status',
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               options: _statusOptions,
               labelOf: StatusBadge.labelFor,
               selected: _statusFilter,
@@ -202,7 +204,7 @@ class _SuperadminOrganizationsScreenState
           SliverFillRemaining(
             hasScrollBody: false,
             child: EmptyState(
-              icon: Icons.business_outlined,
+              icon: ReLoopIcons.organization,
               title: 'Belum ada organisasi',
               description: _query.isNotEmpty || _statusFilter != null
                   ? 'Coba ubah pencarian atau filter.'
@@ -261,20 +263,6 @@ class _OrganizationCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: context.reloopBrandSoft,
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(
-                  Icons.business_outlined,
-                  color: context.reloopBrandText,
-                  size: 19,
-                ),
-              ),
-              const SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,91 +290,52 @@ class _OrganizationCard extends StatelessWidget {
           ),
           if (row['address'] != null && row['address'].toString().isNotEmpty) ...[
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  size: 13,
-                  color: context.reloopMutedSoft,
-                ),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    row['address'].toString(),
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      color: context.reloopMutedSoft,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+            Text(
+              row['address'].toString(),
+              style: TextStyle(fontSize: 13, color: context.reloopMuted),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              _StatChip(
-                icon: Icons.recycling_outlined,
-                label: '$machineCount mesin',
-              ),
-              const SizedBox(width: 6),
-              _StatChip(
-                icon: Icons.people_outline,
-                label: '$userCount pengguna',
-              ),
-            ],
+          const SizedBox(height: 4),
+          Text(
+            '$machineCount mesin · $userCount pengguna',
+            style: TextStyle(fontSize: 13, color: context.reloopMuted),
           ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            alignment: WrapAlignment.end,
-            children: [
-              OutlinedButton(
-                style: _buttonStyle(context, danger: false),
-                onPressed: onEdit,
-                child: const Text(
-                  'Edit',
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                ReLoopButton(
+                  label: 'Edit',
+                  variant: ReLoopButtonVariant.ghost,
+                  size: ReLoopButtonSize.sm,
+                  expanded: false,
+                  onPressed: onEdit,
                 ),
-              ),
-              if (status == 'ACTIVE')
-                OutlinedButton(
-                  style: _buttonStyle(context, danger: true),
-                  onPressed: () => onStatusChange('SUSPENDED'),
-                  child: const Text(
-                    'Suspend',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                if (status == 'ACTIVE')
+                  ReLoopButton(
+                    label: 'Tangguhkan',
+                    variant: ReLoopButtonVariant.dangerText,
+                    size: ReLoopButtonSize.sm,
+                    expanded: false,
+                    onPressed: () => onStatusChange('SUSPENDED'),
+                  )
+                else
+                  ReLoopButton(
+                    label: 'Aktifkan',
+                    variant: ReLoopButtonVariant.outline,
+                    size: ReLoopButtonSize.sm,
+                    expanded: false,
+                    onPressed: () => onStatusChange('ACTIVE'),
                   ),
-                )
-              else
-                OutlinedButton(
-                  style: _buttonStyle(context, danger: false),
-                  onPressed: () => onStatusChange('ACTIVE'),
-                  child: const Text(
-                    'Aktifkan',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
-    );
-  }
-
-  ButtonStyle _buttonStyle(BuildContext context, {required bool danger}) {
-    return OutlinedButton.styleFrom(
-      foregroundColor: danger ? ReLoopColors.danger : context.reloopBrandText,
-      side: BorderSide(
-        color: danger
-            ? ReLoopColors.danger.withValues(alpha: .5)
-            : context.reloopBrandText.withValues(alpha: .4),
-      ),
-      minimumSize: const Size(0, 32),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     );
   }
 
@@ -409,35 +358,6 @@ class _OrganizationCard extends StatelessWidget {
       default:
         return 'Lainnya';
     }
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({required this.icon, required this.label});
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: context.reloopSurface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: context.reloopBorder),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: context.reloopMuted),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(fontSize: 11, color: context.reloopMuted),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -640,7 +560,7 @@ class _OrganizationFormState extends State<_OrganizationForm> {
               const SizedBox(height: 20),
               FilledButton.icon(
                 onPressed: _saving ? null : _submit,
-                icon: const Icon(Icons.check_rounded),
+                icon: const Icon(ReLoopIcons.check),
                 label: Text(isEdit ? 'Simpan perubahan' : 'Buat organisasi'),
               ),
             ],
@@ -663,7 +583,7 @@ class _ErrorState extends StatelessWidget {
       children: [
         const SizedBox(height: 120),
         Icon(
-          Icons.cloud_off_rounded,
+          ReLoopIcons.offline,
           size: 48,
           color: context.reloopMutedSoft,
         ),

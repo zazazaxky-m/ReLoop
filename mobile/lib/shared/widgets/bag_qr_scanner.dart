@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 /// Full-screen camera scanner that returns a trash-bag QR code string.
 ///
@@ -131,7 +132,7 @@ class _BagQrScannerScreenState extends State<BagQrScannerScreen>
                 children: [
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close, color: Colors.white),
+                    icon: const Icon(ReLoopIcons.close, color: Colors.white),
                   ),
                   const Expanded(
                     child: Text(
@@ -152,7 +153,7 @@ class _BagQrScannerScreenState extends State<BagQrScannerScreen>
                     },
                     // coverage:ignore-end
                     icon: Icon(
-                      _torchOn ? Icons.flash_on : Icons.flash_off,
+                      _torchOn ? ReLoopIcons.torchOn : ReLoopIcons.torchOff,
                       color: Colors.white,
                     ),
                   ),
@@ -182,8 +183,8 @@ class _BagQrScannerScreenState extends State<BagQrScannerScreen>
                                 children: [
                                   Icon(
                                     denied
-                                        ? Icons.no_photography_outlined
-                                        : Icons.videocam_off_outlined,
+                                        ? ReLoopIcons.cameraOff
+                                        : ReLoopIcons.cameraOff,
                                     size: 48,
                                     color: Colors.white70,
                                   ),

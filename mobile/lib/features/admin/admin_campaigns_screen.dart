@@ -7,6 +7,7 @@ import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 import 'campaign_form_screen.dart';
 
@@ -95,7 +96,7 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
     if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+        Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
         const SizedBox(height: 12), Text(_error ?? '', style: TextStyle(color: context.reloopMuted)),
         TextButton(onPressed: _load, child: Text('Coba Lagi')),
       ]));
@@ -103,7 +104,7 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ReLoopButton(label: 'Buat Campaign', icon: Icons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _save()),
+        ReLoopButton(label: 'Buat Campaign', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _save()),
         const SizedBox(height: 16),
         if (_campaigns.isEmpty)
           SizedBox(height: 120, child: Center(child: Text('Belum ada campaign.', style: TextStyle(color: context.reloopMutedSoft))))
@@ -133,38 +134,35 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
             const SizedBox(height: 4),
             Text(campaign['description'] as String, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: context.reloopMutedSoft)),
           ],
-          if (campaign['visibility'] == 'PRIVATE' && allowedDomains != null && allowedDomains.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Domain: ${allowedDomains.join(", ")}',
-              style: TextStyle(fontSize: 11, color: ReLoopColors.brand600, fontWeight: FontWeight.w500),
-            ),
-          ],
-          const SizedBox(height: 6),
-          Wrap(spacing: 6, runSpacing: 4, children: [
-            _chip(campaignTypeLabel(campaign['campaignType'] as String? ?? 'MACHINE_DEPOSIT')),
-            _chip(campaignRewardModeLabel(campaign['rewardMode'] as String? ?? 'MONEY_REWARD')),
-            _chip(campaign['visibility'] == 'PRIVATE' ? 'Privat' : 'Publik'),
-            if (sessions > 0) _chip('$sessions sesi'),
-            if (campaign['rewardMultiplier'] != null) _chip('${campaign['rewardMultiplier']}x'),
-            if (campaign['startAt'] != null) _chip(formatDateIso(campaign['startAt'] as String)),
-            if (campaign['endAt'] != null) _chip('s/d ${formatDateIso(campaign['endAt'] as String)}'),
+          const SizedBox(height: 8),
+          _facts([
+            campaignTypeLabel(campaign['campaignType'] as String? ?? 'MACHINE_DEPOSIT'),
+            campaignRewardModeLabel(campaign['rewardMode'] as String? ?? 'MONEY_REWARD'),
+            if (campaign['visibility'] != 'PRIVATE')
+              'Publik'
+            else
+              'Privat${allowedDomains != null && allowedDomains.isNotEmpty ? ' (${allowedDomains.join(', ')})' : ''}',
+          ]),
+          _facts([
+            formatPeriod(campaign['startAt'] as String?, campaign['endAt'] as String?),
+            if (campaign['rewardMultiplier'] != null) 'Reward ${campaign['rewardMultiplier']}x',
+            if (sessions > 0) '$sessions sesi',
           ]),
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             ReLoopButton(label: 'Edit', variant: ReLoopButtonVariant.outline, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _save(id: id)),
             const SizedBox(width: 8),
-            ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _delete(id)),
+            ReLoopButton(label: 'Hapus', variant: ReLoopButtonVariant.dangerText, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _delete(id)),
           ]),
         ]),
       ),
     );
   }
 
-  Widget _chip(String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(color: context.reloopBackground, borderRadius: BorderRadius.circular(6)),
-    child: Text(label, style: TextStyle(fontSize: 10, color: context.reloopMuted, fontWeight: FontWeight.w500)),
-  );
-
+  /// One line of facts under the campaign's name; nothing when all are missing.
+  Widget _facts(List<String?> facts) {
+    final line = joinFacts(facts);
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Text(line, style: TextStyle(fontSize: 13, color: context.reloopMuted));
+  }
 }

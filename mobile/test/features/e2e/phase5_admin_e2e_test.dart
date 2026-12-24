@@ -203,7 +203,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Pastikan masuk ke halaman Dashboard Superadmin
-        expect(find.text('Layanan ReLoop', skipOffstage: false), findsWidgets);
+        expect(find.text('Akses cepat', skipOffstage: false), findsWidgets);
 
 
         // Tap Pengguna quick action

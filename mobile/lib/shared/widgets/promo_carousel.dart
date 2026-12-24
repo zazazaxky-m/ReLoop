@@ -10,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class PromoCarousel extends StatefulWidget {
   const PromoCarousel({super.key});
@@ -184,7 +185,7 @@ class _PromoPlaceholder extends StatelessWidget {
         ),
       ),
       child: Center(
-        child: Icon(Icons.recycling_rounded, color: Colors.white54, size: 52),
+        child: Icon(ReLoopIcons.machine, color: Colors.white54, size: 52),
       ),
     );
   }

@@ -11,6 +11,7 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
+import '../../theme/icons.dart';
 import '../admin/admin_shell.dart';
 
 /// SUPERADMIN financial reconciliation, mirroring the web page
@@ -134,7 +135,7 @@ class _SuperadminReconciliationScreenState
             if (generatedAt != null) 'Per ${formatDateTimeIso(generatedAt)}',
             'di luar yang sudah dibayar',
           ].join(', '),
-          icon: Icons.functions_rounded,
+          icon: ReLoopIcons.total,
         ),
         const SizedBox(height: ReLoopSpacing.md),
         MetricRows(children: [
@@ -142,25 +143,25 @@ class _SuperadminReconciliationScreenState
             label: 'Saldo tersedia',
             value: formatRupiah(liability.availableLiability),
             hint: 'Dapat dicairkan',
-            icon: Icons.account_balance_wallet_outlined,
+            icon: ReLoopIcons.wallet,
           ),
           MetricCard(
             label: 'Menunggu pemeriksaan',
             value: formatRupiah(liability.pendingLiability),
             hint: 'Belum dapat dicairkan',
-            icon: Icons.hourglass_bottom_outlined,
+            icon: ReLoopIcons.waiting,
           ),
           MetricCard(
             label: 'Sedang dicairkan',
             value: formatRupiah(liability.reservedLiability),
             hint: 'Ditahan untuk pengajuan',
-            icon: Icons.schedule_outlined,
+            icon: ReLoopIcons.pending,
           ),
           MetricCard(
             label: 'Sudah dibayar',
             value: formatRupiah(liability.paidTotal),
             hint: 'Bukan lagi kewajiban',
-            icon: Icons.payments_outlined,
+            icon: ReLoopIcons.redemption,
           ),
         ]),
         if (liability.overdrawnUsers > 0) ...[
@@ -286,8 +287,8 @@ class _MatchStatusRow extends StatelessWidget {
         children: [
           Icon(
             hasDiscrepancy
-                ? Icons.warning_amber_rounded
-                : Icons.verified_outlined,
+                ? ReLoopIcons.warning
+                : ReLoopIcons.verified,
             size: 20,
             color: hasDiscrepancy ? ReLoopColors.danger : ReLoopColors.brand600,
           ),
@@ -646,7 +647,7 @@ class _OfflineBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(Icons.cloud_off_rounded, size: 16, color: ReLoopColors.warning),
+          Icon(ReLoopIcons.offline, size: 16, color: ReLoopColors.warning),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -671,7 +672,7 @@ class _ErrorState extends StatelessWidget {
       padding: const EdgeInsets.all(24),
       children: [
         const SizedBox(height: 120),
-        Icon(Icons.cloud_off_rounded, size: 48, color: context.reloopMutedSoft),
+        Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
         const SizedBox(height: 12),
         Text(
           message,

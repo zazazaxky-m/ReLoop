@@ -7,6 +7,7 @@ import '../../shared/format.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class AppNotification {
   AppNotification({
@@ -156,7 +157,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 140),
-          Icon(Icons.cloud_off_rounded, size: 48, color: context.reloopMutedSoft),
+          Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
           const SizedBox(height: 12),
           Text(_error!, textAlign: TextAlign.center),
           TextButton(onPressed: _load, child: const Text('Coba lagi')),
@@ -168,7 +169,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         padding: const EdgeInsets.all(24),
         children: [
           const SizedBox(height: 140),
-          Icon(Icons.notifications_none_rounded,
+          Icon(ReLoopIcons.notification,
               size: 48, color: context.reloopMutedSoft),
           const SizedBox(height: 12),
           Text('Belum ada notifikasi.',
@@ -270,15 +271,15 @@ class _NotificationTile extends StatelessWidget {
   IconData _iconFor(String type) {
     switch (type) {
       case 'PICKUP_ASSIGNED':
-        return Icons.local_shipping_outlined;
+        return ReLoopIcons.pickup;
       case 'REDEMPTION_STATUS':
-        return Icons.payments_outlined;
+        return ReLoopIcons.redemption;
       case 'MACHINE_FULL':
-        return Icons.delete_outline_rounded;
+        return ReLoopIcons.fillLevel;
       case 'MACHINE_FRAUD':
-        return Icons.gpp_maybe_outlined;
+        return ReLoopIcons.securityAlert;
       default:
-        return Icons.notifications_none_rounded;
+        return ReLoopIcons.notification;
     }
   }
 }

@@ -46,7 +46,7 @@ void main() {
           home: Scaffold(body: StatusBadge(statusKey: 'PENDING')),
         ),
       );
-      expect(find.text('Pending'), findsOneWidget);
+      expect(find.text('Menunggu'), findsOneWidget);
     });
 
     testWidgets('renders unknown status with humanized text', (tester) async {

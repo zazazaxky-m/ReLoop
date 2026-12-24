@@ -8,6 +8,7 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../shared/format.dart';
+import '../../theme/icons.dart';
 
 class TrashBagScreen extends StatefulWidget {
   const TrashBagScreen({super.key});
@@ -178,7 +179,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
                             ),
                             IconButton(
                               tooltip: 'Salin kode',
-                              icon: const Icon(Icons.copy, size: 18),
+                              icon: const Icon(ReLoopIcons.copy, size: 18),
                               onPressed: () async {
                                 await Clipboard.setData(
                                   ClipboardData(text: code),
@@ -279,7 +280,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: context.reloopMuted)),
             const SizedBox(height: 12),
@@ -296,7 +297,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
           Center(
             child: Column(
               children: [
-                Icon(Icons.delete_outline, size: 48, color: context.reloopMutedSoft),
+                Icon(ReLoopIcons.trashBag, size: 48, color: context.reloopMutedSoft),
                 SizedBox(height: 12),
                 Text(
                   'Belum ada trip',

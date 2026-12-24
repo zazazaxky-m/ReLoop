@@ -129,14 +129,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Travel Agent'), findsOneWidget);
-    expect(find.text('Total Agent'), findsOneWidget);
+    expect(find.text('Total'), findsOneWidget);
     expect(find.text('Diundang'), findsWidgets);
     expect(find.text('Invited'), findsNothing);
     expect(find.text('Trip Patuh'), findsOneWidget);
     expect(find.text('Tidak Patuh'), findsOneWidget);
     expect(find.text('Travel Nusantara'), findsOneWidget);
     expect(find.text('Tambah Travel Agent'), findsOneWidget);
-    expect(find.text('Suspend'), findsOneWidget);
+    expect(find.text('Tangguhkan'), findsOneWidget);
     expect(find.text('Aktifkan'), findsOneWidget);
   });
 
@@ -221,7 +221,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Suspend'));
+    await tester.tap(find.text('Tangguhkan'));
     await tester.pumpAndSettle();
     expect(find.text('Travel agent ditangguhkan'), findsOneWidget);
   });
@@ -339,7 +339,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Suspend'));
+    await tester.tap(find.text('Tangguhkan'));
     await tester.pumpAndSettle();
     expect(
       find.text('Terjadi kesalahan pada server.'),

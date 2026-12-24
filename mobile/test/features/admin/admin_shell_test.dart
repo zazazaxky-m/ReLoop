@@ -7,6 +7,8 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_shell.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/shared/widgets/quick_action.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
 
@@ -140,10 +142,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Layanan teratas'), findsOneWidget);
-    expect(find.text('Campaign'), findsWidgets);
-
-    await tester.tap(find.text('Compliance').first);
+    await tester.tap(find.text('Kepatuhan'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('body /admin/compliance'), findsOneWidget);
@@ -167,30 +166,56 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.text('Pengelolaan'), findsOneWidget);
-    expect(find.text('Layanan teratas'), findsOneWidget);
   });
 
-  testWidgets('superadmin more sheet active item styling', (tester) async {
-    suppressHarmlessErrors();
+  // What each role can open, minus what the bottom bar already shows.
+  const menus = {
+    AppRole.ADMIN: [
+      'Campaign', 'Trip & Trash Bag', 'Jenis & Tarif', 'Laporan',
+      'Mitra Pengepul', 'Travel Agent', 'Kepatuhan',
+      'Keamanan Akun', 'Profil',
+    ],
+    AppRole.SUPERADMIN: [
+      'Pengguna', 'Kemitraan', 'Wilayah', 'Jenis & Tarif',
+      'Pencairan', 'Rekonsiliasi', 'Laporan',
+      'Log Keamanan', 'Audit Log', 'Konfigurasi',
+      'Keamanan Akun', 'Profil',
+    ],
+  };
+  for (final MapEntry(key: role, value: titles) in menus.entries) {
+    testWidgets('$role more sheet lists every other screen exactly once', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(400, 900));
+      final home = role == AppRole.ADMIN ? '/admin' : '/superadmin';
+      await tester.pumpWidget(buildApp(role: role, initialLocation: home));
+      await tester.pump();
+      showAdminMoreBottomSheet(tester.element(find.text('body $home')), role == AppRole.SUPERADMIN);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widgetList<QuickAction>(find.byType(QuickAction)).map((a) => a.title),
+        titles,
+      );
+      // It all fits without scrolling on a common phone.
+      expect(
+        tester.getBottomLeft(find.text('Profil')).dy,
+        lessThan(900),
+      );
+    });
+  }
+
+  testWidgets('more sheet marks the screen that is open', (tester) async {
     await tester.binding.setSurfaceSize(const Size(400, 900));
     await tester.pumpWidget(
       buildApp(role: AppRole.SUPERADMIN, initialLocation: '/superadmin/regions'),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    showAdminMoreBottomSheet(tester.element(find.text('body /superadmin/regions')), true);
+    await tester.pumpAndSettle();
 
-    final context = tester.element(find.text('body /superadmin/regions'));
-    showAdminMoreBottomSheet(context, true);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(find.text('Pengelolaan'), findsOneWidget);
-    final wilayah = find.text('Wilayah');
-    if (wilayah.evaluate().isNotEmpty) {
-      await tester.tap(wilayah.first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-    }
+    expect(
+      tester.widgetList<QuickAction>(find.byType(QuickAction)).where((a) => a.selected).map((a) => a.title),
+      ['Wilayah'],
+    );
   });
 
   testWidgets('desktop rail navigates and logout', (tester) async {
@@ -257,43 +282,13 @@ void main() {
     expect(find.text('body /profile'), findsOneWidget);
   });
 
-  testWidgets('superadmin more sheet taps section service tile', (tester) async {
-    suppressHarmlessErrors();
-    await tester.binding.setSurfaceSize(const Size(400, 1100));
-    await tester.pumpWidget(
-      buildApp(role: AppRole.SUPERADMIN, initialLocation: '/superadmin/audit'),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-
-    final context = tester.element(find.text('body /superadmin/audit'));
-    showAdminMoreBottomSheet(context, true);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    final audit = find.text('Audit');
-    if (audit.evaluate().isNotEmpty) {
-      await tester.ensureVisible(audit.first);
-      await tester.tap(audit.first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
-    } else {
-      final keamanan = find.textContaining('Keamanan');
-      if (keamanan.evaluate().isNotEmpty) {
-        await tester.tap(keamanan.first);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-    }
-  });
-
   testWidgets('admin and superadmin bottom bars have no Scan entry', (tester) async {
     suppressHarmlessErrors();
     await tester.binding.setSurfaceSize(const Size(400, 900));
     for (final (role, home) in [(AppRole.ADMIN, '/admin'), (AppRole.SUPERADMIN, '/superadmin')]) {
       await tester.pumpWidget(buildApp(role: role, initialLocation: home));
       await tester.pump();
-      expect(find.byIcon(Icons.qr_code_scanner_outlined), findsNothing, reason: '$role');
+      expect(find.byIcon(ReLoopIcons.scan), findsNothing, reason: '$role');
     }
   });
 

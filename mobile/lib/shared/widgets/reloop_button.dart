@@ -26,12 +26,20 @@ class ReLoopButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDisabled = onPressed == null || isLoading;
 
-    return SizedBox(
-      width: expanded ? double.infinity : null,
-      height: size.height,
+    // A minimum height, so a larger system font makes the button taller
+    // instead of cutting its label.
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: expanded ? double.infinity : 0,
+        minHeight: size.height,
+      ),
       child: ElevatedButton(
         onPressed: isDisabled ? null : onPressed,
-        style: variant.style(context, size),
+        style: variant.style(context, size).copyWith(
+              // The theme's 50px minimum is for full-width form buttons.
+              minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
         child: isLoading
             ? SizedBox(
                 height: 20,
@@ -69,7 +77,9 @@ class ReLoopButton extends StatelessWidget {
   }
 }
 
-enum ReLoopButtonVariant { primary, secondary, outline, ghost, danger }
+/// [danger] is for confirming something destructive; [dangerText] is for the
+/// button in a list that leads there ("Hapus", "Tangguhkan").
+enum ReLoopButtonVariant { primary, secondary, outline, ghost, danger, dangerText }
 
 extension _ButtonVariantStyle on ReLoopButtonVariant {
   ButtonStyle style(BuildContext context, ReLoopButtonSize size) {
@@ -124,6 +134,10 @@ extension _ButtonVariantStyle on ReLoopButtonVariant {
             borderRadius: ReLoopRadius.brMd,
           ),
         );
+      case ReLoopButtonVariant.dangerText:
+        return ReLoopButtonVariant.ghost.style(context, size).copyWith(
+              foregroundColor: WidgetStatePropertyAll(context.reloopTone('danger').text),
+            );
       case ReLoopButtonVariant.danger:
         return ElevatedButton.styleFrom(
           backgroundColor: ReLoopColors.danger,
@@ -143,10 +157,10 @@ enum ReLoopButtonSize { sm, md, lg, icon }
 extension _ButtonSizeStyle on ReLoopButtonSize {
   double get height {
     switch (this) {
-      case ReLoopButtonSize.sm: return 32;
-      case ReLoopButtonSize.md: return 40;
-      case ReLoopButtonSize.lg: return 48;
-      case ReLoopButtonSize.icon: return 40;
+      case ReLoopButtonSize.sm: return 36;
+      case ReLoopButtonSize.md: return 44;
+      case ReLoopButtonSize.lg: return 50;
+      case ReLoopButtonSize.icon: return 44;
     }
   }
 
@@ -171,11 +185,11 @@ extension _ButtonSizeStyle on ReLoopButtonSize {
   EdgeInsets get padding {
     switch (this) {
       case ReLoopButtonSize.sm:
-        return const EdgeInsets.symmetric(horizontal: 12, vertical: 6);
+        return const EdgeInsets.symmetric(horizontal: 12, vertical: 4);
       case ReLoopButtonSize.md:
-        return const EdgeInsets.symmetric(horizontal: 20, vertical: 12);
+        return const EdgeInsets.symmetric(horizontal: 20, vertical: 6);
       case ReLoopButtonSize.lg:
-        return const EdgeInsets.symmetric(horizontal: 28, vertical: 16);
+        return const EdgeInsets.symmetric(horizontal: 28, vertical: 8);
       case ReLoopButtonSize.icon:
         return EdgeInsets.zero;
     }

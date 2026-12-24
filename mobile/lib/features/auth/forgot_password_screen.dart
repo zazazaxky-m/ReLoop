@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -74,7 +75,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.lock_reset, size: 56, color: ReLoopColors.brand500),
+          const Icon(ReLoopIcons.password, size: 56, color: ReLoopColors.brand500),
           const SizedBox(height: 20),
           Text(
               'Reset Password',
@@ -110,7 +111,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             decoration: const InputDecoration(
               labelText: 'Email',
               hintText: 'contoh@email.com',
-              prefixIcon: Icon(Icons.email_outlined),
+              prefixIcon: Icon(ReLoopIcons.email),
             ),
             validator: (v) {
               if (v == null || v.trim().isEmpty) return 'Email wajib diisi';
@@ -134,7 +135,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     return Column(
       children: [
         const SizedBox(height: 40),
-        const Icon(Icons.mark_email_read, size: 64, color: ReLoopColors.brand500),
+        const Icon(ReLoopIcons.emailSent, size: 64, color: ReLoopColors.brand500),
         const SizedBox(height: 24),
         Text(
             'Email Terkirim!',

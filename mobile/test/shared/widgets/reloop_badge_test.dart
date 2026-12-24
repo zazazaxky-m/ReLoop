@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_badge.dart';
 import 'package:reloop_mobile/theme/colors.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 void main() {
   group('ReLoopBadge', () {
@@ -23,12 +24,12 @@ void main() {
             body: ReLoopBadge(
               label: 'Icon Badge',
               tone: BadgeTone.info,
-              icon: Icons.info,
+              icon: ReLoopIcons.info,
             ),
           ),
         ),
       );
-      expect(find.byIcon(Icons.info), findsOneWidget);
+      expect(find.byIcon(ReLoopIcons.info), findsOneWidget);
     });
 
     testWidgets('renders all tone variants', (tester) async {

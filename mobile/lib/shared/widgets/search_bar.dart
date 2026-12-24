@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class ReLoopSearchBar extends StatelessWidget {
   final String hintText;
@@ -29,10 +30,10 @@ class ReLoopSearchBar extends StatelessWidget {
         onChanged: onChanged,
         decoration: InputDecoration(
           hintText: hintText,
-          prefixIcon: Icon(Icons.search, size: 20, color: context.reloopMutedSoft),
+          prefixIcon: Icon(ReLoopIcons.search, size: 20, color: context.reloopMutedSoft),
           suffixIcon: controller != null && controller!.text.isNotEmpty
               ? IconButton(
-                  icon: Icon(Icons.clear, size: 18, color: context.reloopMutedSoft),
+                  icon: Icon(ReLoopIcons.close, size: 18, color: context.reloopMutedSoft),
                   onPressed: () {
                     controller!.clear();
                     onChanged('');

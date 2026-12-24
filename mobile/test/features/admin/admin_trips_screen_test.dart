@@ -9,6 +9,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_trips_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 
@@ -165,6 +166,15 @@ void main() {
     );
   }
 
+  /// Taps an action of the first trip: on the card itself, or in its menu.
+  Future<void> tapTripAction(WidgetTester tester, String label) async {
+    if (find.text(label).evaluate().isEmpty) {
+      await tester.tap(find.byTooltip('Aksi lain').first);
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text(label).last);
+  }
+
   testWidgets('loads trip list with actions', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     stubLoad();
@@ -172,14 +182,43 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Trip / Trash Bag'), findsOneWidget);
+    expect(find.text('Trip & Trash Bag'), findsOneWidget);
     expect(find.text('Buat Trip'), findsOneWidget);
     expect(find.text('Scan Kantong'), findsOneWidget);
     expect(find.text('Grup Wisata A'), findsOneWidget);
     expect(find.text('Trip Dibatalkan'), findsOneWidget);
-    expect(find.text('Bagikan Kantong'), findsOneWidget);
+    // Facts read as one line each instead of a cloud of chips.
+    expect(find.text('12 peserta · 2 kantong'), findsOneWidget);
+    expect(find.text('Ketua Budi · Agent Satu'), findsOneWidget);
+    // One button per card: the next step. The rest is in its menu.
     expect(find.text('Validasi'), findsOneWidget);
     expect(find.text('Buka Ulang'), findsOneWidget);
+    for (final label in ['Bagikan Kantong', 'Lihat QR', 'Cetak', 'Scan', 'Batalkan']) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+    await tester.tap(find.byTooltip('Aksi lain'));
+    await tester.pumpAndSettle();
+    for (final label in ['Bagikan Kantong', 'Lihat QR', 'Cetak', 'Scan', 'Batalkan']) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+  });
+
+  testWidgets('a trip without bags asks for bags first', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(400, 1200));
+    stubLoad(trips: [
+      {
+        'id': 't9',
+        'groupName': 'Grup Baru',
+        'status': 'PLANNED',
+        'participantCount': 4,
+        '_count': {'bagAssignments': 0, 'validations': 0},
+      },
+    ]);
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bagikan Kantong'), findsOneWidget);
+    expect(find.text('Validasi'), findsNothing);
   });
 
   testWidgets('empty trips shows empty copy', (tester) async {
@@ -274,7 +313,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Batalkan'));
+    await tapTripAction(tester, 'Batalkan');
     await tester.pumpAndSettle();
     expect(find.text('Batalkan Trip?'), findsOneWidget);
     await tester.tap(find.text('Batalkan').last);
@@ -339,7 +378,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bagikan Kantong'));
+    await tapTripAction(tester, 'Bagikan Kantong');
     await tester.pumpAndSettle();
     expect(find.text('Bagikan Kantong'), findsWidgets);
     await tester.tap(find.widgetWithText(TextButton, 'Bagikan'));
@@ -350,7 +389,7 @@ void main() {
     await tester.tap(find.text('Tutup'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lihat QR'));
+    await tapTripAction(tester, 'Lihat QR');
     await tester.pumpAndSettle();
     expect(find.textContaining('Kode QR Kantong'), findsOneWidget);
     await tester.tap(find.text('Tutup'));
@@ -417,7 +456,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bagikan Kantong'));
+    await tapTripAction(tester, 'Bagikan Kantong');
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Semua jenis / belum ditentukan'));
@@ -472,7 +511,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lihat QR'));
+    await tapTripAction(tester, 'Lihat QR');
     await tester.pumpAndSettle();
     expect(find.text('Belum ada kantong untuk trip ini'), findsOneWidget);
   });
@@ -623,7 +662,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bagikan Kantong'));
+    await tapTripAction(tester, 'Bagikan Kantong');
     await tester.pumpAndSettle();
 
     final countField = find.byType(TextField).first;
@@ -643,7 +682,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Batalkan'));
+    await tapTripAction(tester, 'Batalkan');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Batalkan').last);
     await tester.pumpAndSettle();
@@ -704,12 +743,12 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lihat QR'));
+    await tapTripAction(tester, 'Lihat QR');
     await tester.pumpAndSettle();
     expect(find.textContaining('Kode QR Kantong'), findsOneWidget);
     expect(find.textContaining('Belum divalidasi'), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.copy).first);
+    await tester.tap(find.byIcon(ReLoopIcons.copy).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     // Clipboard may be unavailable in some test bindings; still exercise the handler.
@@ -968,7 +1007,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Bagikan Kantong'));
+    await tapTripAction(tester, 'Bagikan Kantong');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Batal'));
     await tester.pumpAndSettle();
@@ -976,7 +1015,7 @@ void main() {
 
     when(() => mockApi.post('/api/trash-bags', data: any(named: 'data')))
         .thenThrow(serverError('/api/trash-bags'));
-    await tester.tap(find.text('Bagikan Kantong'));
+    await tapTripAction(tester, 'Bagikan Kantong');
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Bagikan'));
     await tester.pumpAndSettle();
@@ -992,7 +1031,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Lihat QR'));
+    await tapTripAction(tester, 'Lihat QR');
     await tester.pumpAndSettle();
     expect(find.text('Terjadi kesalahan pada server.'), findsOneWidget);
 
@@ -1073,11 +1112,8 @@ void main() {
     expect(find.textContaining('Tidak Patuh'), findsWidgets);
     expect(find.textContaining('Patuh'), findsWidgets);
     expect(find.textContaining('Sudah Masuk'), findsWidgets);
-    expect(find.text('Cetak'), findsWidgets);
-    expect(find.text('Scan'), findsWidgets);
 
-    await tester.ensureVisible(find.text('Cetak').first);
-    await tester.tap(find.text('Cetak').first);
+    await tapTripAction(tester, 'Cetak');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 

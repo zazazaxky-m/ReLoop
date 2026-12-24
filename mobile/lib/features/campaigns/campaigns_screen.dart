@@ -3,10 +3,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/reloop_card.dart';
-import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 
 class CampaignsScreen extends StatefulWidget {
   const CampaignsScreen({super.key});
@@ -88,10 +89,10 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off, size: 48, color: ReLoopColors.mutedSoft),
+              Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
               const SizedBox(height: 12),
               Text(_error!, textAlign: TextAlign.center,
-                  style: const TextStyle(color: ReLoopColors.muted)),
+                  style: TextStyle(color: context.reloopMuted)),
               const SizedBox(height: 12),
               TextButton(onPressed: _loadCampaigns, child: const Text('Coba Lagi')),
             ],
@@ -104,15 +105,14 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
       return ListView(
         children: [
           const SizedBox(height: 80),
-          const Center(
+          Center(
             child: Column(
               children: [
-                Icon(Icons.campaign_outlined,
-                    size: 48, color: ReLoopColors.mutedSoft),
-                SizedBox(height: 12),
+                Icon(ReLoopIcons.campaign, size: 48, color: context.reloopMutedSoft),
+                const SizedBox(height: 12),
                 Text(
                   'Tidak ada program yang memenuhi syarat Anda.',
-                  style: TextStyle(color: ReLoopColors.mutedSoft, fontSize: 14),
+                  style: TextStyle(color: context.reloopMuted, fontSize: 14),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -129,118 +129,67 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
   }
 
   Widget _buildCampaignCard(CampaignInfo c) {
-    IconData typeIcon;
-    switch (c.campaignType) {
-      case 'TRASH_BAG':
-        typeIcon = Icons.delete;
-        break;
-      case 'EVENT':
-        typeIcon = Icons.event;
-        break;
-      case 'SCHOOL_PROGRAM':
-        typeIcon = Icons.school;
-        break;
-      case 'TOURISM_PROGRAM':
-        typeIcon = Icons.tour;
-        break;
-      default:
-        typeIcon = Icons.recycling;
-    }
-
+    final reward = c.rewardMultiplier;
+    final terms = joinFacts([
+      if (reward != null) 'Reward ${reward.toStringAsFixed(1)}x',
+      formatPeriod(c.startAt?.toIso8601String(), c.endAt?.toIso8601String()),
+    ]);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: ReLoopCard(
-        child: Column(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: ReLoopColors.brand50,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(typeIcon, color: ReLoopColors.brand500, size: 22),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        c.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: ReLoopColors.foreground,
-                          fontSize: 14,
-                        ),
-                      ),
-                      if (c.organizationName != null)
-                        Text(
-                          c.organizationName!,
-                          style: const TextStyle(
-                            color: ReLoopColors.mutedSoft,
-                            fontSize: 12,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.share_outlined,
-                      size: 20, color: ReLoopColors.mutedSoft),
-                  onPressed: () {
-                    Share.share(
-                      'Yuk ikutan program ${c.name} di ReLoop! '
-                      '${c.description ?? ''} '
-                      'Download ReLoop sekarang.',
-                    );
-                  },
-                ),
-                StatusBadge(statusKey: c.status),
-              ],
+            Icon(
+              ReLoopIcons.campaignType(c.campaignType),
+              color: context.reloopBrandText,
+              size: 22,
             ),
-            if (c.description != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                c.description!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: ReLoopColors.muted,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-            if (c.rewardMultiplier != null) ...[
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: ReLoopColors.brand50,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'Reward ${c.rewardMultiplier!.toStringAsFixed(1)}x',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: ReLoopColors.brand700,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    c.name,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: context.reloopForeground,
+                      fontSize: 15,
+                    ),
                   ),
-                ),
+                  if (c.organizationName != null)
+                    Text(
+                      c.organizationName!,
+                      style: TextStyle(color: context.reloopMuted, fontSize: 13),
+                    ),
+                  if (c.description != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      c.description!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: context.reloopForeground, fontSize: 13),
+                    ),
+                  ],
+                  if (terms.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(terms, style: TextStyle(color: context.reloopMuted, fontSize: 13)),
+                  ],
+                ],
               ),
-            ],
-            if (c.startAt != null || c.endAt != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                '${c.startAt != null ? '${c.startAt!.day}/${c.startAt!.month}/${c.startAt!.year}' : ''}'
-                '${c.startAt != null && c.endAt != null ? ' - ' : ''}'
-                '${c.endAt != null ? '${c.endAt!.day}/${c.endAt!.month}/${c.endAt!.year}' : ''}',
-                style: const TextStyle(fontSize: 11, color: ReLoopColors.mutedSoft),
-              ),
-            ],
+            ),
+            IconButton(
+              tooltip: 'Bagikan program',
+              icon: Icon(ReLoopIcons.share, size: 20, color: context.reloopMuted),
+              onPressed: () {
+                Share.share(
+                  'Yuk ikutan program ${c.name} di ReLoop! '
+                  '${c.description ?? ''} '
+                  'Download ReLoop sekarang.',
+                );
+              },
+            ),
           ],
         ),
       ),

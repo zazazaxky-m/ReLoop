@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../theme/icons.dart';
 import 'admin_shell.dart';
 
 class AdminTravelAgentsScreen extends StatefulWidget {
@@ -197,7 +199,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.cloud_off, size: 48, color: context.reloopMutedSoft),
+            Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
             const SizedBox(height: 12),
             Text(_error!, style: TextStyle(color: context.reloopMuted)),
             TextButton(onPressed: _load, child: Text('Coba Lagi')),
@@ -213,9 +215,9 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
           children: [
             Expanded(
               child: MetricCard(
-                label: 'Total Agent',
+                label: 'Total',
                 value: _agents.length.toString(),
-                icon: Icons.group_outlined,
+                icon: ReLoopIcons.users,
               ),
             ),
             const SizedBox(width: 12),
@@ -223,7 +225,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
               child: MetricCard(
                 label: 'Diundang',
                 value: _invitedCount.toString(),
-                icon: Icons.mark_email_read_outlined,
+                icon: ReLoopIcons.emailSent,
               ),
             ),
           ],
@@ -235,7 +237,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
               child: MetricCard(
                 label: 'Trip Patuh',
                 value: _compliantTrips.toString(),
-                icon: Icons.check_circle_outline,
+                icon: ReLoopIcons.done,
               ),
             ),
             const SizedBox(width: 12),
@@ -243,7 +245,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
               child: MetricCard(
                 label: 'Tidak Patuh',
                 value: _nonCompliantTrips.toString(),
-                icon: Icons.warning_amber_rounded,
+                icon: ReLoopIcons.warning,
               ),
             ),
           ],
@@ -251,7 +253,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
         const SizedBox(height: 16),
         ReLoopButton(
           label: 'Tambah Travel Agent',
-          icon: Icons.person_add_alt_1,
+          icon: ReLoopIcons.addUser,
           variant: ReLoopButtonVariant.primary,
           onPressed: _invite,
         ),
@@ -300,30 +302,12 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
                                   color: context.reloopForeground,
                                 ),
                               ),
-                              if (agent['email'] != null)
-                                Text(
-                                  agent['email'] as String,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: context.reloopMutedSoft,
-                                  ),
-                                ),
-                              if (agent['contactPerson'] != null)
-                                Text(
-                                  'CP: ${agent['contactPerson']}',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: context.reloopMutedSoft,
-                                  ),
-                                ),
-                              if (agent['phone'] != null)
-                                Text(
-                                  'Telp: ${agent['phone']}',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: context.reloopMutedSoft,
-                                  ),
-                                ),
+                              const SizedBox(height: 2),
+                              _facts([agent['email'] as String?]),
+                              _facts([
+                                agent['contactPerson'] as String?,
+                                agent['phone'] as String?,
+                              ]),
                             ],
                           ),
                         ),
@@ -335,47 +319,42 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        _chip('$tripCount trip'),
-                        _chip('$rate% patuh'),
-                        _chip('$compliantCount compliant'),
-                        if (nonCompliantCount > 0)
-                          _chip('$nonCompliantCount tidak patuh'),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: 8,
-                      children: [
-                        if (orgStatus == 'INVITED')
-                          ReLoopButton(
-                            label: 'Suspend',
-                            variant: ReLoopButtonVariant.outline,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _setStatus(id, 'SUSPENDED'),
-                          ),
-                        if (orgStatus == 'SUSPENDED')
-                          ReLoopButton(
-                            label: 'Aktifkan',
-                            variant: ReLoopButtonVariant.outline,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _setStatus(id, 'INVITED'),
-                          ),
-                        if (orgStatus != 'REMOVED')
-                          ReLoopButton(
-                            label: 'Hapus',
-                            variant: ReLoopButtonVariant.ghost,
-                            size: ReLoopButtonSize.sm,
-                            expanded: false,
-                            onPressed: () => _setStatus(id, 'REMOVED'),
-                          ),
-                      ],
+                    _facts([
+                      '$tripCount trip',
+                      if (tripCount > 0) '$rate% patuh',
+                      if (nonCompliantCount > 0) '$nonCompliantCount tidak patuh',
+                    ]),                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        children: [
+                          if (orgStatus == 'INVITED')
+                            ReLoopButton(
+                              label: 'Tangguhkan',
+                              variant: ReLoopButtonVariant.dangerText,
+                              size: ReLoopButtonSize.sm,
+                              expanded: false,
+                              onPressed: () => _setStatus(id, 'SUSPENDED'),
+                            ),
+                          if (orgStatus == 'SUSPENDED')
+                            ReLoopButton(
+                              label: 'Aktifkan',
+                              variant: ReLoopButtonVariant.outline,
+                              size: ReLoopButtonSize.sm,
+                              expanded: false,
+                              onPressed: () => _setStatus(id, 'INVITED'),
+                            ),
+                          if (orgStatus != 'REMOVED')
+                            ReLoopButton(
+                              label: 'Hapus',
+                              variant: ReLoopButtonVariant.dangerText,
+                              size: ReLoopButtonSize.sm,
+                              expanded: false,
+                              onPressed: () => _setStatus(id, 'REMOVED'),
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -419,19 +398,10 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
     }
   }
 
-  Widget _chip(String label) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-    decoration: BoxDecoration(
-      color: context.reloopSurfaceSoft,
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        fontSize: 10,
-        color: context.reloopMuted,
-        fontWeight: FontWeight.w500,
-      ),
-    ),
-  );
+  /// One line of facts; nothing when all of them are missing.
+  Widget _facts(Iterable<String?> facts) {
+    final line = joinFacts(facts);
+    if (line.isEmpty) return const SizedBox.shrink();
+    return Text(line, style: TextStyle(fontSize: 13, color: context.reloopMuted));
+  }
 }

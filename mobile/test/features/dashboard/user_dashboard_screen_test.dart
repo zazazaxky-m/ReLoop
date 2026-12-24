@@ -9,7 +9,9 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/dashboard/user_dashboard_screen.dart';
 import 'package:reloop_mobile/services/offline_service.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
 
@@ -162,7 +164,7 @@ void main() {
 
     expect(find.textContaining('Halo, John'), findsOneWidget);
     expect(find.textContaining('15.000'), findsOneWidget);
-    expect(find.text('Layanan ReLoop'), findsOneWidget);
+    expect(find.text('Akses cepat'), findsOneWidget);
     expect(find.text('Belum ada aktivitas setor'), findsOneWidget);
     expect(find.text('Belum ada program aktif'), findsOneWidget);
     expect(find.text('Belum ada riwayat reward'), findsOneWidget);
@@ -242,6 +244,7 @@ void main() {
             'id': 'c1',
             'name': 'Program Hijau',
             'status': 'ACTIVE',
+            'campaignType': 'SCHOOL_PROGRAM',
             'organization': {'name': 'Org Dashboard'},
           },
           {
@@ -286,6 +289,15 @@ void main() {
     expect(find.text('Plastik'), findsOneWidget);
     expect(find.textContaining('500'), findsWidgets);
     expect(find.textContaining('200'), findsWidgets);
+    // A list row only carries an icon when the icon says something the other
+    // rows' icons do not: here, the kind of programme.
+    Finder iconsInCard(String text) => find.descendant(
+          of: find.widgetWithText(ReLoopCard, text),
+          matching: find.byIcon(ReLoopIcons.machine),
+        );
+    expect(iconsInCard('Mesin Dashboard'), findsNothing);
+    expect(find.byIcon(ReLoopIcons.reward), findsNothing);
+    expect(find.byIcon(ReLoopIcons.school), findsOneWidget);
   });
 
   testWidgets('quick actions and section links navigate', (tester) async {
@@ -390,7 +402,7 @@ void main() {
     OfflineService.debugGetOverride = null;
   });
 
-  testWidgets('dark theme covers teal quick action tones', (tester) async {
+  testWidgets('renders in the dark theme', (tester) async {
     stubDashboard(data: {
       'balance': {
         'available': 15000,

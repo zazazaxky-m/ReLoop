@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:reloop_mobile/providers/connectivity_provider.dart';
 import 'package:reloop_mobile/shared/widgets/network_indicator.dart';
+import 'package:reloop_mobile/theme/icons.dart';
 
 class FakeConnectivityProvider extends ChangeNotifier implements ConnectivityProvider {
   bool _isOnline;
@@ -33,7 +34,7 @@ void main() {
     ));
 
     expect(find.text('Content'), findsOneWidget);
-    expect(find.byIcon(Icons.wifi_off), findsNothing);
+    expect(find.byIcon(ReLoopIcons.noNetwork), findsNothing);
   });
 
   testWidgets('NetworkAwareWidget shows banner when offline', (WidgetTester tester) async {
@@ -51,7 +52,7 @@ void main() {
     ));
 
     expect(find.text('Content'), findsOneWidget);
-    expect(find.byIcon(Icons.wifi_off), findsOneWidget);
+    expect(find.byIcon(ReLoopIcons.noNetwork), findsOneWidget);
     expect(find.textContaining('Tidak ada koneksi internet'), findsOneWidget);
   });
 }
