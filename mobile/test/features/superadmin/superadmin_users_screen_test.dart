@@ -432,4 +432,17 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => mockApi.post('/api/users', data: any(named: 'data'))).called(1);
   });
+
+  testWidgets('a tablet shows the users side by side', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1280));
+    stubUsers();
+    await tester.pumpWidget(buildApp());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    final first = tester.getRect(find.widgetWithText(ReLoopCard, 'Budi'));
+    final second = tester.getRect(find.widgetWithText(ReLoopCard, 'Ani Admin'));
+    expect(second.top, first.top);
+    expect(second.left, greaterThan(first.right));
+  });
 }

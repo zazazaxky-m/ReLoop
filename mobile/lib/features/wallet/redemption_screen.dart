@@ -11,6 +11,7 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../shared/thousands_input_formatter.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/icons.dart';
 
 class RedemptionScreen extends StatefulWidget {
@@ -249,7 +250,8 @@ class RedemptionScreenState extends State<RedemptionScreen> {
                     ],
                   ),
                 )
-              : ListView(
+              : PageListView(
+                  maxWidth: PageWidth.form,
                   padding: const EdgeInsets.all(16),
                   children: [
                     ReLoopCard(

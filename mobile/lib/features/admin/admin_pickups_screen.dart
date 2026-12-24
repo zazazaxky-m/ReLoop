@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -274,7 +275,7 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
   }
 
   Widget _buildBody() {
-    if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
+    if (_isLoading) return PageListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
@@ -283,15 +284,15 @@ class _AdminPickupsScreenState extends State<AdminPickupsScreen> {
         TextButton(onPressed: _load, child: Text('Coba Lagi')),
       ]));
     }
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ReLoopButton(label: 'Buat Pickup', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: _createPickup),
+        PageControl(child: ReLoopButton(label: 'Buat Pickup', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: _createPickup)),
         const SizedBox(height: 16),
         if (_pickups.isEmpty)
           SizedBox(height: 120, child: Center(child: Text('Tidak ada pickup.', style: TextStyle(color: context.reloopMutedSoft))))
         else
-          ..._pickups.map(_buildCard),
+          CardGrid(children: _pickups.map(_buildCard).toList()),
         const SizedBox(height: 80),
       ],
     );

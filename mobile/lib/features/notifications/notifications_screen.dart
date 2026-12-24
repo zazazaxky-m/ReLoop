@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
@@ -178,12 +179,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         ],
       );
     }
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-      itemCount: _items.length,
-      itemBuilder: (context, index) => _NotificationTile(
-        notification: _items[index],
-        onTap: () => _onTap(_items[index]),
+    return PageGutters(
+      maxWidth: PageWidth.reading,
+      builder: (context, gutter) => ListView.builder(
+        padding: EdgeInsets.fromLTRB(16 + gutter, 16, 16 + gutter, 24),
+        itemCount: _items.length,
+        itemBuilder: (context, index) => _NotificationTile(
+          notification: _items[index],
+          onTap: () => _onTap(_items[index]),
+        ),
       ),
     );
   }

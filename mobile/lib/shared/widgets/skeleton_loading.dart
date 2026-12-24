@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
+import 'adaptive_layout.dart';
 
 class SkeletonBox extends StatefulWidget {
   final double width;
@@ -185,7 +186,8 @@ class SkeletonWallet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
+    return PageListView(
+      maxWidth: PageWidth.reading,
       padding: const EdgeInsets.all(16),
       children: [
         SkeletonBox(width: double.infinity, height: 168, borderRadius: 16),
@@ -207,7 +209,7 @@ class SkeletonDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
         Container(

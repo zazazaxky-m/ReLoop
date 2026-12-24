@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -512,50 +513,54 @@ class ScanScreenState extends State<ScanScreen>
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(ReLoopSpacing.xxl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_error != null) ...[
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(ReLoopSpacing.md),
-              decoration: BoxDecoration(
-                color: context.reloopTone('danger').bg,
-                borderRadius: ReLoopRadius.brSm,
-                border: Border.all(color: context.reloopTone('danger').border),
-              ),
-              child: Text(
-                _error!,
-                style: TextStyle(
-                  color: context.reloopTone('danger').text,
-                  fontSize: 13,
+      alignment: Alignment.center,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (_error != null) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(ReLoopSpacing.md),
+                decoration: BoxDecoration(
+                  color: context.reloopTone('danger').bg,
+                  borderRadius: ReLoopRadius.brSm,
+                  border: Border.all(color: context.reloopTone('danger').border),
                 ),
+                child: Text(
+                  _error!,
+                  style: TextStyle(
+                    color: context.reloopTone('danger').text,
+                    fontSize: 13,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(height: ReLoopSpacing.md),
+              ReLoopButton(
+                label: 'Scan lagi',
+                icon: ReLoopIcons.scan,
+                variant: ReLoopButtonVariant.ghost,
+                onPressed: _resumeScanning,
+              ),
+            ] else ...[
+              Text(
+                'Arahkan kamera ke QR mesin',
+                style: TextStyle(color: context.reloopMuted, fontSize: 13),
                 textAlign: TextAlign.center,
               ),
-            ),
-            const SizedBox(height: ReLoopSpacing.md),
-            ReLoopButton(
-              label: 'Scan lagi',
-              icon: ReLoopIcons.scan,
-              variant: ReLoopButtonVariant.ghost,
-              onPressed: _resumeScanning,
-            ),
-          ] else ...[
-            Text(
-              'Arahkan kamera ke QR mesin',
-              style: TextStyle(color: context.reloopMuted, fontSize: 13),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: ReLoopSpacing.md),
-            ReLoopButton(
-              label: 'Masukkan kode manual',
-              icon: ReLoopIcons.keyboard,
-              variant: ReLoopButtonVariant.ghost,
-              size: ReLoopButtonSize.sm,
-              onPressed: _showManualEntryDialog,
-            ),
+              const SizedBox(height: ReLoopSpacing.md),
+              ReLoopButton(
+                label: 'Masukkan kode manual',
+                icon: ReLoopIcons.keyboard,
+                variant: ReLoopButtonVariant.ghost,
+                size: ReLoopButtonSize.sm,
+                onPressed: _showManualEntryDialog,
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -581,7 +586,8 @@ class ScanScreenState extends State<ScanScreen>
     final isLive = !_terminalSessionStatuses.contains(session.status);
     final totalReward = items.fold<int>(0, (sum, item) => sum + (item.rewardAmount ?? 0));
 
-    return SingleChildScrollView(
+    return PageScrollView(
+      maxWidth: PageWidth.form,
       padding: const EdgeInsets.all(ReLoopSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

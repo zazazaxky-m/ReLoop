@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../shared/format.dart';
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/search_bar.dart';
@@ -86,12 +87,16 @@ class _SuperadminResourceScreenState extends State<SuperadminResourceScreen> {
       title: widget.title,
       child: RefreshIndicator(
         onRefresh: _load,
-        child: ListView(
+        child: PageListView(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
           children: [
-            ReLoopSearchBar(
-              onChanged: (value) => setState(() => _query = value),
-            ),            const SizedBox(height: 16),
+            PageControl(
+              maxWidth: 480,
+              child: ReLoopSearchBar(
+                onChanged: (value) => setState(() => _query = value),
+              ),
+            ),
+            const SizedBox(height: 16),
             if (_rows == null && _error == null)
               const SkeletonListTile()
             else if (_error != null)
@@ -102,17 +107,19 @@ class _SuperadminResourceScreenState extends State<SuperadminResourceScreen> {
                 child: Center(child: Text('Belum ada data.')),
               )
             else
-              for (final raw in rows)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _ResourceCard(
-                    row: raw as Map<String, dynamic>,
-                    primaryFields: widget.primaryFields,
-                    secondaryFields: widget.secondaryFields,
-                    action: widget.action,
-                    onChanged: _load,
+              CardGrid(children: [
+                for (final raw in rows)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _ResourceCard(
+                      row: raw as Map<String, dynamic>,
+                      primaryFields: widget.primaryFields,
+                      secondaryFields: widget.secondaryFields,
+                      action: widget.action,
+                      onChanged: _load,
+                    ),
                   ),
-                ),
+              ]),
           ],
         ),
       ),

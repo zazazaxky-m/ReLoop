@@ -6,6 +6,7 @@ import '../../core/models.dart';
 import '../../core/models/redemption.dart';
 import '../../services/offline_service.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/state_views.dart';
@@ -186,7 +187,8 @@ class _WalletScreenState extends State<WalletScreen> {
 
     final balance = _balance!;
 
-    return ListView(
+    return PageListView(
+      maxWidth: PageWidth.reading,
       padding: const EdgeInsets.all(16),
       children: [
         if (_isOffline) ...[
@@ -240,11 +242,11 @@ class _WalletScreenState extends State<WalletScreen> {
                   ),
                 ),
               const SizedBox(height: ReLoopSpacing.lg),
-              ReLoopButton(
+              PageControl(child: ReLoopButton(
                 label: 'Cairkan Saldo',
                 icon: ReLoopIcons.redemption,
                 onPressed: () => context.push('/wallet/redemption'),
-              ),
+              )),
               const SizedBox(height: ReLoopSpacing.lg),
               _balanceItem('Menunggu pemeriksaan', balance.pendingFormatted),
               _balanceItem('Sedang dicairkan', formatRupiah(balance.reserved)),

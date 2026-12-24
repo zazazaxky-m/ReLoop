@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/colors.dart';
 
 class PrivacyScreen extends StatelessWidget {
@@ -8,7 +9,7 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Kebijakan Privasi')),
-      body: const SingleChildScrollView(
+      body: const PageScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

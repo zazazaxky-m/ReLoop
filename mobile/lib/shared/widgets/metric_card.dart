@@ -107,25 +107,40 @@ class MetricCard extends StatelessWidget {
   }
 }
 
-/// Lays metric cards out in rows of [columns], every card in a row as tall as
-/// its tallest neighbour and all labels in one size. A fixed-ratio grid would
-/// overflow on phones.
+/// Lays metric cards out in rows of [columns], or more where they fit without
+/// leaving a gap. Every card in a row is as tall as its tallest neighbour and
+/// all labels have one size. A fixed-ratio grid would overflow on phones.
 class MetricRows extends StatelessWidget {
   const MetricRows({
     super.key,
     required this.children,
     this.columns = 2,
     this.spacing = ReLoopSpacing.md,
+    this.fillLastRow = false,
   });
 
   final List<Widget> children;
   final int columns;
   final double spacing;
 
+  /// Lets the last cards take the whole row, for an amount that needs room.
+  final bool fillLastRow;
+
+  static const double _minCardWidth = 160;
+
+  int _columnsFor(double width) {
+    final most = math.min(4, (width + spacing) ~/ (_minCardWidth + spacing));
+    for (var count = most; count > columns; count--) {
+      if (children.length % count == 0) return count;
+    }
+    return columns;
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final columns = _columnsFor(constraints.maxWidth);
         final cardWidth = (constraints.maxWidth - spacing * (columns - 1)) / columns;
         var fit = 1.0;
         for (final card in children.whereType<MetricCard>()) {
@@ -139,12 +154,12 @@ class MetricRows extends StatelessWidget {
             ),
           );
         }
-        return WordFit(factor: fit, child: _rows());
+        return WordFit(factor: fit, child: _rows(columns));
       },
     );
   }
 
-  Widget _rows() {
+  Widget _rows(int columns) {
     return Column(
       children: [
         for (var start = 0; start < children.length; start += columns) ...[
@@ -153,12 +168,13 @@ class MetricRows extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (var i = start; i < start + columns; i++) ...[
-                  if (i > start) SizedBox(width: spacing),
-                  Expanded(
-                    child: i < children.length ? children[i] : const SizedBox.shrink(),
-                  ),
-                ],
+                for (var i = start; i < start + columns; i++)
+                  if (i < children.length || !fillLastRow) ...[
+                    if (i > start) SizedBox(width: spacing),
+                    Expanded(
+                      child: i < children.length ? children[i] : const SizedBox.shrink(),
+                    ),
+                  ],
               ],
             ),
           ),

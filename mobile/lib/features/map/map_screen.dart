@@ -254,20 +254,20 @@ class MapScreenState extends State<MapScreen> {
               bottom: 16,
               left: 16,
               right: 16,
-              child: _MachineInfoCard(
+              child: _SmallCard(child: _MachineInfoCard(
                 machine: _selectedMachine!,
                 onClose: () => setState(() => _selectedMachine = null),
-              ),
+              )),
             ),
           if (_selectedCampaign != null)
             Positioned(
               bottom: 16,
               left: 16,
               right: 16,
-              child: _CampaignInfoCard(
+              child: _SmallCard(child: _CampaignInfoCard(
                 campaign: _selectedCampaign!,
                 onClose: () => setState(() => _selectedCampaign = null),
-              ),
+              )),
             ),
           Positioned(
             top: 12,
@@ -294,6 +294,21 @@ class MapScreenState extends State<MapScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Keeps the card of a marker the size it has on a phone.
+class _SmallCard extends StatelessWidget {
+  const _SmallCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      heightFactor: 1,
+      child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 480), child: child),
     );
   }
 }

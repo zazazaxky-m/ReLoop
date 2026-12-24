@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/api_client.dart';
 import '../../services/analytics_service.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/bag_qr_scanner.dart';
 import '../../shared/widgets/more_actions.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -839,7 +840,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -861,10 +862,10 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
         ),
       );
     }
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
+        PageControl(maxWidth: 480, child: Row(
           children: [
             Expanded(
               child: ReLoopButton(
@@ -884,7 +885,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
               ),
             ),
           ],
-        ),
+        )),
         const SizedBox(height: 16),
         if (_trips.isEmpty)
           SizedBox(
@@ -897,7 +898,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
             ),
           )
         else
-          ..._trips.map((t) {
+          CardGrid(children: _trips.map((t) {
             final trip = t as Map<String, dynamic>;
             final campaign = trip['campaign'] as Map<String, dynamic>?;
             final status = (trip['status'] as String?) ?? 'PLANNED';
@@ -1006,7 +1007,7 @@ class _AdminTripsScreenState extends State<AdminTripsScreen> {
                 ),
               ),
             );
-          }),
+          }).toList()),
         const SizedBox(height: 80),
       ],
     );

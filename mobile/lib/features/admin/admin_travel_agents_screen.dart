@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -185,7 +186,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -208,55 +209,38 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
       );
     }
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Total',
-                value: _agents.length.toString(),
-                icon: ReLoopIcons.users,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Diundang',
-                value: _invitedCount.toString(),
-                icon: ReLoopIcons.emailSent,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Trip Patuh',
-                value: _compliantTrips.toString(),
-                icon: ReLoopIcons.done,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Tidak Patuh',
-                value: _nonCompliantTrips.toString(),
-                icon: ReLoopIcons.warning,
-              ),
-            ),
-          ],
-        ),
+        MetricRows(children: [
+          MetricCard(
+            label: 'Total',
+            value: _agents.length.toString(),
+            icon: ReLoopIcons.users,
+          ),
+          MetricCard(
+            label: 'Diundang',
+            value: _invitedCount.toString(),
+            icon: ReLoopIcons.emailSent,
+          ),
+          MetricCard(
+            label: 'Trip Patuh',
+            value: _compliantTrips.toString(),
+            icon: ReLoopIcons.done,
+          ),
+          MetricCard(
+            label: 'Tidak Patuh',
+            value: _nonCompliantTrips.toString(),
+            icon: ReLoopIcons.warning,
+          ),
+        ]),
         const SizedBox(height: 16),
-        ReLoopButton(
+        PageControl(child: ReLoopButton(
           label: 'Tambah Travel Agent',
           icon: ReLoopIcons.addUser,
           variant: ReLoopButtonVariant.primary,
           onPressed: _invite,
-        ),
+        )),
         const SizedBox(height: 16),
         if (_agents.isEmpty)
           SizedBox(
@@ -269,7 +253,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
             ),
           )
         else
-          ..._agents.map((item) {
+          CardGrid(children: _agents.map((item) {
             final agent = item as Map<String, dynamic>;
             final id = agent['id'] as String? ?? '';
             final orgStatus =
@@ -360,7 +344,7 @@ class _AdminTravelAgentsScreenState extends State<AdminTravelAgentsScreen> {
                 ),
               ),
             );
-          }),
+          }).toList()),
         const SizedBox(height: 80),
       ],
     );

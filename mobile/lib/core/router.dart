@@ -54,7 +54,9 @@ import '../features/superadmin/superadmin_organizations_screen.dart';
 import '../features/superadmin/superadmin_users_screen.dart';
 import '../features/superadmin/superadmin_regions_screen.dart';
 import '../features/superadmin/superadmin_system_screen.dart';
+import '../shared/widgets/adaptive_layout.dart';
 import '../shared/widgets/reloop_logo.dart';
+import '../shared/widgets/side_navigation.dart';
 import '../services/notification_service.dart';
 import '../services/analytics_service.dart';
 import '../theme/colors.dart';
@@ -708,13 +710,37 @@ class _AppScaffold extends StatelessWidget {
     var currentIndex = items.indexWhere((item) => location.startsWith(item['path'] as String));
     if (currentIndex < 0) currentIndex = 0;
 
-    return Scaffold(
-      body: SafeArea(bottom: false, child: child),
-      bottomNavigationBar: _CustomBottomNavBar(
-        selectedIndex: currentIndex,
-        items: items,
-        onTap: (index) => context.go(items[index]['path'] as String),
-      ),
+    void open(int index) => context.go(items[index]['path'] as String);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final side = hasSideNavigation(constraints.biggest);
+        return Scaffold(
+          body: Row(
+            children: [
+              if (side) ...[
+                SideNavigation(
+                  items: [
+                    for (final (index, item) in items.indexed)
+                      SideNavigationItem(
+                        icon: item['icon'] as IconData,
+                        label: item['label'] as String,
+                        selected: index == currentIndex,
+                        primary: item['path'] == '/scan',
+                        onTap: () => open(index),
+                      ),
+                  ],
+                ),
+                VerticalDivider(width: 1, color: context.reloopBorder),
+              ],
+              Expanded(child: SafeArea(left: !side, bottom: false, child: child)),
+            ],
+          ),
+          bottomNavigationBar: side
+              ? null
+              : _CustomBottomNavBar(selectedIndex: currentIndex, items: items, onTap: open),
+        );
+      },
     );
   }
 }

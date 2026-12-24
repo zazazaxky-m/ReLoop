@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -264,7 +265,7 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
 
   Widget _buildBody(bool isCollector, BuildContext context) {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -349,9 +350,15 @@ class _PickupScreenState extends State<PickupScreen> with SingleTickerProviderSt
         ],
       );
     }
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
-      children: list.map((p) => _buildPickupCard(p, isCollector, context)).toList(),
+      children: [
+        // A card unfolds to record materials.
+        CardGrid(
+          equalHeights: false,
+          children: list.map((p) => _buildPickupCard(p, isCollector, context)).toList(),
+        ),
+      ],
     );
   }
 

@@ -131,7 +131,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.text('Kemitraan'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Kemitraan'), findsOneWidget);
     expect(find.textContaining('Mitra A'), findsOneWidget);
     expect(find.text('Setujui'), findsOneWidget);
 

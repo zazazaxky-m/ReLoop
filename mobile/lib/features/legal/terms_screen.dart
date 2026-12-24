@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/colors.dart';
 
 class TermsScreen extends StatelessWidget {
@@ -8,7 +9,7 @@ class TermsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Syarat & Ketentuan')),
-      body: const SingleChildScrollView(
+      body: const PageScrollView(
         padding: EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -9,6 +9,7 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_dashboard_screen.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
+import 'package:reloop_mobile/shared/widgets/quick_action.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/shared/widgets/promo_carousel.dart';
 
@@ -165,8 +166,8 @@ void main() {
     expect(find.text('Mesin Dashboard'), findsOneWidget);
     expect(find.text('Pickup Mesin A'), findsOneWidget);
     expect(find.textContaining('Total sesi selesai organisasi: 15'), findsOneWidget);
-    expect(find.text('Campaign'), findsOneWidget);
-    expect(find.text('Mitra'), findsOneWidget);
+    expect(find.widgetWithText(QuickAction, 'Campaign'), findsOneWidget);
+    expect(find.widgetWithText(QuickAction, 'Mitra'), findsOneWidget);
     // Section titles sit on the page, not in a grey card-header strip.
     expect(find.text('Status Mesin'), findsOneWidget);
     expect(find.byType(ReLoopCardHeader), findsNothing);
@@ -247,7 +248,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Campaign'));
+    await tester.tap(find.widgetWithText(QuickAction, 'Campaign'));
     await tester.pumpAndSettle();
 
     expect(find.text('Campaigns page'), findsOneWidget);
@@ -285,8 +286,9 @@ void main() {
     for (final e in targets.entries) {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text(e.key));
-      await tester.tap(find.text(e.key));
+      final action = find.widgetWithText(QuickAction, e.key);
+      await tester.ensureVisible(action);
+      await tester.tap(action);
       await tester.pumpAndSettle();
       expect(find.text(e.value), findsOneWidget);
     }

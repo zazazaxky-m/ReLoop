@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -97,7 +98,7 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -132,11 +133,13 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
         ),
       );
     }
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 80),
-      children: _trips
-          .map((t) => _buildCard(t as Map<String, dynamic>))
-          .toList(),
+      children: [
+        CardGrid(
+          children: _trips.map((t) => _buildCard(t as Map<String, dynamic>)).toList(),
+        ),
+      ],
     );
   }
 

@@ -9,6 +9,8 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_campaigns_screen.dart';
 import 'package:reloop_mobile/shared/format.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_button.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/theme/icons.dart';
 
@@ -133,7 +135,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Campaign'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Campaign'), findsOneWidget);
     expect(find.text('Buat Campaign'), findsOneWidget);
     expect(find.text('Campaign Plastik'), findsOneWidget);
     expect(find.text('Campaign Privat'), findsOneWidget);
@@ -451,5 +453,18 @@ void main() {
     await tester.tap(find.text('Simpan'));
     await tester.pumpAndSettle();
     verify(() => mockApi.patch(any(), data: any(named: 'data'))).called(1);
+  });
+
+  testWidgets('a tablet shows the campaigns side by side below a normal button', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1280));
+    stubCampaigns();
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    final first = tester.getRect(find.widgetWithText(ReLoopCard, 'Campaign Plastik'));
+    final second = tester.getRect(find.widgetWithText(ReLoopCard, 'Campaign Privat'));
+    expect(second.top, first.top);
+    expect(second.left, greaterThan(first.right));
+    expect(tester.getSize(find.byType(ReLoopButton).first).width, lessThanOrEqualTo(320));
   });
 }

@@ -6,6 +6,7 @@ import '../../core/models.dart';
 import '../../providers/theme_provider.dart';
 import '../../services/biometric_service.dart';
 import '../../shared/password_policy.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -345,7 +346,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       appBar: isAdmin
           ? null
           : reloopTabAppBar(context, 'Profil'),
-      body: ListView(
+      body: PageListView(
+        maxWidth: PageWidth.form,
         padding: const EdgeInsets.all(16),
         children: [
           Center(

@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../services/offline_service.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
@@ -97,7 +98,7 @@ class _SuperadminReconciliationScreenState
 
   Widget _body() {
     if (_loading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -121,7 +122,7 @@ class _SuperadminReconciliationScreenState
             const [];
     final generatedAt = report['generatedAt'] as String?;
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
       children: [
         if (_isOffline) ...[
@@ -223,10 +224,10 @@ class _SuperadminReconciliationScreenState
           _SectionTitle(
               'Pengajuan yang tidak cocok (${liability.payoutMismatchCount})'),
           const SizedBox(height: 12),
-          ...liability.payoutMismatches.map((row) => Padding(
+          CardGrid(children: liability.payoutMismatches.map((row) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _MismatchCard(row: row),
-              )),
+              )).toList()),
         ],
         const SizedBox(height: 20),
         _SectionTitle('Saldo per organisasi'),
@@ -244,10 +245,10 @@ class _SuperadminReconciliationScreenState
             ),
           )
         else
-          ...organizations.map((org) => Padding(
+          CardGrid(children: organizations.map((org) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _OrgLiabilityCard(org: org),
-              )),
+              )).toList()),
       ],
     );
   }

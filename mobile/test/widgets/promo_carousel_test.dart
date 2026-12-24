@@ -184,4 +184,44 @@ void main() {
 
     expect(tester.getSize(find.byType(PromoCarousel)).height, lessThanOrEqualTo(180));
   });
+
+  group('size', () {
+    Future<Rect> bannerAt(WidgetTester tester, Size size) async {
+      when(() => mockApi.get('/api/public/hero-slides')).thenThrow(
+        DioException(requestOptions: RequestOptions(path: '/api/public/hero-slides')),
+      );
+      tester.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(wrap(
+        // A menu at the side, like in the app on a tablet.
+        Row(children: [
+          if (size.shortestSide >= 600) const SizedBox(width: 92),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: const [PromoCarousel()],
+            ),
+          ),
+        ]),
+      ));
+      await tester.pump();
+      return tester.getRect(find.ancestor(
+        of: find.byIcon(ReLoopIcons.machine),
+        matching: find.byType(DecoratedBox),
+      ).first);
+    }
+
+    testWidgets('runs from edge to edge on a phone', (tester) async {
+      expect(await bannerAt(tester, const Size(393, 852)),
+          const Rect.fromLTWH(0, 0, 393, 393 / 2.4));
+    });
+
+    testWidgets('stays next to the menu on a tablet', (tester) async {
+      final banner = await bannerAt(tester, const Size(800, 1280));
+      expect(banner.left, 92 + 16);
+      expect(banner.right, 800 - 16);
+    });
+  });
 }

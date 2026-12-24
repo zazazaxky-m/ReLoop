@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_logo.dart';
+import '../../shared/widgets/side_navigation.dart';
 import '../../theme/colors.dart';
 import '../../theme/dimens.dart';
 import '../../theme/icons.dart';
@@ -29,14 +31,8 @@ class AdminShell extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final desktop = constraints.maxWidth >= 840;
-        final navigation = _DesktopNavigation(
-          user: user,
-          items: desktopItems,
-          location: location,
-          onLogout: auth.logout,
-          compact: constraints.maxWidth < 1160,
-        );
+        final desktop = hasSideNavigation(constraints.biggest);
+        final extended = constraints.maxWidth >= 1160;
 
         return Scaffold(
           appBar: AppBar(
@@ -107,15 +103,26 @@ class AdminShell extends StatelessWidget {
           ),
           body: Row(
             children: [
-              if (desktop)
-                SizedBox(
-                  width: constraints.maxWidth < 1160 ? 92 : 270,
-                  child: navigation,
+              if (desktop) ...[
+                SideNavigation(
+                  extended: extended,
+                  onLogout: auth.logout,
+                  items: [
+                    for (final item in desktopItems)
+                      SideNavigationItem(
+                        icon: item.icon,
+                        label: extended ? item.label : item.shortLabel ?? item.label,
+                        selected: item.isOpen(location),
+                        onTap: () {
+                          if (!item.isOpen(location)) context.go(item.route);
+                        },
+                      ),
+                  ],
                 ),
-              if (desktop)
                 VerticalDivider(width: 1, color: context.reloopBorder),
+              ],
               Expanded(
-                child: desktop ? child : SafeArea(bottom: false, child: child),
+                child: SafeArea(left: !desktop, bottom: false, child: child),
               ),
             ],
           ),
@@ -138,13 +145,7 @@ class _ManagementBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    var selected = items.indexWhere(
-      (item) =>
-          location == item.route ||
-          (item.route != '/admin' &&
-              item.route != '/superadmin' &&
-              location.startsWith(item.route)),
-    );
+    var selected = items.indexWhere((item) => item.isOpen(location));
     if (selected < 0) selected = items.length - 1;
 
     return Padding(
@@ -229,148 +230,16 @@ class _BottomItem extends StatelessWidget {
   }
 }
 
-class _DesktopNavigation extends StatelessWidget {
-  const _DesktopNavigation({
-    required this.user,
-    required this.items,
-    required this.location,
-    required this.onLogout,
-    required this.compact,
-  });
-
-  final CurrentUser? user;
-  final List<_AdminNavItem> items;
-  final String location;
-  final VoidCallback onLogout;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: context.reloopSurface,
-      child: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                compact ? 22 : 20,
-                18,
-                compact ? 22 : 20,
-                16,
-              ),
-              child: compact
-                  ? const ReLoopLogo(compact: true, height: 40)
-                  : const Align(
-                      alignment: Alignment.centerLeft,
-                      child: ReLoopLogo(height: 38),
-                    ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 12),
-                children: [
-                  for (final item in items)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: _DesktopTile(
-                        item: item,
-                        compact: compact,
-                        active:
-                            location == item.route ||
-                            (item.route != '/admin' &&
-                                item.route != '/superadmin' &&
-                                location.startsWith(item.route)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: ListTile(
-                minTileHeight: 48,
-                leading: Icon(
-                  ReLoopIcons.logOut,
-                  color: ReLoopColors.danger,
-                  size: 20,
-                ),
-                title: compact
-                    ? null
-                    : Text(
-                        'Keluar',
-                        style: TextStyle(
-                          color: ReLoopColors.danger,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                onTap: onLogout,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DesktopTile extends StatelessWidget {
-  const _DesktopTile({
-    required this.item,
-    required this.compact,
-    required this.active,
-  });
-
-  final _AdminNavItem item;
-  final bool compact;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: compact ? item.label : '',
-      child: ListTile(
-        minTileHeight: 48,
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: compact ? 12 : 14,
-          vertical: 2,
-        ),
-        leading: Icon(
-          item.icon,
-          size: 20,
-          color: active ? context.reloopBrandText : context.reloopMuted,
-        ),
-        title: compact
-            ? null
-            : Text(
-                item.label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active
-                      ? context.reloopBrandText
-                      : context.reloopForeground,
-                ),
-              ),
-        selected: active,
-        selectedTileColor: context.reloopBrandSoft,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        onTap: () {
-          if (!active) context.go(item.route);
-        },
-      ),
-    );
-  }
-}
-
 class _AdminNavItem {
   const _AdminNavItem(this.label, this.icon, this.route, {this.shortLabel});
   final String label;
   final IconData icon;
   final String route;
   final String? shortLabel;
+
+  bool isOpen(String location) =>
+      location == route ||
+      (route != '/admin' && route != '/superadmin' && location.startsWith(route));
 }
 
 const _adminMobile = [
@@ -502,7 +371,7 @@ class _AdminMenuSection {
 }
 
 const _adminDesktop = [
-  _AdminNavItem('Dashboard', ReLoopIcons.dashboard, '/admin'),
+  _AdminNavItem('Dashboard', ReLoopIcons.dashboard, '/admin', shortLabel: 'Beranda'),
   _AdminNavItem('Mesin', ReLoopIcons.machine, '/admin/machines'),
   _AdminNavItem('Pickup', ReLoopIcons.pickup, '/admin/pickups'),
   _AdminNavItem('Campaign', ReLoopIcons.campaign, '/admin/campaigns'),
@@ -510,6 +379,7 @@ const _adminDesktop = [
     'Jenis Sampah & Tarif',
     ReLoopIcons.wasteType,
     '/admin/waste-types',
+    shortLabel: 'Jenis & Tarif',
   ),
   _AdminNavItem('Mitra Pengepul', ReLoopIcons.partner, '/admin/partners'),
   _AdminNavItem('Trip & Trash Bag', ReLoopIcons.trip, '/admin/trips'),
@@ -521,7 +391,7 @@ const _adminDesktop = [
 ];
 
 const _superadminDesktop = [
-  _AdminNavItem('Dashboard', ReLoopIcons.dashboard, '/superadmin'),
+  _AdminNavItem('Dashboard', ReLoopIcons.dashboard, '/superadmin', shortLabel: 'Beranda'),
   _AdminNavItem(
     'Organisasi',
     ReLoopIcons.organization,
@@ -550,6 +420,7 @@ const _superadminDesktop = [
     'Jenis Sampah & Tarif',
     ReLoopIcons.wasteType,
     '/superadmin/waste-types',
+    shortLabel: 'Jenis & Tarif',
   ),
   _AdminNavItem('Konfigurasi', ReLoopIcons.settings, '/superadmin/config'),
   _AdminNavItem('Audit Log', ReLoopIcons.audit, '/superadmin/audit'),

@@ -8,6 +8,8 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_shell.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/shared/widgets/quick_action.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_logo.dart';
+import 'package:reloop_mobile/theme/colors.dart';
 import 'package:reloop_mobile/theme/icons.dart';
 
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -332,4 +334,65 @@ void main() {
       expect(find.text('body /admin/account-security'), findsOneWidget);
     });
   }
+
+  group('on a tablet', () {
+    Future<void> open(WidgetTester tester, Size size, {String at = '/admin/machines'}) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(buildApp(role: AppRole.ADMIN, initialLocation: at, size: size));
+      await tester.pump();
+    }
+
+    testWidgets('held upright, the menu is at the side with names below the icons', (tester) async {
+      await open(tester, const Size(800, 1280));
+
+      expect(find.text('Lainnya'), findsNothing);
+      final name = tester.getRect(find.text('Pickup'));
+      final icon = tester.getRect(find.byIcon(ReLoopIcons.pickup));
+      expect(name.right, lessThan(100));
+      expect(name.top, greaterThanOrEqualTo(icon.bottom));
+      // Icons, names and the logo share one line.
+      final logo = tester.getRect(find.byType(ReLoopLogo));
+      expect(icon.center.dx, moreOrLessEquals(logo.center.dx, epsilon: .5));
+      expect(name.center.dx, moreOrLessEquals(logo.center.dx, epsilon: .5));
+
+      await tester.tap(find.text('Pickup'));
+      await tester.pumpAndSettle();
+      expect(find.text('body /admin/pickups'), findsOneWidget);
+    });
+
+    for (final size in const [Size(800, 1280), Size(1280, 800)]) {
+      testWidgets('the open screen is marked in the menu at $size', (tester) async {
+        await open(tester, size);
+        // Something opaque between a background and its Material hides it, which
+        // Flutter reports as an error.
+        expect(tester.takeException(), isNull);
+        final name = find.text('Mesin');
+        final context = tester.element(name);
+        final marks = tester
+            .widgetList<Ink>(find.ancestor(of: name, matching: find.byType(Ink)))
+            .map((ink) => (ink.decoration as BoxDecoration?)?.color);
+        expect(marks, contains(context.reloopBrandSoft));
+      });
+    }
+
+    testWidgets('the open screen is in view, also at the end of a long menu', (tester) async {
+      await open(tester, const Size(1024, 700), at: '/profile');
+      await tester.pump();
+      final profile = tester.getRect(find.text('Profil'));
+      expect(profile.bottom, lessThan(tester.getRect(find.text('Keluar')).top));
+      expect(find.text('Profil').hitTestable(), findsOneWidget);
+
+      // Nothing moves when it was in view already.
+      await open(tester, const Size(1024, 700), at: '/admin/machines');
+      await tester.pump();
+      expect(find.text('Beranda').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('a phone held sideways keeps the bottom bar', (tester) async {
+      await open(tester, const Size(852, 393));
+      expect(find.text('Lainnya'), findsOneWidget);
+      expect(find.text('Campaign'), findsNothing);
+    });
+  });
 }

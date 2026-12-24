@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/quick_action.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -71,7 +72,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -100,71 +101,44 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
       );
     }
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
       children: [
         const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Total Mesin',
-                value: _machines.length.toString(),
-                icon: ReLoopIcons.machine,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Mesin Penuh',
-                value: _fullCount.toString(),
-                icon: ReLoopIcons.fillLevel,
-                emphasis: _fullCount > 0,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Perlu Perhatian',
-                value: _attentionCount.toString(),
-                icon: ReLoopIcons.warning,
-                emphasis: _fullCount == 0 && _attentionCount > 0,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Campaign Aktif',
-                value: _campaignCount.toString(),
-                icon: ReLoopIcons.campaign,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Sesi Selesai',
-                value: _depositCount.toString(),
-                icon: ReLoopIcons.done,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Mitra Aktif',
-                value: _partnershipCount.toString(),
-                icon: ReLoopIcons.partner,
-              ),
-            ),
-          ],
-        ),
+        MetricRows(children: [
+          MetricCard(
+            label: 'Total Mesin',
+            value: _machines.length.toString(),
+            icon: ReLoopIcons.machine,
+          ),
+          MetricCard(
+            label: 'Mesin Penuh',
+            value: _fullCount.toString(),
+            icon: ReLoopIcons.fillLevel,
+            emphasis: _fullCount > 0,
+          ),
+          MetricCard(
+            label: 'Perlu Perhatian',
+            value: _attentionCount.toString(),
+            icon: ReLoopIcons.warning,
+            emphasis: _fullCount == 0 && _attentionCount > 0,
+          ),
+          MetricCard(
+            label: 'Campaign Aktif',
+            value: _campaignCount.toString(),
+            icon: ReLoopIcons.campaign,
+          ),
+          MetricCard(
+            label: 'Sesi Selesai',
+            value: _depositCount.toString(),
+            icon: ReLoopIcons.done,
+          ),
+          MetricCard(
+            label: 'Mitra Aktif',
+            value: _partnershipCount.toString(),
+            icon: ReLoopIcons.partner,
+          ),
+        ]),
         const SizedBox(height: 20),
         _buildSection('Akses cepat', null, children: [
           QuickActionGrid(
@@ -197,14 +171,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         _buildSection(
           'Status Mesin',
           _machines.isEmpty ? 'Belum ada mesin.' : null,
-          children: _machines.take(5).map(_buildMachineTile).toList(),
+          children: [CardGrid(children: _machines.take(5).map(_buildMachineTile).toList())],
         ),
         const SizedBox(height: 24),
         _buildSection(
           'Pickup Aktif',
           _pickups.isEmpty ? 'Tidak ada pickup aktif.' : null,
           children: [
-            ..._pickups.take(5).map(_buildPickupTile),
+            CardGrid(children: _pickups.take(5).map(_buildPickupTile).toList()),
             const SizedBox(height: 8),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),

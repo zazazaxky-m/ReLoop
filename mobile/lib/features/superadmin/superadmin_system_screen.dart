@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/metric_card.dart';
@@ -194,7 +195,8 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
 
   Widget _buildBody() {
     if (_data == null && _error == null) {
-      return ListView(
+      return PageListView(
+        maxWidth: PageWidth.reading,
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
         children: const [
           SkeletonListTile(),
@@ -223,7 +225,8 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
     final fraud7d = (summary['fraud7d'] as num?)?.toInt() ?? 0;
     final vandalism7d = (summary['vandalism7d'] as num?)?.toInt() ?? 0;
     final affectedMachines = (summary['affectedMachines7d'] as num?)?.toInt() ?? 0;
-    return ListView(
+    return PageListView(
+      maxWidth: PageWidth.reading,
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
       children: [
         MetricRows(children: [
@@ -294,6 +297,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ReLoopFilterChips(
+          maxWidth: PageWidth.reading,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           options: _auditEntityLabels.keys.toList(),
           labelOf: (type) => _auditEntityLabels[type]!,
@@ -309,7 +313,8 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
                       ? 'Tidak ada log untuk kategori ${_auditEntityLabels[_auditFilter]}.'
                       : 'Aktivitas sistem akan tercatat di sini.',
                 )
-              : ListView(
+              : PageListView(
+                  maxWidth: PageWidth.reading,
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
                   children: [
                     ReLoopCard(
@@ -340,7 +345,8 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
       return a.key.compareTo(b.key);
     });
 
-    return ListView(
+    return PageListView(
+      maxWidth: PageWidth.form,
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
       children: [
         Text(

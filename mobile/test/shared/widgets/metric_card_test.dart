@@ -166,4 +166,43 @@ void main() {
     expect(tester.getSize(cards.at(2)).width, tester.getSize(cards.at(0)).width);
     expect(tester.getSize(cards.at(2)).height, lessThan(tester.getSize(cards.at(0)).height));
   });
+
+  group('MetricRows on wider screens', () {
+    Future<List<int>> rowsAt(WidgetTester tester, double width, int count, {bool fillLastRow = false}) async {
+      await tester.binding.setSurfaceSize(Size(width, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Align(
+            alignment: Alignment.topLeft,
+            child: MetricRows(
+              fillLastRow: fillLastRow,
+              children: [for (var i = 0; i < count; i++) MetricCard(label: 'Angka $i', value: '$i')],
+            ),
+          ),
+        ),
+      ));
+      final perRow = <double, int>{};
+      for (var i = 0; i < count; i++) {
+        final top = tester.getTopLeft(find.byType(MetricCard).at(i)).dy;
+        perRow[top] = (perRow[top] ?? 0) + 1;
+      }
+      return perRow.values.toList();
+    }
+
+    testWidgets('use more columns, without gaps where possible', (tester) async {
+      expect(await rowsAt(tester, 361, 4), [2, 2]);
+      expect(await rowsAt(tester, 361, 3), [2, 1]);
+      expect(await rowsAt(tester, 680, 4), [4]);
+      expect(await rowsAt(tester, 680, 6), [3, 3]);
+      expect(await rowsAt(tester, 1008, 3), [3]);
+      expect(await rowsAt(tester, 1008, 5), [2, 2, 1]);
+    });
+
+    testWidgets('can stretch a last card that stands alone', (tester) async {
+      expect(await rowsAt(tester, 361, 3, fillLastRow: true), [2, 1]);
+      expect(tester.getSize(find.byType(MetricCard).last).width, 361);
+    });
+  });
 }

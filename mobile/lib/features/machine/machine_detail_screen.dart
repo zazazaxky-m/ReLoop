@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -78,7 +79,8 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
                     ],
                   ),
                 )
-              : ListView(
+              : PageListView(
+                  maxWidth: PageWidth.reading,
                   padding: const EdgeInsets.all(16),
                   children: [
                     _buildStatusCard(),
@@ -232,7 +234,7 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
   }
 
   Widget _buildReportButton() {
-    return ReLoopButton(
+    return PageControl(child: ReLoopButton(
       label: 'Laporkan Masalah',
       icon: ReLoopIcons.warning,
       variant: ReLoopButtonVariant.outline,
@@ -243,6 +245,6 @@ class _MachineDetailScreenState extends State<MachineDetailScreen> {
           ),
         );
       },
-    );
+    ));
   }
 }

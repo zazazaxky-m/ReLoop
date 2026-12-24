@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -97,7 +98,7 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
   }
 
   Widget _buildBody() {
-    if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
+    if (_isLoading) return PageListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
@@ -105,14 +106,13 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
         TextButton(onPressed: _load, child: const Text('Coba Lagi')),
       ]));
     }
-    return ListView.builder(
+    return PageListView(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: _machines.length + 1,
-      itemBuilder: (_, i) {
-        if (i == 0) {
-          final auth = context.watch<AuthProvider>();
-          if (auth.hasRole(AppRole.SUPERADMIN)) return const SizedBox(height: 4);
-          return Padding(
+      children: [
+        if (context.watch<AuthProvider>().hasRole(AppRole.SUPERADMIN))
+          const SizedBox(height: 4)
+        else
+          Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Container(
               padding: const EdgeInsets.all(12),
@@ -132,10 +132,9 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
                 ),
               ]),
             ),
-          );
-        }
-        return _buildCard(_machines[i - 1]);
-      },
+          ),
+        CardGrid(children: _machines.map(_buildCard).toList()),
+      ],
     );
   }
 
@@ -190,9 +189,15 @@ class _AdminMachinesScreenState extends State<AdminMachinesScreen> {
               const SizedBox(height: 4),
               Row(children: [
                 Text('$fillLevel% terisi', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.reloopForeground)),
-                const Spacer(),
+                const SizedBox(width: 8),
                 if (heartbeat != null)
-                  Text('Terakhir aktif ${_timeAgo(heartbeat)}', style: TextStyle(fontSize: 12, color: context.reloopMuted)),
+                  Expanded(
+                    child: Text(
+                      'Terakhir aktif ${_timeAgo(heartbeat)}',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(fontSize: 12, color: context.reloopMuted),
+                    ),
+                  ),
               ]),
             ]),
           ),

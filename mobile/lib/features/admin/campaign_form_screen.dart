@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../shared/format.dart';
 import '../../shared/thousands_input_formatter.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/colors.dart';
 import '../../theme/icons.dart';
 
@@ -159,7 +160,8 @@ class _CampaignFormScreenState extends State<CampaignFormScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: ListView(
+      body: PageListView(
+        maxWidth: PageWidth.form,
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           _section('Info'),

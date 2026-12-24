@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../theme/colors.dart';
@@ -225,7 +226,8 @@ class _AccountSecurityScreenState extends State<AccountSecurityScreen> {
       );
     }
 
-    return ListView(
+    return PageListView(
+      maxWidth: PageWidth.form,
       padding: const EdgeInsets.all(16),
       children: [
         _statusCard(),

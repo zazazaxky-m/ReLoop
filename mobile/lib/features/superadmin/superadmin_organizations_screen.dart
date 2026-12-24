@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/metric_card.dart';
@@ -149,7 +150,7 @@ class _SuperadminOrganizationsScreenState
 
   Widget _body(List<dynamic> rows, int active, int suspended) {
     if (_loading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
         children: const [
           SkeletonListTile(),
@@ -163,76 +164,78 @@ class _SuperadminOrganizationsScreenState
     if (_error != null) {
       return _ErrorState(message: _error!, onRetry: _load);
     }
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          sliver: SliverToBoxAdapter(
-            child: MetricRows(
-              columns: 3,
-              spacing: 8,
-              children: [
-                MetricCard(label: 'Aktif', value: '$active'),
-                MetricCard(label: 'Total', value: '${_rows.length}'),
-                MetricCard(label: 'Ditangguhkan', value: '$suspended'),
-              ],
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          sliver: SliverToBoxAdapter(
-            child: ReLoopSearchBar(
-              hintText: 'Cari organisasi...',
-              onChanged: (v) => setState(() => _query = v),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 8),
-          sliver: SliverToBoxAdapter(
-            child: ReLoopFilterChips(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              options: _statusOptions,
-              labelOf: StatusBadge.labelFor,
-              selected: _statusFilter,
-              onSelected: (v) => setState(() => _statusFilter = v),
-            ),
-          ),
-        ),
-        if (rows.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: EmptyState(
-              icon: ReLoopIcons.organization,
-              title: 'Belum ada organisasi',
-              description: _query.isNotEmpty || _statusFilter != null
-                  ? 'Coba ubah pencarian atau filter.'
-                  : 'Tambahkan organisasi baru dengan tombol + di kanan atas.',
-            ),
-          )
-        else
+    return PageGutters(
+      builder: (context, gutter) => CustomScrollView(
+        slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-            sliver: SliverList.builder(
-              itemCount: rows.length,
-              itemBuilder: (context, index) {
-                final raw = rows[index] as Map<String, dynamic>;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _OrganizationCard(
-                    row: raw,
-                    onEdit: () => _showEdit(raw),
-                    onStatusChange: (newStatus) => _save(
-                      {'status': newStatus},
-                      raw['id'],
-                    ),
-                  ),
-                );
-              },
+            padding: EdgeInsets.fromLTRB(16 + gutter, 12, 16 + gutter, 8),
+            sliver: SliverToBoxAdapter(
+              child: MetricRows(
+                columns: 3,
+                spacing: 8,
+                children: [
+                  MetricCard(label: 'Aktif', value: '$active'),
+                  MetricCard(label: 'Total', value: '${_rows.length}'),
+                  MetricCard(label: 'Ditangguhkan', value: '$suspended'),
+                ],
+              ),
             ),
           ),
-      ],
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(16 + gutter, 4, 16 + gutter, 8),
+            sliver: SliverToBoxAdapter(
+              child: PageControl(maxWidth: 480, child: ReLoopSearchBar(
+                hintText: 'Cari organisasi...',
+                onChanged: (v) => setState(() => _query = v),
+              )),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 8),
+            sliver: SliverToBoxAdapter(
+              child: ReLoopFilterChips(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                options: _statusOptions,
+                labelOf: StatusBadge.labelFor,
+                selected: _statusFilter,
+                onSelected: (v) => setState(() => _statusFilter = v),
+              ),
+            ),
+          ),
+          if (rows.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: ReLoopIcons.organization,
+                title: 'Belum ada organisasi',
+                description: _query.isNotEmpty || _statusFilter != null
+                    ? 'Coba ubah pencarian atau filter.'
+                    : 'Tambahkan organisasi baru dengan tombol + di kanan atas.',
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(16 + gutter, 0, 16 + gutter, 100),
+              sliver: SliverCardGrid(
+                itemCount: rows.length,
+                itemBuilder: (context, index) {
+                  final raw = rows[index] as Map<String, dynamic>;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _OrganizationCard(
+                      row: raw,
+                      onEdit: () => _showEdit(raw),
+                      onStatusChange: (newStatus) => _save(
+                        {'status': newStatus},
+                        raw['id'],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

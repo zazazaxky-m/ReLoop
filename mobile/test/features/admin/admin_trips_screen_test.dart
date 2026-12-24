@@ -182,7 +182,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Trip & Trash Bag'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Trip & Trash Bag'), findsOneWidget);
     expect(find.text('Buat Trip'), findsOneWidget);
     expect(find.text('Scan Kantong'), findsOneWidget);
     expect(find.text('Grup Wisata A'), findsOneWidget);

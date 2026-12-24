@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -385,15 +386,15 @@ class AreaMapScreenState extends State<AreaMapScreen>
   Widget _buildPartnershipTab() {
     return RefreshIndicator(
       onRefresh: _loadAll,
-      child: ListView(
+      child: PageListView(
         padding: const EdgeInsets.all(16),
         children: [
-          ReLoopButton(
+          PageControl(child: ReLoopButton(
             label: 'Ajukan Kemitraan',
             icon: ReLoopIcons.add,
             variant: ReLoopButtonVariant.primary,
             onPressed: _showCreatePartnership,
-          ),
+          )),
           const SizedBox(height: 16),
           if (_partnerships.isEmpty)
             SizedBox(
@@ -408,7 +409,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
               ),
             )
           else
-            ..._partnerships.map((p) {
+            CardGrid(children: _partnerships.map((p) {
               final partnership = p as Map<String, dynamic>;
               final org =
                   partnership['organization'] as Map<String, dynamic>?;
@@ -506,7 +507,7 @@ class AreaMapScreenState extends State<AreaMapScreen>
                   ),
                 ),
               );
-            }),
+            }).toList()),
         ],
       ),
     );

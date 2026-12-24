@@ -8,6 +8,7 @@ import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/icons.dart';
 
 class TrashBagScreen extends StatefulWidget {
@@ -263,7 +264,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -319,7 +320,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
       );
     }
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(
@@ -331,7 +332,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        ..._trips.map((trip) {
+        CardGrid(children: _trips.map((trip) {
           final bagCount = trip.count?.bagAssignments ?? 0;
           final valCount = trip.count?.validations ?? 0;
           final title = trip.groupName ?? trip.campaign?.name ?? 'Rombongan';
@@ -493,7 +494,7 @@ class _TrashBagScreenState extends State<TrashBagScreen> {
               ),
             ),
           );
-        }),
+        }).toList()),
       ],
     );
   }

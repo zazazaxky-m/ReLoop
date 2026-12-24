@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:reloop_mobile/shared/widgets/adaptive_layout.dart';
 import 'package:reloop_mobile/shared/widgets/filter_chips.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
@@ -65,5 +66,19 @@ void main() {
     final last = tester.getCenter(find.text('Warga', skipOffstage: false));
     expect(last.dy, first.dy);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('starts where the content of the page starts', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1240, 820));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Column(children: [
+          ReLoopFilterChips(options: const ['A', 'B'], onSelected: (_) {}),
+          const Expanded(child: SizedBox.expand()),
+        ]),
+      ),
+    ));
+    expect(tester.getTopLeft(find.byType(FilterChip).first).dx, (1240 - PageWidth.page) / 2);
   });
 }

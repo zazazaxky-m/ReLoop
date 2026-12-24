@@ -350,7 +350,7 @@ void main() {
     await tester.pumpAndSettle();
     // The dropdown label is shown even with an empty orgs list, which is
     // the visible signal that the fallback path ran.
-    expect(find.text('Organisasi'), findsOneWidget);
+    expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Organisasi')), findsOneWidget);
   });
 
   testWidgets('add machine with regions description and submit error', (tester) async {

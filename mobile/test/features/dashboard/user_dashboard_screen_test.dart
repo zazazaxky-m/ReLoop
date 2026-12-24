@@ -504,4 +504,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Profile page'), findsOneWidget);
   });
+
+  testWidgets('a tablet shows the last activity side by side', (tester) async {
+    stubDashboard(
+      data: {
+        'balance': {'available': 15000, 'pending': 0},
+        'pointsToRupiah': 5,
+        'isTravelAgent': false,
+        'recentSessions': [
+          for (final name in ['Mesin Satu', 'Mesin Dua'])
+            {
+              'id': name,
+              'status': 'COMPLETED',
+              'startedAt': '2026-01-01T00:00:00Z',
+              'machine': {'id': name, 'name': name, 'machineCode': name},
+            },
+        ],
+        'recentLedger': [],
+        'campaigns': [],
+      },
+    );
+    await tester.binding.setSurfaceSize(const Size(800, 1280));
+    await tester.pumpWidget(buildScreen());
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(find.text('Mesin Dua')).dy, tester.getTopLeft(find.text('Mesin Satu')).dy);
+    // An empty section still uses the whole width.
+    expect(tester.getCenter(find.text('Belum ada program aktif')).dx, moreOrLessEquals(400, epsilon: 1));
+  });
 }

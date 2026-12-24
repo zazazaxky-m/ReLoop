@@ -15,6 +15,7 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import '../admin/admin_shell.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/dimens.dart';
 import '../../theme/icons.dart';
 
@@ -73,7 +74,7 @@ class _SuperadminDashboardScreenState extends State<SuperadminDashboardScreen> {
     final alerts24h = (security['alerts24h'] as num?)?.toInt() ?? 0;
     final pendingPartners = (data['pendingPartners'] as num?)?.toInt() ?? 0;
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
       children: [
         if (alerts24h > 0) ...[

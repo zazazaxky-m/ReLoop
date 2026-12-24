@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_button.dart';
@@ -179,7 +180,7 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
 
   Widget _body(List<dynamic> rows) {
     if (_rows == null && _error == null) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
         children: const [
           SkeletonListTile(),
@@ -195,59 +196,61 @@ class _SuperadminRegionsScreenState extends State<SuperadminRegionsScreen> {
     if (_error != null) {
       return _ErrorState(message: _error!, onRetry: _load);
     }
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-          sliver: SliverToBoxAdapter(
-            child: ReLoopSearchBar(
-              hintText: 'Cari wilayah...',
-              onChanged: (v) => setState(() => _query = v),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 8),
-          sliver: SliverToBoxAdapter(
-            child: ReLoopFilterChips(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              options: const ['PROVINCE', 'REGENCY', 'DISTRICT', 'VILLAGE'],
-              labelOf: regionTypeLabel,
-              selected: _typeFilter,
-              onSelected: (v) => setState(() => _typeFilter = v),
-            ),
-          ),
-        ),
-        if (rows.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: EmptyState(
-              icon: ReLoopIcons.region,
-              title: 'Belum ada wilayah',
-              description: _query.isNotEmpty || _typeFilter != null
-                  ? 'Coba ubah pencarian atau filter.'
-                  : 'Tambahkan wilayah baru dengan tombol + di kanan atas.',
-            ),
-          )
-        else
+    return PageGutters(
+      builder: (context, gutter) => CustomScrollView(
+        slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-            sliver: SliverList.builder(
-              itemCount: rows.length,
-              itemBuilder: (context, index) {
-                final raw = rows[index] as Map<String, dynamic>;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _RegionCard(
-                    row: raw,
-                    onEdit: () => _showEdit(raw),
-                    onDelete: () => _delete(raw['id']),
-                  ),
-                );
-              },
+            padding: EdgeInsets.fromLTRB(16 + gutter, 10, 16 + gutter, 8),
+            sliver: SliverToBoxAdapter(
+              child: PageControl(maxWidth: 480, child: ReLoopSearchBar(
+                hintText: 'Cari wilayah...',
+                onChanged: (v) => setState(() => _query = v),
+              )),
             ),
           ),
-      ],
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 8),
+            sliver: SliverToBoxAdapter(
+              child: ReLoopFilterChips(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                options: const ['PROVINCE', 'REGENCY', 'DISTRICT', 'VILLAGE'],
+                labelOf: regionTypeLabel,
+                selected: _typeFilter,
+                onSelected: (v) => setState(() => _typeFilter = v),
+              ),
+            ),
+          ),
+          if (rows.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: ReLoopIcons.region,
+                title: 'Belum ada wilayah',
+                description: _query.isNotEmpty || _typeFilter != null
+                    ? 'Coba ubah pencarian atau filter.'
+                    : 'Tambahkan wilayah baru dengan tombol + di kanan atas.',
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(16 + gutter, 0, 16 + gutter, 100),
+              sliver: SliverCardGrid(
+                itemCount: rows.length,
+                itemBuilder: (context, index) {
+                  final raw = rows[index] as Map<String, dynamic>;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _RegionCard(
+                      row: raw,
+                      onEdit: () => _showEdit(raw),
+                      onDelete: () => _delete(raw['id']),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -515,6 +515,20 @@ void main() {
     await tester.pump();
     expect(find.text('Mesin A'), findsNothing);
   });
+
+  testWidgets('the card of a machine stays small on a tablet', (tester) async {
+    stubMap(campaigns: const []);
+    await tester.binding.setSurfaceSize(const Size(1180, 820));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(buildScreen());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(find.byIcon(ReLoopIcons.machine).first);
+    await tester.pump();
+    final card = find.ancestor(of: find.text('Detail'), matching: find.byType(Container));
+    expect(tester.getSize(card.last).width, lessThanOrEqualTo(480));
+  });
 }
 
 class _FakeTapPosition implements TapPosition {

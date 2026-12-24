@@ -7,6 +7,7 @@ import '../../core/auth_provider.dart';
 import '../../core/models.dart';
 import '../../services/offline_service.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/notification_bell.dart';
 import '../../shared/widgets/promo_carousel.dart';
 import '../../shared/widgets/quick_action.dart';
@@ -99,7 +100,7 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
     final user = context.watch<AuthProvider>().user;
     final firstName = (user?.name ?? 'Pengguna').split(' ').first;
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.fromLTRB(
         ReLoopSpacing.lg,
         ReLoopSpacing.sm,
@@ -237,39 +238,41 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         ),
       ];
     }
-    return dashboard.recentSessions.take(4).map((session) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: ReLoopSpacing.sm),
-        child: ReLoopCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      session.machine?.name ?? 'Mesin ReLoop',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.reloopForeground,
-                        fontWeight: FontWeight.w700,
+    return [
+      CardGrid(children: dashboard.recentSessions.take(4).map((session) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: ReLoopSpacing.sm),
+          child: ReLoopCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        session.machine?.name ?? 'Mesin ReLoop',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: context.reloopForeground,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      formatDateTimeIso(session.startedAt),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.reloopMuted,
+                      const SizedBox(height: 3),
+                      Text(
+                        formatDateTimeIso(session.startedAt),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: context.reloopMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              StatusBadge(statusKey: session.status),
-            ],
+                StatusBadge(statusKey: session.status),
+              ],
+            ),
           ),
-        ),
-      );
-    }).toList();
+        );
+      }).toList()),
+    ];
   }
 
   List<Widget> _campaigns(UserDashboard dashboard) {
@@ -286,45 +289,47 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         ),
       ];
     }
-    return campaigns.map((campaign) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: ReLoopSpacing.sm),
-        child: ReLoopCard(
-          child: Row(
-            children: [
-              Icon(
-                ReLoopIcons.campaignType(campaign.campaignType),
-                color: context.reloopBrandText,
-                size: 22,
-              ),
-              const SizedBox(width: ReLoopSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      campaign.name,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.reloopForeground,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      campaign.organizationName ?? 'ReLoop',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.reloopMuted,
-                      ),
-                    ),
-                  ],
+    return [
+      CardGrid(children: campaigns.map((campaign) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: ReLoopSpacing.sm),
+          child: ReLoopCard(
+            child: Row(
+              children: [
+                Icon(
+                  ReLoopIcons.campaignType(campaign.campaignType),
+                  color: context.reloopBrandText,
+                  size: 22,
                 ),
-              ),
-              Icon(ReLoopIcons.next, color: context.reloopMutedSoft),
-            ],
+                const SizedBox(width: ReLoopSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        campaign.name,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: context.reloopForeground,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        campaign.organizationName ?? 'ReLoop',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: context.reloopMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(ReLoopIcons.next, color: context.reloopMutedSoft),
+              ],
+            ),
           ),
-        ),
-      );
-    }).toList();
+        );
+      }).toList()),
+    ];
   }
 
   List<Widget> _ledger(UserDashboard dashboard) {
@@ -338,47 +343,49 @@ class _UserDashboardScreenState extends State<UserDashboardScreen> {
         ),
       ];
     }
-    return dashboard.recentLedger.take(4).map((entry) {
-      return Padding(
-        padding: const EdgeInsets.only(bottom: ReLoopSpacing.sm),
-        child: ReLoopCard(
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      entry.displayLabel,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: context.reloopForeground,
-                        fontWeight: FontWeight.w700,
+    return [
+      CardGrid(children: dashboard.recentLedger.take(4).map((entry) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: ReLoopSpacing.sm),
+          child: ReLoopCard(
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        entry.displayLabel,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: context.reloopForeground,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      formatDateTimeIso(entry.createdAt),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.reloopMuted,
+                      const SizedBox(height: 3),
+                      Text(
+                        formatDateTimeIso(entry.createdAt),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: context.reloopMuted,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                '${entry.amount >= 0 ? '+' : ''}${formatRupiah(entry.amount)}',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: entry.amount >= 0
-                      ? context.reloopBrandText
-                      : ReLoopColors.danger,
-                  fontWeight: FontWeight.w800,
+                Text(
+                  '${entry.amount >= 0 ? '+' : ''}${formatRupiah(entry.amount)}',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: entry.amount >= 0
+                        ? context.reloopBrandText
+                        : ReLoopColors.danger,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      );
-    }).toList();
+        );
+      }).toList()),
+    ];
   }
 }
 

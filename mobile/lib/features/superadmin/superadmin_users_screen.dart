@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_card.dart';
@@ -137,7 +138,7 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
 
   Widget _body(List<dynamic> rows) {
     if (_rows == null && _error == null) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 100),
         children: const [
           SkeletonListTile(),
@@ -153,58 +154,60 @@ class _SuperadminUsersScreenState extends State<SuperadminUsersScreen> {
     if (_error != null) {
       return _ErrorState(message: _error!, onRetry: _load);
     }
-    return CustomScrollView(
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-          sliver: SliverToBoxAdapter(
-            child: ReLoopSearchBar(
-              hintText: 'Cari pengguna...',
-              onChanged: (v) => setState(() => _query = v),
-            ),
-          ),
-        ),
-        SliverPadding(
-          padding: const EdgeInsets.only(bottom: 8),
-          sliver: SliverToBoxAdapter(
-            child: _FilterRow(
-              roleFilter: _roleFilter,
-              statusFilter: _statusFilter,
-              onRoleChanged: (v) => setState(() => _roleFilter = v),
-              onStatusChanged: (v) => setState(() => _statusFilter = v),
-            ),
-          ),
-        ),
-        if (rows.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: EmptyState(
-              icon: ReLoopIcons.users,
-              title: 'Belum ada pengguna',
-              description: _query.isNotEmpty || _roleFilter != null || _statusFilter != null
-                  ? 'Coba ubah pencarian atau filter.'
-                  : 'Tambahkan pengguna baru dengan tombol + di kanan atas.',
-            ),
-          )
-        else
+    return PageGutters(
+      builder: (context, gutter) => CustomScrollView(
+        slivers: [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-            sliver: SliverList.builder(
-              itemCount: rows.length,
-              itemBuilder: (context, index) {
-                final raw = rows[index] as Map<String, dynamic>;
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _UserCard(
-                    row: raw,
-                    onUpdate: (data) => _update(raw['id'], data),
-                    onRoleSelected: (role) => _changeRole(raw, role),
-                  ),
-                );
-              },
+            padding: EdgeInsets.fromLTRB(16 + gutter, 10, 16 + gutter, 8),
+            sliver: SliverToBoxAdapter(
+              child: PageControl(maxWidth: 480, child: ReLoopSearchBar(
+                hintText: 'Cari pengguna...',
+                onChanged: (v) => setState(() => _query = v),
+              )),
             ),
           ),
-      ],
+          SliverPadding(
+            padding: const EdgeInsets.only(bottom: 8),
+            sliver: SliverToBoxAdapter(
+              child: _FilterRow(
+                roleFilter: _roleFilter,
+                statusFilter: _statusFilter,
+                onRoleChanged: (v) => setState(() => _roleFilter = v),
+                onStatusChanged: (v) => setState(() => _statusFilter = v),
+              ),
+            ),
+          ),
+          if (rows.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: EmptyState(
+                icon: ReLoopIcons.users,
+                title: 'Belum ada pengguna',
+                description: _query.isNotEmpty || _roleFilter != null || _statusFilter != null
+                    ? 'Coba ubah pencarian atau filter.'
+                    : 'Tambahkan pengguna baru dengan tombol + di kanan atas.',
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(16 + gutter, 0, 16 + gutter, 100),
+              sliver: SliverCardGrid(
+                itemCount: rows.length,
+                itemBuilder: (context, index) {
+                  final raw = rows[index] as Map<String, dynamic>;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: _UserCard(
+                      row: raw,
+                      onUpdate: (data) => _update(raw['id'], data),
+                      onRoleSelected: (role) => _changeRole(raw, role),
+                    ),
+                  );
+                },
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

@@ -59,20 +59,21 @@ Future<void> logoutUser(WidgetTester tester) async {
   // Scroll ke bawah untuk mencari tombol keluar (karena di dalam ListView)
   final listView = find.byType(ListView);
   if (listView.evaluate().isNotEmpty) {
-    await tester.drag(listView.first, const Offset(0, -1000));
+    // Yang pertama bisa berupa menu samping pada tablet.
+    await tester.drag(listView.last, const Offset(0, -1000));
     await tester.pumpAndSettle();
   }
 
   // Cari tombol keluar
   final logoutButton = find.text('Keluar');
   if (logoutButton.evaluate().isNotEmpty) {
-    await tester.tap(logoutButton);
+    await tester.tap(logoutButton.last);
     await tester.pumpAndSettle();
     
-    // Konfirmasi dialog keluar
-    final confirmButton = find.text('Keluar').last;
+    // Konfirmasi dialog keluar; menu samping keluar tanpa dialog.
+    final confirmButton = find.text('Keluar');
     if (confirmButton.evaluate().isNotEmpty) {
-      await tester.tap(confirmButton);
+      await tester.tap(confirmButton.last);
       await tester.pumpAndSettle();
     }
   } else {

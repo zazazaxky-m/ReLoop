@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/filter_chips.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
@@ -127,7 +128,7 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
   }
 
   Widget _buildBody() {
-    if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
+    if (_isLoading) return PageListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
@@ -140,13 +141,13 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
         ? _partners
         : _partners.where((p) => p['status'] == _statusFilter).toList();
 
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      ReLoopButton(label: 'Undang Pengepul', icon: ReLoopIcons.addUser, variant: ReLoopButtonVariant.primary, onPressed: _invite),
+    return PageListView(padding: const EdgeInsets.all(16), children: [
+      PageControl(child: ReLoopButton(label: 'Undang Pengepul', icon: ReLoopIcons.addUser, variant: ReLoopButtonVariant.primary, onPressed: _invite)),
       const SizedBox(height: 16),
       if (filtered.isEmpty)
         SizedBox(height: 120, child: Center(child: Text('Belum ada mitra.', style: TextStyle(color: context.reloopMutedSoft))))
       else
-        ...filtered.map((p) {
+        CardGrid(children: filtered.map((p) {
           final partner = p as Map<String, dynamic>;
           final collector = partner['collectorUser'] as Map<String, dynamic>?;
           final org = partner['organization'] as Map<String, dynamic>?;
@@ -169,7 +170,7 @@ class _AdminPartnersScreenState extends State<AdminPartnersScreen> {
             const SizedBox(height: 8),
             Row(mainAxisAlignment: MainAxisAlignment.end, children: _actions(status, id, collector?['name'] as String? ?? '')),
           ])));
-        }),
+        }).toList()),
       const SizedBox(height: 80),
     ]);
   }

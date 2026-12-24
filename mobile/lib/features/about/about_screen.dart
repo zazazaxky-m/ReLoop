@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/colors.dart';
 import '../../theme/icons.dart';
 
@@ -9,7 +10,7 @@ class AboutScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Tentang')),
-      body: SingleChildScrollView(
+      body: PageScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [

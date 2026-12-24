@@ -10,7 +10,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../theme/colors.dart';
+import '../../theme/dimens.dart';
 import '../../theme/icons.dart';
+import 'adaptive_layout.dart';
 
 class PromoCarousel extends StatefulWidget {
   const PromoCarousel({super.key});
@@ -20,6 +22,9 @@ class PromoCarousel extends StatefulWidget {
 }
 
 class _PromoCarouselState extends State<PromoCarousel> {
+  /// Keeps the banner from taking over a tablet screen.
+  static const double _maxHeight = 180;
+
   final PageController _controller = PageController();
   List<_PromoSlide> _slides = const [];
   int _index = 0;
@@ -87,88 +92,96 @@ class _PromoCarouselState extends State<PromoCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // 2.4:1 on phones, capped so it does not take over a tablet screen.
-    final bannerHeight = math.min(screenWidth / 2.4, 180.0);
+    final screen = MediaQuery.sizeOf(context);
+    if (hasSideNavigation(screen)) {
+      return LayoutBuilder(
+        builder: (context, constraints) => ClipRRect(
+          borderRadius: ReLoopRadius.brLg,
+          child: SizedBox(
+            height: math.min(constraints.maxWidth / 2.4, _maxHeight),
+            child: _banner(),
+          ),
+        ),
+      );
+    }
 
+    // From edge to edge on phones, also past the padding of the page.
+    final height = math.min(screen.width / 2.4, _maxHeight);
     return SizedBox(
-      height: bannerHeight,
+      height: height,
       child: OverflowBox(
-        alignment: Alignment.center,
-        minWidth: screenWidth,
-        maxWidth: screenWidth,
-        minHeight: bannerHeight,
-        maxHeight: bannerHeight,
-        child: SizedBox(
-          width: screenWidth,
-          height: bannerHeight,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: _slides.isEmpty
-                    ? const _PromoPlaceholder()
-                    : PageView.builder(
-                        controller: _controller,
-                        itemCount: _slides.length,
-                        onPageChanged: (value) =>
-                            setState(() => _index = value),
-                        itemBuilder: (context, index) {
-                          final slide = _slides[index];
-                          return Semantics(
-                            button: slide.href.isNotEmpty,
-                            label: slide.title,
-                            child: InkWell(
-                              onTap: () => _open(slide),
-                              child: CachedNetworkImage(
-                                imageUrl: slide.imageUrl,
-                                fit: BoxFit.cover,
-                                placeholder: (_, _) => ColoredBox(
-                                  color: context.reloopBrandSoftStrong,
-                                ),
-                                errorWidget: (_, _, _) => // coverage:ignore-line
-                                    const _PromoPlaceholder(),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-              ),
-              if (_slides.length > 1)
-                Positioned(
-                  right: 14,
-                  bottom: 9,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: .28),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      children: List.generate(
-                        _slides.length,
-                        (index) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          margin: const EdgeInsets.symmetric(horizontal: 2),
-                          width: index == _index ? 12 : 5,
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: index == _index
-                                ? Colors.white
-                                : Colors.white54,
-                            borderRadius: BorderRadius.circular(10),
+        minWidth: screen.width,
+        maxWidth: screen.width,
+        child: _banner(),
+      ),
+    );
+  }
+
+  Widget _banner() {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: _slides.isEmpty
+              ? const _PromoPlaceholder()
+              : PageView.builder(
+                  controller: _controller,
+                  itemCount: _slides.length,
+                  onPageChanged: (value) =>
+                      setState(() => _index = value),
+                  itemBuilder: (context, index) {
+                    final slide = _slides[index];
+                    return Semantics(
+                      button: slide.href.isNotEmpty,
+                      label: slide.title,
+                      child: InkWell(
+                        onTap: () => _open(slide),
+                        child: CachedNetworkImage(
+                          imageUrl: slide.imageUrl,
+                          fit: BoxFit.cover,
+                          placeholder: (_, _) => ColoredBox(
+                            color: context.reloopBrandSoftStrong,
                           ),
+                          errorWidget: (_, _, _) => // coverage:ignore-line
+                              const _PromoPlaceholder(),
                         ),
                       ),
+                    );
+                  },
+                ),
+        ),
+        if (_slides.length > 1)
+          Positioned(
+            right: 14,
+            bottom: 9,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 7,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: .28),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: List.generate(
+                  _slides.length,
+                  (index) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    margin: const EdgeInsets.symmetric(horizontal: 2),
+                    width: index == _index ? 12 : 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: index == _index
+                          ? Colors.white
+                          : Colors.white54,
+                      borderRadius: BorderRadius.circular(10),
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }

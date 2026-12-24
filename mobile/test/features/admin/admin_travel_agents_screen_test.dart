@@ -128,7 +128,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Travel Agent'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Travel Agent'), findsOneWidget);
     expect(find.text('Total'), findsOneWidget);
     expect(find.text('Diundang'), findsWidgets);
     expect(find.text('Invited'), findsNothing);

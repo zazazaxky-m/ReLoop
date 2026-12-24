@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/api_client.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/metric_card.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -69,7 +70,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -122,49 +123,32 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
       };
     }).toList();
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Total Trip',
-                value: _totalTrips.toString(),
-                icon: ReLoopIcons.trip,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Trip Patuh',
-                value: _compliantTrips.toString(),
-                icon: ReLoopIcons.done,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Perlu ditinjau',
-                value: _reviewTrips.toString(),
-                emphasis: _reviewTrips > 0,
-                icon: ReLoopIcons.compliance,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Tidak Patuh',
-                value: _nonCompliantTrips.toString(),
-                icon: ReLoopIcons.warning,
-              ),
-            ),
-          ],
-        ),
+        MetricRows(children: [
+          MetricCard(
+            label: 'Total Trip',
+            value: _totalTrips.toString(),
+            icon: ReLoopIcons.trip,
+          ),
+          MetricCard(
+            label: 'Trip Patuh',
+            value: _compliantTrips.toString(),
+            icon: ReLoopIcons.done,
+          ),
+          MetricCard(
+            label: 'Perlu ditinjau',
+            value: _reviewTrips.toString(),
+            emphasis: _reviewTrips > 0,
+            icon: ReLoopIcons.compliance,
+          ),
+          MetricCard(
+            label: 'Tidak Patuh',
+            value: _nonCompliantTrips.toString(),
+            icon: ReLoopIcons.warning,
+          ),
+        ]),
         const SizedBox(height: 16),
         if (rows.isEmpty)
           SizedBox(
@@ -177,7 +161,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
             ),
           )
         else
-          ...rows.map((row) {
+          CardGrid(children: rows.map((row) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: ReLoopCard(
@@ -224,7 +208,7 @@ class _AdminComplianceScreenState extends State<AdminComplianceScreen> {
                 ),
               ),
             );
-          }),
+          }).toList()),
         const SizedBox(height: 80),
       ],
     );

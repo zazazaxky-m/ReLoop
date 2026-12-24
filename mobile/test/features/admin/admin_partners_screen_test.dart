@@ -146,7 +146,7 @@ void main() {
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Mitra Pengepul'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Mitra Pengepul'), findsOneWidget);
     expect(find.text('Undang Pengepul'), findsOneWidget);
     expect(find.text('Pengepul Diminta'), findsOneWidget);
     expect(find.text('Pengepul Aktif'), findsOneWidget);

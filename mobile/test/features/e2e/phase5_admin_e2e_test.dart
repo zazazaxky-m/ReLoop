@@ -153,8 +153,11 @@ void main() {
 
 
         // Tap Campaign quick action
-        final campaignButton = find.text('Campaign', skipOffstage: false);
-        await tester.scrollUntilVisible(campaignButton, 50.0, scrollable: find.byType(Scrollable).first);
+        final campaignButton = find.descendant(
+          of: find.byType(QuickAction),
+          matching: find.text('Campaign', skipOffstage: false),
+        );
+        await tester.ensureVisible(campaignButton);
         await tester.pumpAndSettle();
         await tester.tap(campaignButton.first);
         await tester.pumpAndSettle();

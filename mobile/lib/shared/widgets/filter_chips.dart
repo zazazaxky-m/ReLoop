@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/colors.dart';
+import 'adaptive_layout.dart';
 
 /// One row of choices that scrolls sideways when it does not fit.
 class ReLoopFilterChips extends StatelessWidget {
@@ -19,6 +20,9 @@ class ReLoopFilterChips extends StatelessWidget {
   /// the content below.
   final EdgeInsetsGeometry padding;
 
+  /// The width of the page below, when it is not [PageWidth.page].
+  final double maxWidth;
+
   const ReLoopFilterChips({
     super.key,
     required this.options,
@@ -27,21 +31,29 @@ class ReLoopFilterChips extends StatelessWidget {
     this.allLabel = 'Semua',
     this.labelOf,
     this.padding = EdgeInsets.zero,
+    this.maxWidth = PageWidth.page,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: padding,
-      child: Row(
-        children: [
-          _chip(context, null, allLabel),
-          for (final option in options) ...[
-            const SizedBox(width: 8),
-            _chip(context, option, labelOf?.call(option) ?? option),
-          ],
-        ],
+    return PageGutters(
+      maxWidth: maxWidth,
+      builder: (context, gutter) => Align(
+        alignment: Alignment.centerLeft,
+        heightFactor: 1,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: padding.add(EdgeInsets.symmetric(horizontal: gutter)),
+          child: Row(
+            children: [
+              _chip(context, null, allLabel),
+              for (final option in options) ...[
+                const SizedBox(width: 8),
+                _chip(context, option, labelOf?.call(option) ?? option),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }

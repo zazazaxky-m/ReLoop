@@ -135,4 +135,12 @@ void main() {
 
     expect(find.text('ID Akun / Tujuan'), findsOneWidget);
   });
+
+  testWidgets('keeps a readable width on a tablet', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1180, 820));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+    expect(tester.getSize(find.byType(TextFormField).first).width, lessThanOrEqualTo(600));
+  });
 }

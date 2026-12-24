@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/reloop_logo.dart';
 import '../../theme/colors.dart';
@@ -125,11 +126,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   const SizedBox(height: ReLoopSpacing.xl),
-                  ReLoopButton(
+                  PageControl(child: ReLoopButton(
                     label: _isLastPage ? 'Mulai' : 'Lanjut',
                     size: ReLoopButtonSize.lg,
                     onPressed: _isLastPage ? _complete : () => _goTo(_page + 1),
-                  ),
+                  )),
                 ],
               ),
             ),

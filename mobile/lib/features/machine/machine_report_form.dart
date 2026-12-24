@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../theme/colors.dart';
 import '../../theme/icons.dart';
@@ -88,7 +89,8 @@ class _MachineReportFormState extends State<MachineReportForm> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('Laporkan Masalah')),
-      body: SingleChildScrollView(
+      body: PageScrollView(
+        maxWidth: PageWidth.form,
         padding: const EdgeInsets.all(16),
         child: Form(
           key: _formKey,

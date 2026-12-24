@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../shared/format.dart';
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -93,7 +94,7 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
   }
 
   Widget _buildBody() {
-    if (_isLoading) return ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
+    if (_isLoading) return PageListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()]);
     if (_error != null) {
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft),
@@ -101,15 +102,15 @@ class _AdminCampaignsScreenState extends State<AdminCampaignsScreen> {
         TextButton(onPressed: _load, child: Text('Coba Lagi')),
       ]));
     }
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
-        ReLoopButton(label: 'Buat Campaign', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _save()),
+        PageControl(child: ReLoopButton(label: 'Buat Campaign', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _save())),
         const SizedBox(height: 16),
         if (_campaigns.isEmpty)
           SizedBox(height: 120, child: Center(child: Text('Belum ada campaign.', style: TextStyle(color: context.reloopMutedSoft))))
         else
-          ..._campaigns.map(_buildCard),
+          CardGrid(children: _campaigns.map(_buildCard).toList()),
         const SizedBox(height: 80),
       ],
     );

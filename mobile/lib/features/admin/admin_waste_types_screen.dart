@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/status_badge.dart';
@@ -228,7 +229,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
         TabBar(controller: _tabController, labelColor: ReLoopColors.brand600, unselectedLabelColor: context.reloopMutedSoft, indicatorColor: ReLoopColors.brand500,
           tabs: const [Tab(text: 'Jenis Sampah'), Tab(text: 'Tarif Reward')]),
         Expanded(child: RefreshIndicator(onRefresh: _load, child: _isLoading
-          ? ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()])
+          ? PageListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()])
           : _error != null
             ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(ReLoopIcons.offline, size: 48, color: context.reloopMutedSoft), const SizedBox(height: 12),
@@ -240,13 +241,13 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
   }
 
   Widget _buildWasteTypes() {
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      ReLoopButton(label: 'Tambah Jenis', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveWasteType()),
+    return PageListView(padding: const EdgeInsets.all(16), children: [
+      PageControl(child: ReLoopButton(label: 'Tambah Jenis', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveWasteType())),
       const SizedBox(height: 16),
       if (_wasteTypes.isEmpty)
         SizedBox(height: 120, child: Center(child: Text('Belum ada jenis sampah.', style: TextStyle(color: context.reloopMutedSoft))))
       else
-        ..._wasteTypes.map((w) {
+        CardGrid(children: _wasteTypes.map((w) {
           final wt = w as Map<String, dynamic>;
           final active = wt['active'] as bool? ?? true;
           final reward = wt['defaultRewardPerItem'] as num?;
@@ -280,18 +281,18 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
               ],
             ]),
           ])));
-        }),
+        }).toList()),
     ]);
   }
 
   Widget _buildRates() {
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      ReLoopButton(label: 'Tambah Tarif', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveRate()),
+    return PageListView(padding: const EdgeInsets.all(16), children: [
+      PageControl(child: ReLoopButton(label: 'Tambah Tarif', icon: ReLoopIcons.add, variant: ReLoopButtonVariant.primary, onPressed: () => _saveRate())),
       const SizedBox(height: 16),
       if (_rates.isEmpty)
         SizedBox(height: 120, child: Center(child: Text('Belum ada tarif.', style: TextStyle(color: context.reloopMutedSoft))))
       else
-        ..._rates.map((r) {
+        CardGrid(children: _rates.map((r) {
           final rate = r as Map<String, dynamic>;
           final wt = rate['wasteType'] as Map<String, dynamic>?;
           final org = rate['organization'] as Map<String, dynamic>?;
@@ -330,7 +331,7 @@ class _AdminWasteTypesScreenState extends State<AdminWasteTypesScreen> with Sing
                 ReLoopButton(label: 'Nonaktifkan', variant: ReLoopButtonVariant.ghost, size: ReLoopButtonSize.sm, expanded: false, onPressed: () => _toggleRate(rate)),
             ]),
           ])));
-        }),
+        }).toList()),
     ]);
   }
 }

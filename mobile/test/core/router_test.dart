@@ -13,6 +13,7 @@ import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/core/router.dart';
+import 'package:reloop_mobile/providers/theme_provider.dart';
 import 'package:reloop_mobile/services/analytics_service.dart';
 import 'package:reloop_mobile/services/notification_service.dart';
 import 'package:reloop_mobile/shared/widgets/reloop_logo.dart';
@@ -1029,6 +1030,57 @@ void main() {
       expect(handled, isFalse);
       expect(path, '/dashboard');
     });
+  });
+
+  group('menu of residents and collectors', () {
+    Future<GoRouter> open(WidgetTester tester, Size size, AppRole role, String home) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      when(() => mockAuth.isAuthenticated).thenReturn(true);
+      when(() => mockAuth.dashboardRoute).thenReturn(home);
+      when(() => mockAuth.user).thenReturn(CurrentUser(
+        id: 'u1',
+        name: 'Warga',
+        email: 'warga@example.com',
+        role: role,
+        status: 'ACTIVE',
+      ));
+      final router = createRouter().router;
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<AuthProvider>.value(value: mockAuth),
+            ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
+          ],
+          child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+        ),
+      );
+      router.go('/profile');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      return router;
+    }
+
+    for (final (role, home, names) in [
+      (AppRole.USER, '/dashboard', ['Beranda', 'Peta', 'Scan', 'Dompet']),
+      (AppRole.PENGEPUL, '/pengepul/dashboard', ['Beranda', 'Tugas', 'Peta', 'Area']),
+    ]) {
+      testWidgets('$role: at the side of a tablet', (tester) async {
+        await open(tester, const Size(800, 1280), role, home);
+        for (final name in names) {
+          expect(tester.getRect(find.text(name)).right, lessThan(100), reason: name);
+        }
+      });
+
+      testWidgets('$role: at the bottom of a phone, also held sideways', (tester) async {
+        for (final size in const [Size(393, 852), Size(852, 393)]) {
+          await open(tester, size, role, home);
+          for (final name in names) {
+            expect(tester.getRect(find.text(name)).top, greaterThan(size.height - 60), reason: '$name $size');
+          }
+        }
+      });
+    }
   });
 }
 

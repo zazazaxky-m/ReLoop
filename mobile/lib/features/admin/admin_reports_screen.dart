@@ -10,6 +10,7 @@ import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
 import 'admin_shell.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../theme/icons.dart';
 
 class AdminReportsScreen extends StatefulWidget {
@@ -107,7 +108,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     return AdminShell(
       title: 'Laporan',
       child: _isLoading
-          ? ListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()])
+          ? PageListView(padding: const EdgeInsets.all(16), children: const [SkeletonListTile(), SizedBox(height: 8), SkeletonListTile()])
           : _error != null
           ? Center(
               child: Padding(
@@ -124,16 +125,12 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                 ),
               ),
             )
-          : ListView(padding: const EdgeInsets.all(16), children: [
+          : PageListView(padding: const EdgeInsets.all(16), children: [
         // Summary metrics
-        Row(children: [
-          Expanded(child: MetricCard(label: 'Item Diterima', value: _depositCount.toString(), icon: ReLoopIcons.item)),
-          const SizedBox(width: 12),
-          Expanded(child: MetricCard(label: 'Pickup Selesai', value: _pickupCount.toString(), icon: ReLoopIcons.pickup)),
-        ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: ReLoopIcons.reward)),
+        MetricRows(fillLastRow: true, children: [
+          MetricCard(label: 'Item Diterima', value: _depositCount.toString(), icon: ReLoopIcons.item),
+          MetricCard(label: 'Pickup Selesai', value: _pickupCount.toString(), icon: ReLoopIcons.pickup),
+          MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: ReLoopIcons.reward),
         ]),
         const SizedBox(height: 20),
         Text('Unduh Laporan CSV', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.reloopForeground)),

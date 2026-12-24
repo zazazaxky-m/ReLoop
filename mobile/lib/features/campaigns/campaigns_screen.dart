@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../shared/format.dart';
+import '../../shared/widgets/adaptive_layout.dart';
 import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
@@ -70,7 +71,7 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
 
   Widget _buildBody() {
     if (_isLoading) {
-      return ListView(
+      return PageListView(
         padding: const EdgeInsets.all(16),
         children: const [
           SkeletonListTile(),
@@ -122,9 +123,11 @@ class _CampaignsScreenState extends State<CampaignsScreen> {
       );
     }
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
-      children: _eligible.map((c) => _buildCampaignCard(c)).toList(),
+      children: [
+        CardGrid(children: _eligible.map((c) => _buildCampaignCard(c)).toList()),
+      ],
     );
   }
 
