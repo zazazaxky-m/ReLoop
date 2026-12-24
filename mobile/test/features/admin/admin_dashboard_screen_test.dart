@@ -12,6 +12,8 @@ import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/shared/widgets/promo_carousel.dart';
 
+import '../../helpers/test_helpers.dart';
+
 class MockApiClient extends Mock implements ApiClient {}
 
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -178,6 +180,8 @@ void main() {
     expect(find.text('%'), findsNothing);
     // Admins open the dashboard for numbers, not promo banners.
     expect(find.byType(PromoCarousel, skipOffstage: false), findsNothing);
+    // One accent at most, even with an offline machine as well.
+    expect(emphasizedMetrics(tester), ['Mesin Penuh']);
   });
 
   testWidgets('empty machines and pickups show empty copy', (tester) async {
@@ -206,6 +210,27 @@ void main() {
 
     expect(find.text('Belum ada mesin.'), findsOneWidget);
     expect(find.text('Tidak ada pickup aktif.'), findsOneWidget);
+    expect(emphasizedMetrics(tester), isEmpty);
+  });
+
+  testWidgets('accent moves to machines needing attention when none is full', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    when(() => mockApi.get('/api/mobile/overview')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/mobile/overview'),
+        data: {
+          'machines': [
+            {'id': 'm1', 'name': 'Mesin', 'machineCode': 'M1', 'status': 'OFFLINE', 'fillLevelPercent': 5},
+          ],
+          'pickups': [],
+        },
+      ),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await tester.pumpAndSettle();
+
+    expect(emphasizedMetrics(tester), ['Perlu Perhatian']);
   });
 
   testWidgets('quick action navigates to campaigns', (tester) async {

@@ -166,34 +166,13 @@ class _SuperadminOrganizationsScreenState
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
           sliver: SliverToBoxAdapter(
-            child: Row(
+            child: MetricRows(
+              columns: 3,
+              spacing: 8,
               children: [
-                Expanded(
-                  child: MetricCard(
-                    label: 'Aktif',
-                    value: '$active',
-                    icon: Icons.verified_outlined,
-                    tone: MetricTone.green,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: MetricCard(
-                    label: 'Total',
-                    value: '${_rows.length}',
-                    icon: Icons.business_outlined,
-                    tone: MetricTone.blue,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: MetricCard(
-                    label: 'Ditangguhkan',
-                    value: '$suspended',
-                    icon: Icons.pause_circle_outline,
-                    tone: MetricTone.amber,
-                  ),
-                ),
+                MetricCard(label: 'Aktif', value: '$active'),
+                MetricCard(label: 'Total', value: '${_rows.length}'),
+                MetricCard(label: 'Ditangguhkan', value: '$suspended'),
               ],
             ),
           ),

@@ -12,6 +12,8 @@ import 'package:reloop_mobile/features/superadmin/superadmin_dashboard_screen.da
 import 'package:reloop_mobile/theme/app_theme.dart';
 import 'package:reloop_mobile/shared/widgets/promo_carousel.dart';
 
+import '../../helpers/test_helpers.dart';
+
 class MockApiClient extends Mock implements ApiClient {}
 
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -135,6 +137,7 @@ void main() {
     expect(find.text('Deposit'), findsOneWidget);
     // Superadmins open the dashboard for numbers, not promo banners.
     expect(find.byType(PromoCarousel, skipOffstage: false), findsNothing);
+    expect(emphasizedMetrics(tester), ['Mitra pending']);
   });
 
   testWidgets('shows alert banner and navigates to security', (tester) async {

@@ -26,6 +26,12 @@ class ReLoopColors {
   // Accent
   static const accent = Color(0xFF65A30D);
 
+  // Emphasis surface, same values as `--color-ink`, `--color-lime` and
+  // `--color-sidebar-muted` on the web. Lime only ever sits on ink.
+  static const ink = Color(0xFF082F22);
+  static const lime = Color(0xFFD2F437);
+  static const onInkMuted = Color(0xFFBFC6B8);
+
   // Surfaces (dark)
   static const backgroundDark = Color(0xFF111814);
   static const surfaceDark = Color(0xFF19221C);

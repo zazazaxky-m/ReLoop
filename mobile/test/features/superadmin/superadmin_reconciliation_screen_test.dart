@@ -9,6 +9,8 @@ import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_reconciliation_screen.dart';
 import 'package:reloop_mobile/services/offline_service.dart';
+import 'package:reloop_mobile/shared/widgets/metric_card.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
@@ -149,10 +151,53 @@ void main() {
     // Metric card and payout cross-check row.
     expect(find.text('Sedang dicairkan'), findsNWidgets(2));
     expect(find.text('Sudah dibayar'), findsNWidgets(2));
-    expect(find.text('Rp77.000'), findsOneWidget);
+    // Available balance, and the same amount as not yet allocated.
+    expect(find.text('Rp77.000'), findsNWidgets(2));
     expect(find.text('Ledger cocok dengan pencairan'), findsOneWidget);
-    expect(find.textContaining('Data legacy belum teralokasi'), findsOneWidget);
+    expect(find.text('Belum teralokasi ke organisasi'), findsOneWidget);
     expect(find.text('Org A'), findsOneWidget);
+
+    final total = tester.widget<MetricCard>(
+      find.ancestor(of: find.text('Total kewajiban'), matching: find.byType(MetricCard)),
+    );
+    expect(total.value, 'Rp85.000');
+    expect(total.hint, contains('10/7/2026'));
+    expect(total.hint, contains('yang sudah dibayar'));
+  });
+
+  testWidgets('only section titles sit outside the cards', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 2400));
+    when(() => mockApi.get('/api/reports/reconciliation')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/reports/reconciliation'),
+        data: {'report': reportData(discrepancy: true)},
+      ),
+    );
+
+    await tester.pumpWidget(buildApp());
+    await settle(tester);
+
+    final body = find.descendant(
+      of: find.byType(RefreshIndicator),
+      matching: find.byType(Text),
+    );
+    bool inCard(Element e) {
+      var found = false;
+      e.visitAncestorElements((a) {
+        found = a.widget is ReLoopCard || a.widget is MetricCard;
+        return !found;
+      });
+      return found;
+    }
+
+    expect(
+      body.evaluate().where((e) => !inCard(e)).map((e) => (e.widget as Text).data),
+      [
+        'Pencocokan pencairan',
+        'Pengajuan yang tidak cocok (1)',
+        'Saldo per organisasi',
+      ],
+    );
   });
 
   testWidgets('shows discrepancy banner when mismatched', (tester) async {

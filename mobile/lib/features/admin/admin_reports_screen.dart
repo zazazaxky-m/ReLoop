@@ -126,13 +126,13 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           : ListView(padding: const EdgeInsets.all(16), children: [
         // Summary metrics
         Row(children: [
-          Expanded(child: MetricCard(label: 'Item Diterima', value: _depositCount.toString(), icon: Icons.inventory_2, tone: MetricTone.green)),
+          Expanded(child: MetricCard(label: 'Item Diterima', value: _depositCount.toString(), icon: Icons.inventory_2)),
           const SizedBox(width: 12),
-          Expanded(child: MetricCard(label: 'Pickup Selesai', value: _pickupCount.toString(), icon: Icons.local_shipping, tone: MetricTone.blue)),
+          Expanded(child: MetricCard(label: 'Pickup Selesai', value: _pickupCount.toString(), icon: Icons.local_shipping)),
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: Icons.paid_outlined, tone: MetricTone.amber)),
+          Expanded(child: MetricCard(label: 'Reward Diterbitkan', value: formatRupiah(_rewardTotal), icon: Icons.paid_outlined)),
         ]),
         const SizedBox(height: 20),
         Text('Unduh Laporan CSV', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.reloopForeground)),

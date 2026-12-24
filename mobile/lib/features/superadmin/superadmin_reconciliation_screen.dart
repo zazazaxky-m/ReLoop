@@ -10,6 +10,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../theme/colors.dart';
+import '../../theme/dimens.dart';
 import '../admin/admin_shell.dart';
 
 /// SUPERADMIN financial reconciliation, mirroring the web page
@@ -120,77 +121,48 @@ class _SuperadminReconciliationScreenState
     final generatedAt = report['generatedAt'] as String?;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 110),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
       children: [
-        Text(
-          'Kewajiban saldo pengguna dari ledger dan pencocokan setiap '
-          'pengajuan pencairan dengan saldo yang ditahan atau dibayar.',
-          style: TextStyle(fontSize: 12.5, color: context.reloopMuted, height: 1.4),
-        ),
         if (_isOffline) ...[
-          const SizedBox(height: 12),
           _OfflineBanner(),
+          const SizedBox(height: 12),
         ],
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Saldo tersedia',
-                value: formatRupiah(liability.availableLiability),
-                hint: 'Dapat dicairkan',
-                icon: Icons.account_balance_wallet_outlined,
-                tone: MetricTone.teal,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Menunggu pemeriksaan',
-                value: formatRupiah(liability.pendingLiability),
-                hint: 'Belum dapat dicairkan',
-                icon: Icons.hourglass_bottom_outlined,
-                tone: MetricTone.amber,
-              ),
-            ),
-          ],
+        MetricCard(
+          label: 'Total kewajiban',
+          value: formatRupiah(liability.totalObligation),
+          hint: [
+            if (generatedAt != null) 'Per ${formatDateTimeIso(generatedAt)}',
+            'di luar yang sudah dibayar',
+          ].join(', '),
+          icon: Icons.functions_rounded,
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: MetricCard(
-                label: 'Sedang dicairkan',
-                value: formatRupiah(liability.reservedLiability),
-                hint: 'Ditahan untuk pengajuan',
-                icon: Icons.schedule_outlined,
-                tone: MetricTone.blue,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: MetricCard(
-                label: 'Sudah dibayar',
-                value: formatRupiah(liability.paidTotal),
-                hint: 'Bukan lagi kewajiban',
-                icon: Icons.payments_outlined,
-                tone: MetricTone.slate,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Total kewajiban ${formatRupiah(liability.totalObligation)}: saldo '
-          'tersedia + menunggu pemeriksaan + sedang dicairkan. Dana yang sudah '
-          'dibayar tidak termasuk.',
-          style: TextStyle(fontSize: 12, color: context.reloopMuted, height: 1.4),
-        ),
-        const SizedBox(height: 16),
-        _DiscrepancyBanner(
-          hasDiscrepancy: liability.hasDiscrepancy,
-          mismatchCount: liability.payoutMismatchCount,
-        ),
+        const SizedBox(height: ReLoopSpacing.md),
+        MetricRows(children: [
+          MetricCard(
+            label: 'Saldo tersedia',
+            value: formatRupiah(liability.availableLiability),
+            hint: 'Dapat dicairkan',
+            icon: Icons.account_balance_wallet_outlined,
+          ),
+          MetricCard(
+            label: 'Menunggu pemeriksaan',
+            value: formatRupiah(liability.pendingLiability),
+            hint: 'Belum dapat dicairkan',
+            icon: Icons.hourglass_bottom_outlined,
+          ),
+          MetricCard(
+            label: 'Sedang dicairkan',
+            value: formatRupiah(liability.reservedLiability),
+            hint: 'Ditahan untuk pengajuan',
+            icon: Icons.schedule_outlined,
+          ),
+          MetricCard(
+            label: 'Sudah dibayar',
+            value: formatRupiah(liability.paidTotal),
+            hint: 'Bukan lagi kewajiban',
+            icon: Icons.payments_outlined,
+          ),
+        ]),
         if (liability.overdrawnUsers > 0) ...[
           const SizedBox(height: 12),
           _NoticeCard(
@@ -201,12 +173,17 @@ class _SuperadminReconciliationScreenState
           ),
         ],
         const SizedBox(height: 20),
-        _SectionTitle('Pencocokan pencairan (global)'),
+        _SectionTitle('Pencocokan pencairan'),
         const SizedBox(height: 12),
         ReLoopCard(
           padding: const EdgeInsets.all(4),
           child: Column(
             children: [
+              _MatchStatusRow(
+                hasDiscrepancy: liability.hasDiscrepancy,
+                mismatchCount: liability.payoutMismatchCount,
+              ),
+              Divider(height: 1, color: context.reloopBorder),
               _MatchHeaderRow(),
               _MatchRow(
                 label: 'Sudah dibayar',
@@ -221,14 +198,24 @@ class _SuperadminReconciliationScreenState
                 payout: money('redemptionInFlightTotal'),
                 diff: liability.reservedDiscrepancy,
               ),
+              // Only then can the difference look wrong next to the totals.
+              if (liability.hasDiscrepancy) ...[
+                Divider(height: 1, color: context.reloopBorder),
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(
+                    'Selisih dihitung per pengajuan; selisih yang berlawanan '
+                    'tidak saling menutupi.',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: context.reloopMuted,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Selisih dihitung per pengajuan; selisih yang berlawanan tidak '
-          'saling menutupi.',
-          style: TextStyle(fontSize: 11, color: context.reloopMutedSoft),
         ),
         if (liability.payoutMismatches.isNotEmpty) ...[
           const SizedBox(height: 20),
@@ -243,14 +230,7 @@ class _SuperadminReconciliationScreenState
         const SizedBox(height: 20),
         _SectionTitle('Saldo per organisasi'),
         const SizedBox(height: 12),
-        _NoticeCard(
-          message: 'Data legacy belum teralokasi: '
-              '${formatRupiah(liability.unallocatedLegacyAmount)}. Pencairan '
-              'dicatat per pengguna tanpa sumber organisasi, sehingga saldo '
-              'tersedia dilaporkan di baris legacy sampai alokasi per sumber '
-              'dana organisasi diaktifkan. Reward per organisasi di bawah '
-              'adalah nilai bruto, belum dikurangi pencairan.',
-        ),
+        _UnallocatedCard(amount: liability.unallocatedLegacyAmount),
         const SizedBox(height: 8),
         if (organizations.isEmpty)
           ReLoopCard(
@@ -267,13 +247,6 @@ class _SuperadminReconciliationScreenState
                 padding: const EdgeInsets.only(bottom: 8),
                 child: _OrgLiabilityCard(org: org),
               )),
-        if (generatedAt != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            'Dihasilkan ${formatDateTimeIso(generatedAt)}.',
-            style: TextStyle(fontSize: 11, color: context.reloopMutedSoft),
-          ),
-        ],
       ],
     );
   }
@@ -297,8 +270,8 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _DiscrepancyBanner extends StatelessWidget {
-  const _DiscrepancyBanner({
+class _MatchStatusRow extends StatelessWidget {
+  const _MatchStatusRow({
     required this.hasDiscrepancy,
     required this.mismatchCount,
   });
@@ -307,55 +280,28 @@ class _DiscrepancyBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final warn = hasDiscrepancy;
-    final bg = warn
-        ? ReLoopColors.warning.withValues(alpha: .1)
-        : context.reloopBrandSoft;
-    final borderColor = warn
-        ? ReLoopColors.warning.withValues(alpha: .4)
-        : context.reloopBorder;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: borderColor),
-      ),
+    return Padding(
+      padding: const EdgeInsets.all(12),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            warn ? Icons.warning_amber_rounded : Icons.verified_outlined,
+            hasDiscrepancy
+                ? Icons.warning_amber_rounded
+                : Icons.verified_outlined,
             size: 20,
-            color: warn ? ReLoopColors.warning : ReLoopColors.brand600,
+            color: hasDiscrepancy ? ReLoopColors.danger : ReLoopColors.brand600,
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  warn
-                      ? 'Selisih rekonsiliasi pada $mismatchCount catatan'
-                      : 'Ledger cocok dengan pencairan',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                    color: warn
-                        ? ReLoopColors.warning
-                        : context.reloopForeground,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  warn
-                      ? 'Ledger pencairan dan status pengajuan tidak cocok. '
-                          'Periksa setiap pengajuan di daftar di bawah.'
-                      : 'Setiap pengajuan pencairan cocok dengan saldo yang '
-                          'ditahan atau dibayar.',
-                  style: TextStyle(fontSize: 11.5, color: context.reloopMuted, height: 1.35),
-                ),
-              ],
+            child: Text(
+              hasDiscrepancy
+                  ? 'Selisih rekonsiliasi pada $mismatchCount catatan'
+                  : 'Ledger cocok dengan pencairan',
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 13.5,
+                color: context.reloopForeground,
+              ),
             ),
           ),
         ],
@@ -498,6 +444,48 @@ class _OrgLiabilityCard extends StatelessWidget {
               _MiniStat(label: 'Menunggu (bruto)', value: formatRupiah(money('earnPending'))),
               _MiniStat(label: 'Teralokasi', value: formatRupiah(money('outstanding'))),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnallocatedCard extends StatelessWidget {
+  const _UnallocatedCard({required this.amount});
+  final int amount;
+
+  @override
+  Widget build(BuildContext context) {
+    final strong = TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w700,
+      color: context.reloopForeground,
+    );
+    return ReLoopCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text('Belum teralokasi ke organisasi', style: strong),
+              ),
+              const SizedBox(width: 12),
+              Text(formatRupiah(amount), style: strong),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Pencairan dicatat per pengguna, belum per organisasi. Angka bruto '
+            'di bawah belum dikurangi pencairan.',
+            style: TextStyle(
+              fontSize: 12,
+              color: context.reloopMuted,
+              height: 1.35,
+            ),
           ),
         ],
       ),

@@ -210,8 +210,8 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
               child: MetricCard(
                 label: 'Tugas aktif',
                 value: _activeTasks.toString(),
+                emphasis: _activeTasks > 0,
                 icon: Icons.local_shipping,
-                tone: MetricTone.amber,
               ),
             ),
             const SizedBox(width: 12),
@@ -220,7 +220,6 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
                 label: 'Mitra aktif',
                 value: _activePartners.toString(),
                 icon: Icons.location_on_outlined,
-                tone: MetricTone.teal,
               ),
             ),
           ],
@@ -230,7 +229,6 @@ class _PengepulDashboardScreenState extends State<PengepulDashboardScreen> {
           label: 'Mesin penuh',
           value: _fullMachines.toString(),
           icon: Icons.recycling,
-          tone: MetricTone.blue,
         ),
         const SizedBox(height: 24),
         _SectionTitle(

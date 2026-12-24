@@ -10,6 +10,8 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/dashboard/pengepul_dashboard_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
+import '../../helpers/test_helpers.dart';
+
 class MockApiClient extends Mock implements ApiClient {}
 class MockAuthProvider extends Mock implements AuthProvider {}
 
@@ -185,6 +187,7 @@ void main() {
     expect(find.text('Mesin Mitra 1'), findsOneWidget);
     expect(find.text('Mesin Penuh'), findsOneWidget);
     expect(find.text('98%'), findsOneWidget);
+    expect(emphasizedMetrics(tester), ['Tugas aktif']);
   });
 
   testWidgets('navigates quick actions', (tester) async {
@@ -250,6 +253,7 @@ void main() {
 
     expect(find.text('Belum ada tugas pickup saat ini.'), findsOneWidget);
     expect(find.text('Tidak ada mesin penuh saat ini.'), findsOneWidget);
+    expect(emphasizedMetrics(tester), isEmpty);
   });
 
   testWidgets('handles non-map partnerships and fallback task labels', (tester) async {

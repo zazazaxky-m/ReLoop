@@ -615,7 +615,6 @@ class _OperasionalMetricsRow extends StatelessWidget {
           value: depositCount,
           hint: 'Total deposit dari semua pengguna',
           icon: Icons.inventory_2_outlined,
-          tone: MetricTone.teal,
         ),
         const SizedBox(height: 12),
         Row(
@@ -624,11 +623,11 @@ class _OperasionalMetricsRow extends StatelessWidget {
               child: MetricCard(
                 label: 'Mitra pending',
                 value: pendingPartners,
+                emphasis: pendingValue > 0,
                 hint: pendingValue == 0
                     ? 'Tidak ada antrian'
                     : 'Menunggu approval',
                 icon: Icons.handshake_outlined,
-                tone: pendingValue > 0 ? MetricTone.amber : MetricTone.slate,
               ),
             ),
             const SizedBox(width: 12),
@@ -638,7 +637,6 @@ class _OperasionalMetricsRow extends StatelessWidget {
                 value: minRedemption,
                 hint: 'Batas minimum redeem',
                 icon: Icons.payments_outlined,
-                tone: MetricTone.violet,
               ),
             ),
           ],

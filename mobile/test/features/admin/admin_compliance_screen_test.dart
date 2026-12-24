@@ -10,6 +10,8 @@ import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/admin/admin_compliance_screen.dart';
 import 'package:reloop_mobile/theme/app_theme.dart';
 
+import '../../helpers/test_helpers.dart';
+
 class MockApiClient extends Mock implements ApiClient {}
 
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -159,6 +161,7 @@ void main() {
     expect(find.text('Agent Tidak Patuh'), findsOneWidget);
     expect(find.textContaining('2 review'), findsOneWidget);
     expect(find.textContaining('tidak patuh'), findsWidgets);
+    expect(emphasizedMetrics(tester), ['Perlu Review']);
   });
 
   testWidgets('empty agents shows empty copy', (tester) async {
@@ -169,6 +172,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Belum ada data compliance.'), findsOneWidget);
+    expect(emphasizedMetrics(tester), isEmpty);
   });
 
   testWidgets('shows retry on error and recovers', (tester) async {

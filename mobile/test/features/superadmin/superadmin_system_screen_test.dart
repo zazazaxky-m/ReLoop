@@ -10,6 +10,9 @@ import 'package:reloop_mobile/core/api_client.dart';
 import 'package:reloop_mobile/core/auth_provider.dart';
 import 'package:reloop_mobile/core/models.dart';
 import 'package:reloop_mobile/features/superadmin/superadmin_system_screen.dart';
+import 'package:reloop_mobile/shared/widgets/reloop_card.dart';
+
+import '../../helpers/test_helpers.dart';
 
 class MockApiClient extends Mock implements ApiClient {}
 class MockAuthProvider extends Mock implements AuthProvider {}
@@ -110,14 +113,28 @@ void main() {
     expect(find.text('Keamanan Sistem'), findsOneWidget);
     expect(find.text('Alert 24 jam'), findsOneWidget);
     expect(find.text('Fraud 7 hari'), findsOneWidget);
-    expect(find.text('Vandalisme'), findsOneWidget);
+    expect(find.text('Vandalisme 7 hari'), findsOneWidget);
     expect(find.text('Mesin terdampak'), findsOneWidget);
-    expect(find.text('PERLU TINJAUAN'), findsOneWidget);
+    // Every number is shown once, not in a banner and again in the cards.
+    for (final n in ['1', '2', '3', '4']) {
+      expect(find.text(n), findsOneWidget);
+    }
+    expect(gradientsIn(tester), isEmpty);
     expect(find.text('Tidak ada alert keamanan'), findsOneWidget);
+    expect(emphasizedMetrics(tester), ['Alert 24 jam']);
   });
 
-  testWidgets('security mode renders event timeline', (tester) async {
+  testWidgets('security mode lists the events in one card', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 2000));
+    // The shape /api/mobile/audit-security sends: there is no severity.
+    Map<String, dynamic> event(String type, String label, Duration age) => {
+          'id': type,
+          'eventType': type,
+          'eventLabel': label,
+          'occurredAt': DateTime.now().toUtc().subtract(age).toIso8601String(),
+          'payload': {'reason': 'REVERSE_MOTION'},
+          'machine': {'name': 'Mesin X', 'machineCode': 'MAC-X'},
+        };
     when(() => mockApi.get('/api/mobile/audit-security')).thenAnswer(
       (_) async => Response(
         requestOptions: RequestOptions(path: '/api/mobile/audit-security'),
@@ -129,31 +146,9 @@ void main() {
             'affectedMachines7d': 0,
           },
           'securityEvents': [
-            {
-              'eventType': 'FRAUD_SUSPECTED',
-              'severity': 'high',
-              'entityType': 'DepositSession',
-              'occurredAt': DateTime.now()
-                  .subtract(const Duration(minutes: 2))
-                  .toIso8601String(),
-              'machine': {'name': 'Mesin X', 'machineCode': 'MAC-X'},
-              'note': 'Anomali berat',
-            },
-            {
-              'action': 'VANDALISM',
-              'severity': 'low',
-              'createdAt': DateTime.now()
-                  .subtract(const Duration(hours: 5))
-                  .toIso8601String(),
-              'description': 'Kamera buram',
-            },
-            {
-              'eventType': 'ALERT',
-              'severity': 'medium',
-              'occurredAt': DateTime.now()
-                  .subtract(const Duration(days: 2))
-                  .toIso8601String(),
-            },
+            event('FRAUD_DETECTED', 'Fraud terdeteksi', const Duration(minutes: 2)),
+            event('VANDALISM_DETECTED', 'Vandalisme terdeteksi', const Duration(hours: 5)),
+            event('SAFE_STATE_ENTERED', 'Mesin masuk safe state', const Duration(days: 2)),
           ],
         },
       ),
@@ -171,9 +166,16 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.textContaining('FRAUD_SUSPECTED'), findsWidgets);
-    expect(find.textContaining('Anomali berat'), findsOneWidget);
-    expect(find.textContaining('VANDALISM'), findsWidgets);
+    expect(find.text('Fraud terdeteksi'), findsOneWidget);
+    expect(find.text('Mesin X · 2 menit lalu'), findsOneWidget);
+    expect(find.text('Mesin X · 5 jam lalu'), findsOneWidget);
+    expect(find.text('Mesin X · 2 hari lalu'), findsOneWidget);
+    expect(find.byType(ReLoopCard), findsOneWidget);
+    expect(gradientsIn(tester), isEmpty);
+    // The server has no severity, so the app must not make one up.
+    for (final made in ['TINGGI', 'SEDANG', 'RENDAH']) {
+      expect(find.text(made), findsNothing);
+    }
   });
 
   testWidgets('audit mode filters logs to empty state', (tester) async {
@@ -470,7 +472,7 @@ void main() {
     expect(find.text('Coba lagi'), findsOneWidget);
   });
 
-  testWidgets('security STATUS AMAN when no incidents', (tester) async {
+  testWidgets('security shows zeros and an empty state when no incidents', (tester) async {
     await tester.binding.setSurfaceSize(const Size(800, 1600));
     when(() => mockApi.get('/api/mobile/audit-security')).thenAnswer(
       (_) async => Response(
@@ -499,8 +501,9 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('STATUS AMAN'), findsOneWidget);
-    expect(find.text('Tidak ada alert baru'), findsOneWidget);
+    expect(find.text('0'), findsNWidgets(4));
+    expect(emphasizedMetrics(tester), isEmpty);
+    expect(gradientsIn(tester), isEmpty);
     expect(find.text('Tidak ada alert keamanan'), findsOneWidget);
   });
 
@@ -541,8 +544,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
 
     final date = DateTime.now().subtract(const Duration(days: 30));
-    final expected = '${date.day}/${date.month}/${date.year}';
-    expect(find.text(expected), findsWidgets);
+    expect(
+      find.textContaining('${date.day}/${date.month}/${date.year}'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('security mode renders in dark mode', (tester) async {
@@ -593,64 +598,8 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('PERLU TINJAUAN'), findsOneWidget);
-  });
-
-  testWidgets('security critical severity and auth icons', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(800, 2000));
-    when(() => mockApi.get('/api/mobile/audit-security')).thenAnswer(
-      (_) async => Response(
-        requestOptions: RequestOptions(path: '/api/mobile/audit-security'),
-        data: {
-          'securitySummary': {
-            'alerts24h': 1,
-            'fraud7d': 0,
-            'vandalism7d': 0,
-            'affectedMachines7d': 1,
-          },
-          'securityEvents': [
-            {
-              'eventType': 'CRITICAL_BREACH',
-              'severity': 'critical',
-              'entityType': 'Machine',
-              'occurredAt': DateTime.now().toIso8601String(),
-              'note': 'Critical note',
-            },
-            {
-              'action': 'AUTH_LOGIN',
-              'severity': 'low',
-              'createdAt': DateTime.now()
-                  .subtract(const Duration(seconds: 10))
-                  .toIso8601String(),
-            },
-            {
-              'action': 'MACHINE_OFFLINE',
-              'severity': 'medium',
-              'createdAt': DateTime.now()
-                  .subtract(const Duration(minutes: 45))
-                  .toIso8601String(),
-            },
-          ],
-        },
-      ),
-    );
-
-    await tester.pumpWidget(
-      buildApp(
-        path: '/superadmin/security',
-        screen: const SuperadminSystemScreen(
-          title: 'Keamanan Sistem',
-          mode: SuperadminSystemMode.security,
-        ),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(find.textContaining('CRITICAL_BREACH'), findsWidgets);
-    expect(find.textContaining('Critical note'), findsOneWidget);
-    expect(find.textContaining('AUTH_LOGIN'), findsWidgets);
-    expect(find.textContaining('MACHINE_OFFLINE'), findsWidgets);
+    expect(emphasizedMetrics(tester), ['Alert 24 jam']);
+    expect(gradientsIn(tester), isEmpty);
   });
 
   testWidgets('audit filter empty category message', (tester) async {
