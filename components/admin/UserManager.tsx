@@ -15,6 +15,8 @@ import {
   type Column,
 } from "@/components/ui";
 import { Plus } from "@/components/ui/icons";
+import { ACCOUNT_STATUSES, ACCOUNT_STATUS_LABELS } from "@/lib/enum-labels";
+import { ROLE_LABELS, type AppRole } from "@/lib/roles";
 
 interface Option {
   id: string;
@@ -31,8 +33,7 @@ export interface UserRow {
   organizationName: string | null;
 }
 
-const ROLES = ["SUPERADMIN", "ADMIN", "PENGEPUL", "USER"] as const;
-const STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED"] as const;
+const ROLES = Object.keys(ROLE_LABELS) as AppRole[];
 
 export function UserManager({
   users,
@@ -130,7 +131,7 @@ export function UserManager({
         >
           {ROLES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {ROLE_LABELS[s]}
             </option>
           ))}
         </Select>
@@ -150,9 +151,9 @@ export function UserManager({
           compact
           className="min-w-[160px]"
         >
-          {STATUSES.map((s) => (
+          {ACCOUNT_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {ACCOUNT_STATUS_LABELS[s]}
             </option>
           ))}
         </Select>
@@ -195,12 +196,12 @@ export function UserManager({
                   <Select id="u-role" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}>
                     {ROLES.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {ROLE_LABELS[s]}
                       </option>
                     ))}
                   </Select>
                 </FormField>
-                <FormField label="Organisasi" htmlFor="u-org" hint="Wajib untuk ADMIN">
+                <FormField label="Organisasi" htmlFor="u-org" hint="Wajib untuk Admin Organisasi">
                   <Select id="u-org" value={form.organizationId} onChange={(e) => setForm((f) => ({ ...f, organizationId: e.target.value }))}>
                     <option value="">- Tidak ada -</option>
                     {organizations.map((o) => (

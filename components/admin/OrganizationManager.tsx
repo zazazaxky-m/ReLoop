@@ -15,6 +15,7 @@ import {
   type Column,
 } from "@/components/ui";
 import { Plus } from "@/components/ui/icons";
+import { ACCOUNT_STATUSES, ACCOUNT_STATUS_LABELS, ORGANIZATION_TYPES, organizationTypeLabel } from "@/lib/enum-labels";
 
 interface Option {
   id: string;
@@ -33,18 +34,6 @@ export interface OrgRow {
   machineRewardMode?: string;
 }
 
-const TYPES = [
-  "SCHOOL",
-  "CAMPUS",
-  "VILLAGE",
-  "TOURISM_SITE",
-  "OFFICE",
-  "COMMUNITY",
-  "WASTE_BANK",
-  "OTHER",
-] as const;
-
-const STATUSES = ["ACTIVE", "INACTIVE", "SUSPENDED"] as const;
 
 export function OrganizationManager({
   organizations,
@@ -126,7 +115,7 @@ export function OrganizationManager({
         <div>
           <p className="font-medium text-foreground">{r.name}</p>
           <p className="text-xs text-muted">
-            {r.type}
+            {organizationTypeLabel(r.type)}
             {r.regionName ? ` · ${r.regionName}` : ""}
           </p>
         </div>
@@ -164,9 +153,9 @@ export function OrganizationManager({
           compact
           className="min-w-[160px]"
         >
-          {STATUSES.map((s) => (
+          {ACCOUNT_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {s}
+              {ACCOUNT_STATUS_LABELS[s]}
             </option>
           ))}
         </Select>
@@ -201,9 +190,9 @@ export function OrganizationManager({
                 </FormField>
                 <FormField label="Tipe" htmlFor="o-type">
                   <Select id="o-type" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}>
-                    {TYPES.map((t) => (
+                    {ORGANIZATION_TYPES.map((t) => (
                       <option key={t} value={t}>
-                        {t}
+                        {organizationTypeLabel(t)}
                       </option>
                     ))}
                   </Select>

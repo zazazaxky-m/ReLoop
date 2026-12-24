@@ -8,7 +8,7 @@ export {
   CardFooter,
 } from "./Card";
 export { Badge, toneClasses, type Tone } from "./Badge";
-export { StatusBadge } from "./StatusBadge";
+export { StatusBadge, statusLabel } from "./StatusBadge";
 export { PageHeader } from "./PageHeader";
 export { MetricCard } from "./MetricCard";
 export { EmptyState } from "./EmptyState";

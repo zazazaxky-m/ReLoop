@@ -34,7 +34,7 @@ void main() {
           'organizationName': 'Bank Sampah A',
           'travelAgentName': 'Travel X',
           'bagCount': 8,
-          'complianceStatus': 'GOOD',
+          'complianceStatus': 'NON_COMPLIANT',
           'complianceScore': 92,
           'pickedUp': false,
         },
@@ -45,7 +45,7 @@ void main() {
           'organizationName': 'Bank Sampah A',
           'travelAgentName': null,
           'bagCount': 4,
-          'complianceStatus': 'GOOD',
+          'complianceStatus': 'COMPLIANT',
           'complianceScore': 80,
           'pickedUp': true,
         },
@@ -68,6 +68,10 @@ void main() {
     expect(find.text('Catat Pickup'), findsOneWidget);
     expect(find.text('Sudah dijemput'), findsOneWidget);
     expect(find.textContaining('Tas: 8'), findsOneWidget);
+    // Compliance as a labelled badge, not the raw enum.
+    expect(find.text('Tidak Patuh'), findsOneWidget);
+    expect(find.text('Patuh'), findsOneWidget);
+    expect(find.text('NON_COMPLIANT'), findsNothing);
   });
 
   testWidgets('records pickup successfully', (tester) async {

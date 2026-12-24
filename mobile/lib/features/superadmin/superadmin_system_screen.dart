@@ -236,14 +236,8 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
           text: 'Ringkasan ancaman',
         ),
         const SizedBox(height: 10),
-        GridView.count(
-          crossAxisCount: 2,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12,
-          crossAxisSpacing: 12,
-          childAspectRatio: 1.35,
-          children: [
+        // Rows sized to their content: a fixed-ratio grid overflowed on phones.
+        _MetricRows(children: [
             MetricCard(
               icon: Icons.notifications_active_outlined,
               label: 'Alert 24 jam',
@@ -274,8 +268,7 @@ class _SuperadminSystemScreenState extends State<SuperadminSystemScreen> {
               hint: 'Unit yang perlu dicek',
               tone: affectedMachines > 0 ? MetricTone.amber : MetricTone.teal,
             ),
-          ],
-        ),
+          ]),
         const SizedBox(height: 22),
         const _SectionLabel(
           icon: Icons.history_toggle_off_rounded,
@@ -1259,6 +1252,8 @@ class _SecurityEventTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = (data['eventType'] ?? data['action'] ?? 'Aktivitas')
         .toString();
+    // Label from the API (lib/security-events.ts, shared with the web).
+    final title = data['eventLabel']?.toString() ?? action;
     final entityType = data['entityType']?.toString();
     final machine = data['machine'] as Map<String, dynamic>?;
     final severity = (data['severity']?.toString() ?? 'medium').toLowerCase();
@@ -1368,7 +1363,7 @@ class _SecurityEventTile extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            action,
+                            title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -1634,3 +1629,30 @@ const _auditEntityLabels = {
   'WasteType': 'Jenis sampah',
   'Trip': 'Trip',
 };
+
+/// Two-up rows of metric cards whose height follows their content.
+class _MetricRows extends StatelessWidget {
+  const _MetricRows({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < children.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: children[i]),
+                const SizedBox(width: 12),
+                Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}

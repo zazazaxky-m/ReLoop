@@ -15,6 +15,7 @@ import {
   Select,
   type Column,
 } from "@/components/ui";
+import { REGION_TYPES, regionTypeLabel } from "@/lib/enum-labels";
 import { Plus } from "@/components/ui/icons";
 
 export interface RegionRow {
@@ -26,7 +27,6 @@ export interface RegionRow {
   orgCount: number;
 }
 
-const TYPES = ["PROVINCE", "REGENCY", "DISTRICT", "VILLAGE"] as const;
 
 export function RegionManager({
   regions,
@@ -77,7 +77,7 @@ export function RegionManager({
         </div>
       ),
     },
-    { key: "type", header: "Tipe", render: (r) => <Badge tone="info">{r.type}</Badge> },
+    { key: "type", header: "Tipe", render: (r) => <Badge tone="info">{regionTypeLabel(r.type)}</Badge> },
     { key: "children", header: "Sub-wilayah", render: (r) => r.childCount },
     { key: "orgs", header: "Organisasi", render: (r) => r.orgCount },
   ];
@@ -106,9 +106,9 @@ export function RegionManager({
               <div className="grid gap-4 sm:grid-cols-3">
                 <FormField label="Tipe" htmlFor="rg-type">
                   <Select id="rg-type" value={form.type} onChange={(e) => setForm((f) => ({ ...f, type: e.target.value }))}>
-                    {TYPES.map((t) => (
+                    {REGION_TYPES.map((t) => (
                       <option key={t} value={t}>
-                        {t}
+                        {regionTypeLabel(t)}
                       </option>
                     ))}
                   </Select>
@@ -121,7 +121,7 @@ export function RegionManager({
                     <option value="">- Tidak ada -</option>
                     {regions.map((r) => (
                       <option key={r.id} value={r.id}>
-                        {r.name} ({r.type})
+                        {r.name} ({regionTypeLabel(r.type)})
                       </option>
                     ))}
                   </Select>

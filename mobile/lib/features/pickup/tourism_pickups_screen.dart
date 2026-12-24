@@ -5,6 +5,7 @@ import '../../shared/widgets/reloop_card.dart';
 import '../../shared/widgets/reloop_button.dart';
 import '../../shared/widgets/skeleton_loading.dart';
 import '../../theme/colors.dart';
+import '../../shared/widgets/status_badge.dart';
 
 class TourismPickupsScreen extends StatefulWidget {
   const TourismPickupsScreen({super.key});
@@ -181,7 +182,7 @@ class _TourismPickupsScreenState extends State<TourismPickupsScreen> {
                 const SizedBox(width: 6),
                 _chip('Compliance: $complianceScore/100'),
                 const SizedBox(width: 6),
-                _chip(complianceStatus),
+                StatusBadge(statusKey: complianceStatus),
               ],
             ),
             const SizedBox(height: 12),

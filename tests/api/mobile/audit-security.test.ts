@@ -18,7 +18,9 @@ vi.mock('@/lib/rbac', () => ({
   },
 }));
 
-vi.mock('@/lib/security-events', () => ({
+vi.mock('@/lib/security-events', async (importOriginal) => ({
+  // keep the real label helper; stub the queries
+  ...(await importOriginal<typeof import('@/lib/security-events')>()),
   getSecurityEvents: vi.fn(),
   getSecuritySummary: vi.fn(),
 }));
@@ -44,7 +46,7 @@ describe('/api/mobile/audit-security GET', () => {
       { id: 'al2', actorId: null, action: 'USER_LOGIN', entityType: 'User' },
     ] as any);
     
-    vi.mocked(getSecurityEvents).mockResolvedValue([{ id: 'se1' }] as any);
+    vi.mocked(getSecurityEvents).mockResolvedValue([{ id: 'se1', eventType: 'VANDALISM_DETECTED' }] as any);
     vi.mocked(getSecuritySummary).mockResolvedValue({ alerts24h: 5 } as any);
     
     vi.mocked(prisma.user.findMany).mockResolvedValue([
@@ -63,6 +65,7 @@ describe('/api/mobile/audit-security GET', () => {
     expect(data.auditLogs[1]).toMatchObject({ actionLabel: 'Login', entityLabel: 'Pengguna' });
     
     expect(data.securityEvents).toHaveLength(1);
+    expect(data.securityEvents[0].eventLabel).toBe('Vandalisme terdeteksi');
     expect(data.securitySummary.alerts24h).toBe(5);
     
     expect(getSecurityEvents).toHaveBeenCalledWith(expect.objectContaining({

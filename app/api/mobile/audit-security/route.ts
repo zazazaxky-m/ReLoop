@@ -2,7 +2,7 @@ import { auditActionLabel, auditEntityLabel } from "@/lib/audit-labels";
 import { prisma } from "@/lib/prisma";
 import { handleApiError, jsonOk } from "@/lib/api";
 import { requireApiUser } from "@/lib/rbac";
-import { getSecurityEvents, getSecuritySummary } from "@/lib/security-events";
+import { getSecurityEvents, getSecuritySummary, securityEventLabel } from "@/lib/security-events";
 import { displayUsers } from "@/lib/display-user";
 
 export async function GET(req: Request) {
@@ -50,7 +50,7 @@ export async function GET(req: Request) {
 
     return jsonOk({
       auditLogs: enrichedLogs,
-      securityEvents,
+      securityEvents: securityEvents.map((e) => ({ ...e, eventLabel: securityEventLabel(e.eventType) })),
       securitySummary,
     });
   } catch (error) {

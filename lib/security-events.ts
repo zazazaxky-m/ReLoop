@@ -7,6 +7,21 @@ export const SECURITY_EVENT_TYPES = [
   "SAFE_STATE_ENTERED",
 ] as const;
 
+/** Indonesian names of the security event types, shared by the web list and
+ * the mobile app (/api/mobile/audit-security sends them as eventLabel). */
+export const SECURITY_EVENT_LABELS: Record<string, string> = {
+  FRAUD_DETECTED: "Fraud terdeteksi",
+  VANDALISM_DETECTED: "Vandalisme terdeteksi",
+  SAFE_STATE_ENTERED: "Mesin masuk safe state",
+};
+
+export function securityEventLabel(type: string): string {
+  const known = SECURITY_EVENT_LABELS[type];
+  if (known) return known;
+  const words = type.toLowerCase().split("_").filter(Boolean).join(" ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export type SecurityEventRow = {
   id: string;
   eventType: string;

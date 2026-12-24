@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, FormField, Input, Select, Textarea } from "@/components/ui";
+import { Button, FormField, Input, Select, Textarea, statusLabel } from "@/components/ui";
 
 interface Option {
   id: string;
@@ -188,7 +188,7 @@ export function MachineForm({
           >
             {STATUSES.map((s) => (
               <option key={s} value={s}>
-                {s}
+                {statusLabel(s)}
               </option>
             ))}
           </Select>

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
-import { getSecurityEvents, getDepositReviewQueue, getSecuritySummary } from '@/lib/security-events';
+import { getSecurityEvents, getDepositReviewQueue, getSecuritySummary, securityEventLabel, SECURITY_EVENT_TYPES } from '@/lib/security-events';
 import { prisma } from '@/lib/prisma';
 
 vi.mock('@/lib/prisma', () => ({
@@ -153,5 +153,16 @@ describe('security-events', () => {
       expect(summary.vandalism7d).toBe(2);
       expect(summary.affectedMachines7d).toBe(2);
     });
+  });
+});
+
+describe('securityEventLabel', () => {
+  it.each(SECURITY_EVENT_TYPES)('labels %s in Indonesian', (type) => {
+    expect(securityEventLabel(type)).not.toContain('_');
+  });
+
+  it('labels vandalism and keeps unknown types readable', () => {
+    expect(securityEventLabel('VANDALISM_DETECTED')).toBe('Vandalisme terdeteksi');
+    expect(securityEventLabel('SOMETHING_NEW')).toBe('Something new');
   });
 });

@@ -54,6 +54,7 @@ void main() {
   Widget buildApp({
     required String path,
     required Widget screen,
+    double textScale = 0.85,
   }) {
     return MultiProvider(
       providers: [
@@ -61,7 +62,7 @@ void main() {
         Provider<ApiClient>.value(value: mockApi),
       ],
       child: MediaQuery(
-        data: const MediaQueryData(textScaleFactor: 0.85),
+        data: MediaQueryData(textScaler: TextScaler.linear(textScale)),
         child: MaterialApp.router(
           routerConfig: GoRouter(
             initialLocation: path,
@@ -1126,5 +1127,49 @@ void main() {
     // Entity filter chips are readable too.
     expect(find.widgetWithText(FilterChip, 'Sesi setor'), findsOneWidget);
     expect(find.widgetWithText(FilterChip, 'DepositSession'), findsNothing);
+  });
+
+  testWidgets('security metrics fit a phone and events are labelled', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(411, 1400));
+    when(() => mockApi.get('/api/mobile/audit-security')).thenAnswer(
+      (_) async => Response(
+        requestOptions: RequestOptions(path: '/api/mobile/audit-security'),
+        data: {
+          'auditLogs': [],
+          'securitySummary': {'alerts24h': 2, 'fraud7d': 2, 'vandalism7d': 1},
+          'securityEvents': [
+            {
+              'id': 'e1',
+              'eventType': 'VANDALISM_DETECTED',
+              'eventLabel': 'Vandalisme terdeteksi',
+              'occurredAt': DateTime.now().toIso8601String(),
+              'machine': {'name': 'Mesin Alun-alun', 'machineCode': 'RLP-002'},
+            },
+          ],
+        },
+      ),
+    );
+    // This file hides overflow errors globally; record them here instead.
+    final overflows = <String>[];
+    final hidden = FlutterError.onError;
+    FlutterError.onError = (details) {
+      final m = details.exceptionAsString();
+      if (m.contains('overflowed')) overflows.add(m);
+    };
+
+    await tester.pumpWidget(
+      buildApp(
+        path: '/superadmin/security',
+        screen: const SuperadminSystemScreen(title: 'Log Keamanan', mode: SuperadminSystemMode.security),
+        textScale: 1,
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    FlutterError.onError = hidden;
+
+    expect(overflows, isEmpty);
+    expect(find.text('Vandalisme terdeteksi'), findsOneWidget);
+    expect(find.text('VANDALISM_DETECTED'), findsNothing);
   });
 }

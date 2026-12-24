@@ -195,8 +195,10 @@ class _BottomItem extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 180),
+            // Same pill as the user bar; a 42px-tall active icon overflowed
+            // the 60px bar by a pixel at the default text size.
             width: active ? 42 : 36,
-            height: active ? 42 : 34,
+            height: 34,
             decoration: BoxDecoration(
               color: active ? context.reloopBrandSoft : Colors.transparent,
               borderRadius: BorderRadius.circular(12),

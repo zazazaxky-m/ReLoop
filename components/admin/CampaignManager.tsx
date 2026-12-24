@@ -16,6 +16,7 @@ import {
   StatusBadge,
   Textarea,
   type Column,
+  statusLabel,
 } from "@/components/ui";
 import { Plus } from "@/components/ui/icons";
 import { formatDate, formatRupiah } from "@/lib/format";
@@ -407,7 +408,7 @@ export function CampaignManager({
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
-                        {s}
+                        {statusLabel(s)}
                       </option>
                     ))}
                   </Select>

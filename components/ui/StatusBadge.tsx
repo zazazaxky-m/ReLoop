@@ -121,6 +121,11 @@ function humanize(status: string) {
     .join(" ");
 }
 
+/** Indonesian label for a status value, the same wording the badge shows. */
+export function statusLabel(status: string): string {
+  return REGISTRY[status]?.label ?? humanize(status);
+}
+
 export function StatusBadge({
   status,
   className,

@@ -1,13 +1,8 @@
 import Link from "next/link";
 import { AlertTriangle, ShieldCheck } from "@/components/ui/icons";
 import { formatDateTime } from "@/lib/format";
-import type { SecurityEventRow } from "@/lib/security-events";
+import { securityEventLabel, type SecurityEventRow } from "@/lib/security-events";
 
-const labels: Record<string, string> = {
-  FRAUD_DETECTED: "Fraud terdeteksi",
-  VANDALISM_DETECTED: "Vandalisme terdeteksi",
-  SAFE_STATE_ENTERED: "Mesin masuk safe state",
-};
 
 function detail(payload: Record<string, unknown> | null) {
   if (!payload) return "Tidak ada detail tambahan";
@@ -54,7 +49,7 @@ export function SecurityEventList({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-semibold text-foreground">
-                  {labels[event.eventType] ?? event.eventType}
+                  {securityEventLabel(event.eventType)}
                 </p>
                 <p className="text-sm text-muted">
                   {event.machine.machineCode} · {event.machine.name}
