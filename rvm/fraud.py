@@ -14,6 +14,8 @@ from .states import iso_now
 class RvmFraudMixin:
     def report_fraud(self, reason: str, payload: dict[str, Any]) -> None:
         self._safe_all_stop()
+        # An accepted item pulled back keeps the gate shut.
+        self._reopen_gate_when_clear = False
         self._set_alert("FRAUD", reason, "WARNING", payload)
         if self.config.camera_capture_security_events:
             self._capture_camera_evidence("FRAUD", reason, self.session_id())

@@ -26,8 +26,8 @@ keselamatan lokal aktif. Kontraknya:
 
 - **Guard per output.** Setiap pembukaan input gate, conveyor dan compactor
   (aktivasi lease, `OPEN_GATE`, `RESUME_OPERATION`, reset, gate dibuka ulang
-  setelah item ditolak, conveyor/compactor saat item diterima, serta jog di
-  panel maintenance) membaca sensor terbaru lalu memeriksa interlock dan
+  setelah item diterima atau ditolak, conveyor/compactor saat item diterima,
+  serta jog di panel maintenance) membaca sensor terbaru lalu memeriksa interlock dan
   menulis output dalam satu critical section di bawah RLock controller
   (`RvmController.try_open_input_gate(reason)`,
   `RvmController.actuation_block_reason(snapshot)`). Loop kontrol memegang
@@ -37,6 +37,20 @@ keselamatan lokal aktif. Kontraknya:
   conveyor di titik penerimaan, mesin mengirim `ITEM_REJECTED`
   (`reason: ACTUATION_BLOCKED`, `blockedBy: <alasan>`) dan tidak pernah
   mengirim `ITEM_ACCEPTED_POINT` maupun menjalankan compactor untuk item itu.
+- **Gate untuk item berikutnya.** Setelah item diterima, gate dibuka lagi
+  (lewat guard yang sama) begitu item beam dan acceptance beam kosong. Gate
+  tetap tertutup bila item ditarik kembali (`REVERSE_MOTION`), bound sesi
+  habis, atau sesi sudah berakhir.
+- **Bin penuh saat item diproses.** Item di chamber diputuskan lebih dulu:
+  conveyor ditolak guard, item dikirim sebagai `ITEM_REJECTED`
+  (`ACTUATION_BLOCKED`, `blockedBy: MACHINE_FULL`) tanpa fraud, lalu mesin
+  menjadi `FULL` pada tick berikutnya.
+- **Item beam yang berkedip** selama `PROCESSING` adalah item yang sama, bukan
+  item baru dan bukan fraud.
+- **Sesi yang berakhir sendiri.** Lease habis di mesin lebih dulu
+  (`SYNC_PENDING`); poll berikutnya yang menjawab "tidak ada sesi"
+  mengembalikan mesin ke `IDLE` dengan QR baru. Selama server tidak
+  terjangkau, mesin tetap `SYNC_PENDING`.
 - **Kondisi yang memblokir:** gangguan output yang belum teratasi (stop
   terakhir gagal), service panel atau pintu kolektor terbuka,
   suhu ≥ `max_temperature_c`, getaran ≥ `vibration_threshold_g`, kamera
