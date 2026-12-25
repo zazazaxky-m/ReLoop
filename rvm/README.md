@@ -467,6 +467,9 @@ hanya dapat dibuka oleh SUPERADMIN melalui detail mesin. Frame startup diberi
 masa pemanasan dan anomali harus muncul beberapa frame berturut-turut untuk
 mencegah alarm kamera tertutup yang palsu.
 
+Bukti yang filenya sudah dihapus retensi sebelum sempat terkirim dikeluarkan
+dari antrean dan dicatat di `audit` sebagai `CAMERA_CAPTURE_LOST`.
+
 ## Menjalankan
 
 ```powershell

@@ -731,7 +731,14 @@ class SyncTest(unittest.TestCase):
                 "imagePath": str(Path(tmp) / "missing.jpg"), "facePaths": [],
                 "faceCount": 0, "personDetected": False, "occurredAt": iso_now(),
             })
+            w.online = True
             self.assertFalse(w.flush_captures())
+            # A file that is gone can never be sent: it leaves the queue (with
+            # an audit trail) and says nothing about the connection.
+            self.assertEqual(db.capture_queue_depth(), 0)
+            self.assertTrue(w.online)
+            lost = db._conn.execute("SELECT data_json FROM audit WHERE action='CAMERA_CAPTURE_LOST'").fetchall()
+            self.assertEqual([json.loads(row["data_json"])["id"] for row in lost], ["c2"])
             db.close()
 
     def test_flush_captures_http_error(self):

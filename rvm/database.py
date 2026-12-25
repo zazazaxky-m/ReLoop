@@ -517,6 +517,20 @@ class EdgeDatabase:
                 (attempts, time.time() + delay, error[:500], db_id),
             )
 
+    def drop_lost_capture(self, capture: dict[str, Any]) -> None:
+        """Removes a queued capture whose image no longer exists (retention or
+        max_local_captures removed it before it was sent): it can never be
+        delivered. What was lost stays in the audit table."""
+        lost = {"id": capture["localCaptureId"], **{
+            key: capture[key] for key in ("kind", "reason", "sessionId", "occurredAt", "attempts")
+        }}
+        with self._lock, self._conn:
+            self._conn.execute("DELETE FROM capture_outbox WHERE id=? AND sent_at IS NULL", (capture["db_id"],))
+            self._conn.execute(
+                "INSERT INTO audit(action,data_json,created_at) VALUES(?,?,?)",
+                ("CAMERA_CAPTURE_LOST", json.dumps(lost, separators=(",", ":")), time.time()),
+            )
+
     def capture_queue_depth(self) -> int:
         with self._lock:
             row = self._conn.execute(
