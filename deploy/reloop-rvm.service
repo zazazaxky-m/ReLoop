@@ -18,6 +18,10 @@ ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/lib/reloop /var/log/reloop
 Environment=PYTHONUNBUFFERED=1
+# lgpio (gpiozero) creates its pipes here; the working directory is read-only.
+Environment=LG_WD=/tmp
+# RVM_ENV, RVM_SERVER_URL and RVM_MACHINE_SECRET for --env prod.
+EnvironmentFile=-/etc/reloop/rvm.env
 
 [Install]
 WantedBy=multi-user.target

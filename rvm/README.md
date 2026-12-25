@@ -527,6 +527,20 @@ Kontrol simulator otomatis disembunyikan pada mesin GPIO fisik.
 
 Lihat `deploy/` untuk service Windows/Linux dan launcher Chromium.
 
+### Instalasi Linux
+
+```bash
+sudo deploy/install-linux.sh
+```
+
+Membutuhkan Python 3.11+. Skrip membuat user sistem `reloop` (dengan akses
+`gpio`, `i2c` dan `video` bila grupnya ada), memasang runtime ke `/opt/reloop`,
+dan menyimpan data di `/var/lib/reloop`, satu-satunya lokasi data yang boleh
+ditulis service. `/etc/reloop/rvm.json` dan `/etc/reloop/rvm.env` hanya dibuat
+bila belum ada, sehingga skrip yang sama dipakai untuk upgrade. Untuk mode
+`prod`, isi ketiga variabel di `rvm.env`. Mesin yang dipasang dengan skrip lama:
+pastikan `database_path`, `camera_evidence_dir` dan `media_cache_dir` di
+`rvm.json` menunjuk ke `/var/lib/reloop`.
 
 ## Playlist iklan lokal
 
