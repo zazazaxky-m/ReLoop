@@ -1126,12 +1126,16 @@ class MainTest(unittest.TestCase):
                 rvm_main.main()
 
     def test_main_prod_ok(self):
-        cfg = RvmConfig(machine_secret="x", camera_enabled=False)
+        # The shipped config still has machine_secret CHANGE_ME: in prod the
+        # secret comes from the environment only.
+        example = Path(rvm_main.__file__).with_name("config.example.json")
+        configs = []
         signals = {}
 
         class FakeController:
             def __init__(self, c):
                 self.config = c
+                configs.append(c)
             def start(self):
                 pass
             def stop(self):
@@ -1145,16 +1149,20 @@ class MainTest(unittest.TestCase):
                 pass
             def stop(self):
                 pass
-        with mock.patch("rvm.main.RvmConfig.load", staticmethod(lambda p: cfg)), \
-             mock.patch("rvm.main.RvmController", FakeController), \
+        with mock.patch("rvm.main.RvmController", FakeController), \
              mock.patch("rvm.main.LocalApiServer", FakeApi), \
              mock.patch("rvm.main.signal.signal", lambda s, h: signals.__setitem__(s, h)), \
-             mock.patch.object(sys, "argv", ["main", "--env", "prod"]), \
+             mock.patch.object(sys, "argv", ["main", "--env", "prod", "--config", str(example)]), \
              mock.patch("rvm.main.os.getenv", lambda k, d=None: {"RVM_SERVER_URL": "http://x", "RVM_MACHINE_SECRET": "s"}.get(k, d)):
             rvm_main.main()
             signals[signal.SIGINT](None, None)
-        self.assertEqual(cfg.server_url, "http://x")
-        self.assertEqual(cfg.machine_secret, "s")
+        self.assertEqual([(c.server_url, c.machine_secret) for c in configs], [("http://x", "s")])
+
+    def test_main_dev_refuses_the_placeholder_secret(self):
+        example = Path(rvm_main.__file__).with_name("config.example.json")
+        with mock.patch.object(sys, "argv", ["main", "--env", "dev", "--config", str(example)]):
+            with self.assertRaises(ValueError):
+                rvm_main.main()
 
 
 if __name__ == "__main__":

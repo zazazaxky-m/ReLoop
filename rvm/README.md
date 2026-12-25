@@ -502,6 +502,9 @@ $env:RVM_MACHINE_SECRET="<secret-mesin-dari-superadmin>"
 python -m rvm.main
 ```
 
+Di mode `prod` kedua nilai itu menggantikan `server_url` dan `machine_secret`
+di file config, jadi `machine_secret` di sana boleh tetap `CHANGE_ME`.
+
 Proses akan gagal start (`SystemExit`) jika `--env prod` dipakai tanpa kedua
 variabel tersebut. Jika secret produksi lama pernah tercatat di source
 control, rotasi melalui **Superadmin → Mesin → Detail → Rotate Secret**
