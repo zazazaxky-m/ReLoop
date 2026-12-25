@@ -17,8 +17,6 @@ def main() -> None:
     parser.add_argument("--env", choices=["dev", "prod"], default=os.getenv("RVM_ENV", "dev"), help="Environment mode (dev/prod)")
     args = parser.parse_args()
     
-    config = RvmConfig.load(args.config)
-
     if args.env == "prod":
         server_url = os.getenv("RVM_SERVER_URL")
         machine_secret = os.getenv("RVM_MACHINE_SECRET")
@@ -28,8 +26,11 @@ def main() -> None:
                 "variable saat --env prod. Jangan menaruh secret produksi di source code; "
                 "isi nilai ini melalui environment atau secret manager pada mesin deploy."
             )
-        config.server_url = server_url
-        config.machine_secret = machine_secret
+        config = RvmConfig.load(
+            args.config, {"server_url": server_url, "machine_secret": machine_secret}
+        )
+    else:
+        config = RvmConfig.load(args.config)
 
     controller = RvmController(config)
     assets = Path(__file__).resolve().parent / "web"

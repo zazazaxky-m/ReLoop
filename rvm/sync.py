@@ -279,11 +279,14 @@ class SyncWorker:
         rows = self.db.pending_captures(2)
         all_sent = True
         for row in rows:
+            scene_path = Path(row["imagePath"])
+            if not scene_path.is_file():
+                all_sent = False
+                logger.warning("camera evidence %s is gone; removed from the queue", scene_path)
+                self.db.drop_lost_capture(row)
+                continue
             try:
-                scene_path = Path(row["imagePath"])
                 face_paths = [Path(value) for value in row["facePaths"]]
-                if not scene_path.is_file():
-                    raise FileNotFoundError(f"Bukti kamera tidak ditemukan: {scene_path}")
                 payload = {
                     "machineCode": self.config.machine_code,
                     "localCaptureId": row["localCaptureId"],

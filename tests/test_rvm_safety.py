@@ -1676,6 +1676,26 @@ class BootOutputsTest(SafetyAssertions):
                 finally:
                     second.stop()
 
+    def test_a_poll_in_flight_cannot_open_the_gate_during_shutdown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            controller = make_controller(tmp)
+            polling, answer = threading.Event(), threading.Event()
+
+            def fetch_machine_session():
+                polling.set()
+                answer.wait(3)
+                return {"lease": signed_lease(), "session": {}}
+
+            controller.sync.fetch_machine_session = fetch_machine_session
+            controller.sync.fetch_remote_command = lambda: None
+            controller.sync.start = lambda: None
+            # The server answers right after stop() has turned the outputs off.
+            controller.camera.stop = answer.set
+            controller.start()
+            self.assertTrue(polling.wait(3))
+            controller.stop()
+            self.assert_outputs_off(controller)
+
 
 if __name__ == "__main__":
     unittest.main()

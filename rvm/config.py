@@ -7,6 +7,10 @@ from pathlib import Path
 from typing import Any
 from dataclasses import field
 
+# Made absolute when the file is loaded: lgpio changes the working directory of
+# the process later on (LG_WD in deploy/reloop-rvm.service).
+PATH_FIELDS = ("database_path", "camera_evidence_dir", "media_cache_dir", "camera_classifier_model")
+
 
 @dataclass(slots=True)
 class RvmConfig:
@@ -62,10 +66,17 @@ class RvmConfig:
     media_max_cache_mb: int = 1024
 
     @classmethod
-    def load(cls, path: str | Path) -> "RvmConfig":
-        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    def load(cls, path: str | Path, overrides: dict[str, Any] | None = None) -> "RvmConfig":
+        """The config file with `overrides` (environment values) on top. The
+        result is validated, so a value the environment replaces may still be
+        a placeholder in the file."""
+        raw = {**json.loads(Path(path).read_text(encoding="utf-8")), **(overrides or {})}
         allowed = {item.name for item in fields(cls)}
         config = cls(**{key: value for key, value in raw.items() if key in allowed})
+        for name in PATH_FIELDS:
+            value = getattr(config, name)
+            if value:  # an empty classifier model means none
+                setattr(config, name, str(Path(value).absolute()))
         config.validate()
         return config
 

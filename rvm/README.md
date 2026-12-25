@@ -26,8 +26,8 @@ keselamatan lokal aktif. Kontraknya:
 
 - **Guard per output.** Setiap pembukaan input gate, conveyor dan compactor
   (aktivasi lease, `OPEN_GATE`, `RESUME_OPERATION`, reset, gate dibuka ulang
-  setelah item ditolak, conveyor/compactor saat item diterima, serta jog di
-  panel maintenance) membaca sensor terbaru lalu memeriksa interlock dan
+  setelah item diterima atau ditolak, conveyor/compactor saat item diterima,
+  serta jog di panel maintenance) membaca sensor terbaru lalu memeriksa interlock dan
   menulis output dalam satu critical section di bawah RLock controller
   (`RvmController.try_open_input_gate(reason)`,
   `RvmController.actuation_block_reason(snapshot)`). Loop kontrol memegang
@@ -37,6 +37,23 @@ keselamatan lokal aktif. Kontraknya:
   conveyor di titik penerimaan, mesin mengirim `ITEM_REJECTED`
   (`reason: ACTUATION_BLOCKED`, `blockedBy: <alasan>`) dan tidak pernah
   mengirim `ITEM_ACCEPTED_POINT` maupun menjalankan compactor untuk item itu.
+- **Gate untuk item berikutnya.** Setelah item diterima, gate dibuka lagi
+  (lewat guard yang sama) begitu item beam dan acceptance beam kosong. Gate
+  tetap tertutup bila item ditarik kembali (`REVERSE_MOTION`), bound sesi
+  habis, atau sesi sudah berakhir.
+- **Bin penuh saat item diproses.** Item di chamber diputuskan lebih dulu:
+  conveyor ditolak guard, item dikirim sebagai `ITEM_REJECTED`
+  (`ACTUATION_BLOCKED`, `blockedBy: MACHINE_FULL`) tanpa fraud, lalu mesin
+  menjadi `FULL` pada tick berikutnya.
+- **Bin penuh saat maintenance.** `MAINTENANCE` tidak ditimpa `FULL`, sehingga
+  teknisi dapat bekerja pada bin yang penuh. Setelah `RESUME_OPERATION` mesin
+  menjadi `FULL` lagi bila bin masih penuh.
+- **Item beam yang berkedip** selama `PROCESSING` adalah item yang sama, bukan
+  item baru dan bukan fraud.
+- **Sesi yang berakhir sendiri.** Lease habis di mesin lebih dulu
+  (`SYNC_PENDING`); poll berikutnya yang menjawab "tidak ada sesi"
+  mengembalikan mesin ke `IDLE` dengan QR baru. Selama server tidak
+  terjangkau, mesin tetap `SYNC_PENDING`.
 - **Kondisi yang memblokir:** gangguan output yang belum teratasi (stop
   terakhir gagal), service panel atau pintu kolektor terbuka,
   suhu ≥ `max_temperature_c`, getaran ≥ `vibration_threshold_g`, kamera
@@ -119,6 +136,9 @@ keselamatan lokal aktif. Kontraknya:
   ditolak (`output gagal dimatikan`). Setelah stop berhasil, latch tetap ada
   sampai reset operator yang tervalidasi. `STOP_ALL`, `ENTER_MAINTENANCE` dan
   `RESUME_OPERATION` yang stop-nya gagal dilaporkan gagal ke superadmin.
+- **Shutdown.** `stop()` mematikan output lalu menolak semua pembukaan
+  berikutnya (`SHUTTING_DOWN`), sehingga jawaban server yang datang terlambat
+  tidak membuka gate.
 - **Error tidak mematikan loop.** Loop kontrol dan loop sesi mencatat error di
   log lalu berlanjut dengan backoff (kontrol ≤ 1 s, sesi ≤ 30 s). Error pada
   tick kontrol me-latch `SAFE_STATE` (`CONTROL_LOOP_ERROR`); bila mesin sudah
@@ -192,6 +212,10 @@ dan dikirim batch ke `POST /api/machine-events` (HMAC). Respons protokol v2
   akan menghitung jawaban `TEMPORARY_FAILURE` untuk event yang hanya tertahan,
   sehingga seluruh sesi itu dapat ikut masuk dead-letter dan perlu dikirim
   ulang teknisi.
+- **Level isi bin.** `FILL_LEVEL_UPDATED` dikirim bila level berubah minimal 2
+  poin dari yang terakhir dilaporkan, paling sering tiap 10 detik; mencapai
+  `max_fill_percent` selalu langsung dikirim. Heartbeat membawa level terbaru,
+  jadi noise sensor ultrasonik tidak memenuhi antrean.
 - **Batas waktu tetap.** Satu `flush_once` tetap satu request HTTP dengan
   timeout 5 s, sehingga angka latensi `STOP_ALL` di atas tidak berubah.
 - **Loop sinkronisasi tidak pernah berhenti.** Body respons yang terpotong
@@ -443,6 +467,9 @@ hanya dapat dibuka oleh SUPERADMIN melalui detail mesin. Frame startup diberi
 masa pemanasan dan anomali harus muncul beberapa frame berturut-turut untuk
 mencegah alarm kamera tertutup yang palsu.
 
+Bukti yang filenya sudah dihapus retensi sebelum sempat terkirim dikeluarkan
+dari antrean dan dicatat di `audit` sebagai `CAMERA_CAPTURE_LOST`.
+
 ## Menjalankan
 
 ```powershell
@@ -475,6 +502,9 @@ $env:RVM_MACHINE_SECRET="<secret-mesin-dari-superadmin>"
 python -m rvm.main
 ```
 
+Di mode `prod` kedua nilai itu menggantikan `server_url` dan `machine_secret`
+di file config, jadi `machine_secret` di sana boleh tetap `CHANGE_ME`.
+
 Proses akan gagal start (`SystemExit`) jika `--env prod` dipakai tanpa kedua
 variabel tersebut. Jika secret produksi lama pernah tercatat di source
 control, rotasi melalui **Superadmin → Mesin → Detail → Rotate Secret**
@@ -497,6 +527,20 @@ Kontrol simulator otomatis disembunyikan pada mesin GPIO fisik.
 
 Lihat `deploy/` untuk service Windows/Linux dan launcher Chromium.
 
+### Instalasi Linux
+
+```bash
+sudo deploy/install-linux.sh
+```
+
+Membutuhkan Python 3.11+. Skrip membuat user sistem `reloop` (dengan akses
+`gpio`, `i2c` dan `video` bila grupnya ada), memasang runtime ke `/opt/reloop`,
+dan menyimpan data di `/var/lib/reloop`, satu-satunya lokasi data yang boleh
+ditulis service. `/etc/reloop/rvm.json` dan `/etc/reloop/rvm.env` hanya dibuat
+bila belum ada, sehingga skrip yang sama dipakai untuk upgrade. Untuk mode
+`prod`, isi ketiga variabel di `rvm.env`. Mesin yang dipasang dengan skrip lama:
+pastikan `database_path`, `camera_evidence_dir` dan `media_cache_dir` di
+`rvm.json` menunjuk ke `/var/lib/reloop`.
 
 ## Playlist iklan lokal
 

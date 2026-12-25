@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -659,6 +660,34 @@ class CameraFullTest(unittest.TestCase):
                 finally:
                     w.stop()
             self.assertIn("CAMERA_DEPENDENCY_MISSING", alerts)
+
+
+
+class ConfigPathTest(unittest.TestCase):
+    def test_relative_paths_survive_a_later_change_of_the_working_directory(self):
+        # lgpio changes the working directory of the process (LG_WD).
+        before = Path.cwd()
+        self.addCleanup(os.chdir, before)
+        with tempfile.TemporaryDirectory() as start, tempfile.TemporaryDirectory() as later:
+            Path(start, "rvm.json").write_text(json.dumps({
+                "machine_secret": "x", "database_path": "data/rvm.db", "camera_evidence_dir": "data/evidence",
+                "media_cache_dir": "/srv/media", "camera_classifier_model": "models/waste.onnx",
+            }), encoding="utf-8")
+            os.chdir(start)
+            root = Path.cwd()
+            config = RvmConfig.load("rvm.json")
+            os.chdir(later)
+            self.assertEqual(Path(config.database_path).absolute(), root / "data/rvm.db")
+            self.assertEqual(Path(config.camera_evidence_dir).absolute(), root / "data/evidence")
+            self.assertEqual(Path(config.camera_classifier_model).absolute(), root / "models/waste.onnx")
+            self.assertEqual(config.media_cache_dir, "/srv/media")
+            os.chdir(before)
+
+    def test_an_empty_classifier_model_stays_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "rvm.json")
+            path.write_text('{"machine_secret": "x", "camera_classifier_model": ""}', encoding="utf-8")
+            self.assertEqual(RvmConfig.load(path).camera_classifier_model, "")
 
 
 if __name__ == "__main__":
