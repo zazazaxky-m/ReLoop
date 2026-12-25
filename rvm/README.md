@@ -45,6 +45,9 @@ keselamatan lokal aktif. Kontraknya:
   conveyor ditolak guard, item dikirim sebagai `ITEM_REJECTED`
   (`ACTUATION_BLOCKED`, `blockedBy: MACHINE_FULL`) tanpa fraud, lalu mesin
   menjadi `FULL` pada tick berikutnya.
+- **Bin penuh saat maintenance.** `MAINTENANCE` tidak ditimpa `FULL`, sehingga
+  teknisi dapat bekerja pada bin yang penuh. Setelah `RESUME_OPERATION` mesin
+  menjadi `FULL` lagi bila bin masih penuh.
 - **Item beam yang berkedip** selama `PROCESSING` adalah item yang sama, bukan
   item baru dan bukan fraud.
 - **Sesi yang berakhir sendiri.** Lease habis di mesin lebih dulu
@@ -133,6 +136,9 @@ keselamatan lokal aktif. Kontraknya:
   ditolak (`output gagal dimatikan`). Setelah stop berhasil, latch tetap ada
   sampai reset operator yang tervalidasi. `STOP_ALL`, `ENTER_MAINTENANCE` dan
   `RESUME_OPERATION` yang stop-nya gagal dilaporkan gagal ke superadmin.
+- **Shutdown.** `stop()` mematikan output lalu menolak semua pembukaan
+  berikutnya (`SHUTTING_DOWN`), sehingga jawaban server yang datang terlambat
+  tidak membuka gate.
 - **Error tidak mematikan loop.** Loop kontrol dan loop sesi mencatat error di
   log lalu berlanjut dengan backoff (kontrol ≤ 1 s, sesi ≤ 30 s). Error pada
   tick kontrol me-latch `SAFE_STATE` (`CONTROL_LOOP_ERROR`); bila mesin sudah
@@ -206,6 +212,10 @@ dan dikirim batch ke `POST /api/machine-events` (HMAC). Respons protokol v2
   akan menghitung jawaban `TEMPORARY_FAILURE` untuk event yang hanya tertahan,
   sehingga seluruh sesi itu dapat ikut masuk dead-letter dan perlu dikirim
   ulang teknisi.
+- **Level isi bin.** `FILL_LEVEL_UPDATED` dikirim bila level berubah minimal 2
+  poin dari yang terakhir dilaporkan, paling sering tiap 10 detik; mencapai
+  `max_fill_percent` selalu langsung dikirim. Heartbeat membawa level terbaru,
+  jadi noise sensor ultrasonik tidak memenuhi antrean.
 - **Batas waktu tetap.** Satu `flush_once` tetap satu request HTTP dengan
   timeout 5 s, sehingga angka latensi `STOP_ALL` di atas tidak berubah.
 - **Loop sinkronisasi tidak pernah berhenti.** Body respons yang terpotong

@@ -29,6 +29,12 @@ from .sync import LAST_SUCCESS_KEY, SyncWorker
 
 logger = logging.getLogger(__name__)
 
+# FILL_LEVEL_UPDATED is sent for a change of at least this many points, at
+# most this often; reaching max_fill_percent is always sent at once. The
+# heartbeat carries the exact level in between.
+FILL_REPORT_STEP_PERCENT = 2
+FILL_REPORT_INTERVAL_SECONDS = 10.0
+
 INVALID_DEAD_LETTER_IDS = "ID event tidak valid: kirim daftar ID event berupa angka positif"
 
 
@@ -60,6 +66,10 @@ class RvmController(RvmFraudMixin, RvmRemoteMixin, RvmSimulationMixin):
         self._lease_thread: threading.Thread | None = None
         self._remote_thread: threading.Thread | None = None
         self._last = SensorSnapshot()
+        self._reported_fill = self._last.fill_percent
+        self._fill_reported_at = float("-inf")
+        # Set once by stop(): no output may be opened from then on.
+        self._stopping = False
         self._last_heartbeat = 0.0
         self._last_lease_poll = 0.0
         # (sessionId, reason) of the last refused renewal already audited: the
@@ -124,7 +134,13 @@ class RvmController(RvmFraudMixin, RvmRemoteMixin, RvmSimulationMixin):
 
     def stop(self) -> None:
         self.running = False
+        # Same order as STOP_ALL: off at once, then again under the lock, so a
+        # write already in flight cannot survive. A poll that answers later is
+        # refused by _guarded_output.
+        self._stopping = True
         self._safe_all_stop()
+        with self._lock:
+            self._safe_all_stop()
         self.camera.stop()
         self.sync.stop()
         if self._loop:
@@ -343,11 +359,16 @@ class RvmController(RvmFraudMixin, RvmRemoteMixin, RvmSimulationMixin):
                 self.session_id(),
             )
             self.report_fraud("REVERSE_MOTION", {"retrievalAttempt": True})
-        if current.fill_percent != self._last.fill_percent:
+        if self._fill_report_due(current.fill_percent):
+            self._reported_fill = current.fill_percent
+            self._fill_reported_at = time.monotonic()
             self.emit("FILL_LEVEL_UPDATED", {"fillLevelPercent": current.fill_percent})
         if current.fill_percent >= self.config.max_fill_percent and self.state not in {
             MachineState.FULL,
             MachineState.SAFE_STATE,  # the safety latch outranks capacity state
+            # The technician works on a full bin in MAINTENANCE; it turns FULL
+            # after RESUME_OPERATION if it is still full.
+            MachineState.MAINTENANCE,
             # The item in the chamber is decided first (a full bin refuses the
             # conveyor, so it is rejected); the next tick then turns FULL.
             MachineState.PROCESSING,
@@ -486,6 +507,17 @@ class RvmController(RvmFraudMixin, RvmRemoteMixin, RvmSimulationMixin):
         # wrote them in between.
         if self.state == MachineState.SAFE_STATE or self._physical_hazards(current):
             self._safe_all_stop()
+
+    def _fill_report_due(self, fill_percent: int) -> bool:
+        """Compared with the last reported level, not the previous tick, so
+        ultrasonic noise stays local and a slow rise is still reported."""
+        limit = self.config.max_fill_percent
+        if fill_percent >= limit > self._reported_fill:
+            return True
+        return (
+            abs(fill_percent - self._reported_fill) >= FILL_REPORT_STEP_PERCENT
+            and time.monotonic() - self._fill_reported_at >= FILL_REPORT_INTERVAL_SECONDS
+        )
 
     def _latch_hazard(
         self,
@@ -851,12 +883,13 @@ class RvmController(RvmFraudMixin, RvmRemoteMixin, RvmSimulationMixin):
         outputs forced off and `write` never called)."""
         check = block_reason or self.actuation_block_reason
         with self._lock:
+            blocked: str | None
             try:
                 snapshot = self.hardware.read()
             except Exception:
-                blocked: str | None = "SENSOR_READ_FAILED"
+                blocked = "SENSOR_READ_FAILED"
             else:
-                blocked = check(snapshot)
+                blocked = "SHUTTING_DOWN" if self._stopping else check(snapshot)
             if blocked:
                 self._safe_all_stop()
                 return blocked

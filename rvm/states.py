@@ -59,6 +59,7 @@ INTERLOCK_MESSAGES = {
     "SAFETY_LATCH_ACTIVE": "alert keselamatan belum direset",
     "SENSOR_READ_FAILED": "sensor tidak dapat dibaca",
     "OUTPUT_STOP_FAILED": "output gagal dimatikan",
+    "SHUTTING_DOWN": "runtime sedang dimatikan",
 }
 
 
